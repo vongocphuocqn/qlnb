@@ -20353,23 +20353,32 @@ function openChuKyPad(tieuDe, onSave, tenNhanVien){
   const canvas = document.getElementById('chuKyPadCanvas');
   const ctx = canvas.getContext('2d');
   ctx.strokeStyle = '#1a2b6b'; ctx.lineWidth = 2.4; ctx.lineJoin='round'; ctx.lineCap='round';
-  let drawing = false, coDuLieu = false;
-  function toaDo(e){
-    const rect = canvas.getBoundingClientRect();
-    const sx = canvas.width/rect.width, sy = canvas.height/rect.height;
-    const cx = (e.touches?e.touches[0].clientX:e.clientX) - rect.left;
-    const cy = (e.touches?e.touches[0].clientY:e.clientY) - rect.top;
-    return { x: cx*sx, y: cy*sy };
+  /* 29/11/2026: nét ký nhanh — mỗi lần di chuyển chỉ vẽ ĐOẠN MỚI (trước đây vẽ lại cả nét → càng ký càng chậm);
+     Pointer Events + getCoalescedEvents lấy đủ điểm khi tay di nhanh; đường cong nối mượt; đo khung 1 lần mỗi nét. */
+  let drawing = false, coDuLieu = false, last = null, giua = null, rk = null, kx = 1, ky = 1;
+  function doKhung(){ rk = canvas.getBoundingClientRect(); kx = canvas.width/rk.width; ky = canvas.height/rk.height; }
+  function diem(ev){ return { x:(ev.clientX-rk.left)*kx, y:(ev.clientY-rk.top)*ky }; }
+  function cham(p){ ctx.beginPath(); ctx.arc(p.x, p.y, ctx.lineWidth/2, 0, Math.PI*2); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); }
+  function noiToi(p){ const m = { x:(last.x+p.x)/2, y:(last.y+p.y)/2 };
+    ctx.beginPath(); ctx.moveTo(giua.x, giua.y); ctx.quadraticCurveTo(last.x, last.y, m.x, m.y); ctx.stroke();
+    giua = m; last = p; }
+  function batDauTai(ev){ doKhung(); drawing = true; coDuLieu = true; last = diem(ev); giua = last; cham(last); }
+  function ketNet(){ if(!drawing) return; drawing = false; if(last && giua){ ctx.beginPath(); ctx.moveTo(giua.x, giua.y); ctx.lineTo(last.x, last.y); ctx.stroke(); } }
+  if(window.PointerEvent){
+    canvas.addEventListener('pointerdown', function(e){ e.preventDefault(); batDauTai(e); try{ canvas.setPointerCapture(e.pointerId); }catch(x){} });
+    canvas.addEventListener('pointermove', function(e){ if(!drawing) return; e.preventDefault();
+      let ds = (typeof e.getCoalescedEvents==='function') ? e.getCoalescedEvents() : null; if(!ds || !ds.length) ds = [e];
+      for(let k=0;k<ds.length;k++) noiToi(diem(ds[k])); });
+    canvas.addEventListener('pointerup', ketNet); canvas.addEventListener('pointercancel', ketNet);
+  } else {
+    const tp = e => e.touches ? e.touches[0] : e;
+    canvas.addEventListener('mousedown', function(e){ e.preventDefault(); batDauTai(e); });
+    canvas.addEventListener('mousemove', function(e){ if(!drawing) return; e.preventDefault(); noiToi(diem(e)); });
+    window.addEventListener('mouseup', ketNet);
+    canvas.addEventListener('touchstart', function(e){ e.preventDefault(); batDauTai(tp(e)); }, {passive:false});
+    canvas.addEventListener('touchmove', function(e){ if(!drawing) return; e.preventDefault(); for(let k=0;k<e.touches.length && k<1;k++) noiToi(diem(e.touches[k])); }, {passive:false});
+    canvas.addEventListener('touchend', ketNet);
   }
-  function batDau(e){ e.preventDefault(); drawing = true; coDuLieu = true; const p=toaDo(e); ctx.beginPath(); ctx.moveTo(p.x,p.y); }
-  function veTiep(e){ if(!drawing) return; e.preventDefault(); const p=toaDo(e); ctx.lineTo(p.x,p.y); ctx.stroke(); }
-  function ketThuc(){ drawing = false; }
-  canvas.addEventListener('mousedown', batDau);
-  canvas.addEventListener('mousemove', veTiep);
-  window.addEventListener('mouseup', ketThuc);
-  canvas.addEventListener('touchstart', batDau, {passive:false});
-  canvas.addEventListener('touchmove', veTiep, {passive:false});
-  canvas.addEventListener('touchend', ketThuc);
   document.getElementById('chuKyPadClear').onclick = ()=>{ ctx.clearRect(0,0,canvas.width,canvas.height); coDuLieu=false; };
   document.getElementById('chuKyPadUpload').onchange = (e)=>{
     const f = e.target.files[0]; if(!f) return;
@@ -22594,7 +22603,8 @@ function npSubmitForm(){
   const person=isA?(document.getElementById('npPersonVal').value||document.getElementById('npPersonSearch').value||'').trim():(npCurrentUser?npCurrentUser.name:'');
   const fr=document.getElementById('npFormFrom').value;
   const to=document.getElementById('npFormTo').value;
-  const type=document.getElementById('npFormType').value;
+  let type=document.getElementById('npFormType').value;
+  if(!type && window.npCtMode){ type='cong-tac'; document.getElementById('npFormType').value='cong-tac'; }   /* 29/11/2026: chế độ Công tác — loại phiếu luôn là công tác */
   const reason=document.getElementById('npFormReason').value.trim();
   const halfEl=document.getElementById('npFormHalf');
   const half=(halfEl && fr===to) ? halfEl.value : '';
@@ -22632,7 +22642,7 @@ function npSubmitForm(){
   if(new Date(to)<new Date(fr)){npShowAl('Ngày kết thúc phải ≥ ngày bắt đầu!','warn');return;}
   if(!type){npShowAl('Vui lòng chọn loại nghỉ phép!','warn');flagFieldInvalid('npFormType','Vui lòng chọn loại nghỉ phép');return;}
   const days=npCalcDaysNum(fr,to,half);
-  openChuKyPad('Ký xác nhận đăng ký nghỉ phép', function(chuKyDataUrl){
+  openChuKyPad(type==='cong-tac'?'Ký xác nhận đăng ký công tác':'Ký xác nhận đăng ký nghỉ phép', function(chuKyDataUrl){
     npSetSync('sync');
     const id=Date.now();
     const rec={id,person,dateFrom:fr,dateTo:to,days,half:half||null,type,reason,
@@ -22643,16 +22653,16 @@ function npSubmitForm(){
     Object.assign(rec, npCtLay(type));
     npRef.child(String(id)).set(rec)
       .then(()=>{
-        npShowAl('Đã gửi phiếu đăng ký nghỉ phép!');npSetSync('ok');
+        npShowAl(type==='cong-tac'?'Đã gửi phiếu đăng ký công tác!':'Đã gửi phiếu đăng ký nghỉ phép!');npSetSync('ok');
         var exists=npRecords.find(function(r){return String(r.id)===String(id);});
         if(!exists) npRecords.push(rec);
         npRenderMyList();
         if(npCurrentUser&&(npCurrentUser.role==='admin'||npCurrentUser.role==='viewer')){npRenderList();}
         document.getElementById('npFormFrom').value=today();
         document.getElementById('npFormTo').value=today();
-        document.getElementById('npFormType').value='';
+        document.getElementById('npFormType').value=window.npCtMode?'cong-tac':'';   /* 29/11/2026: giữ chế độ Công tác cho phiếu tiếp theo */
         document.getElementById('npFormReason').value='';
-        npCtHien('');
+        npCtHien(window.npCtMode?'cong-tac':'', {});
         if(document.getElementById('npFormHalf')) document.getElementById('npFormHalf').value='';
         npCalcDays();
         npPendingFiles=[];npRefreshFilePrev();
@@ -23606,7 +23616,8 @@ function npCancelEditMode(){
   if(btn){btn.innerHTML='<i class="ti ti-send"></i> Gửi phiếu đăng ký';btn.style.background='#00695c';}
   document.getElementById('npFormReason').value='';
   document.getElementById('npFormTo').value='';
-  document.getElementById('npFormType').value='';
+  document.getElementById('npFormType').value=window.npCtMode?'cong-tac':'';
+  if(window.npCtMode && typeof npCtHien==='function') npCtHien('cong-tac', {});
   if(fromEl) fromEl.value='';
   npCalcDays();
   if(npCurrentUser&&npCurrentUser.role==='admin'){
@@ -67033,9 +67044,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-11-29a';
+var LD_VER='2026-11-29b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-11-29', nd:'Công tác: gửi xong phiếu 1, làm tiếp phiếu 2 không còn báo "Vui lòng chọn loại nghỉ phép" (giữ chế độ Công tác, xóa sạch nơi công tác/quyết định cho phiếu mới); khung ký xác nhận (dùng chung toàn app) bắt nét nhanh, mượt hơn.'},
   {d:'2026-11-29', nd:'Điểm danh — chặn QUÉT NHẦM MÃ RA khi vào ca: quét mã RA nhận ca mà chưa có VÀO → app hỏi "▶ Tôi đang VÀO ca mới" (không ghi, hướng dẫn trưởng tua mở mã VÀO) / "⏹ Tôi thuộc ca này, đang KẾT THÚC ca"; màn mã RA có dòng đỏ cảnh báo; bảng Đã điểm danh báo lượt quét nhầm cũ, Quản lý bấm "🔧 Chuyển thành VÀO ca đúng ngày".'},
   {d:'2026-11-28', nd:'Điểm danh — nút Hôm nay / Tuần này / Tháng này… sáng màu + dòng "📅 Đang xem"; Tổng hợp: buổi nhận ca đếm theo NGÀY (không còn "vắng" ảo do mỗi máy mở 1 buổi); Giờ làm việc thêm "⚖️ Đối chiếu Luật Lao động" (BLLĐ 2019 Đ105, 107, 110, 111; NĐ 145/2020 Đ61–62), Xuất Excel; Cấu hình giờ thêm giới hạn luật và cách tính làm thêm.'},
   {d:'2026-11-28', nd:'Điểm danh — tab "⏱ Giờ làm việc" mở mặc định "📅 Bảng chấm công tháng": mỗi người 1 hàng (xếp theo nhóm Bác sĩ, Gây mê, Điều dưỡng, Hộ lý…), mỗi ngày 1 cột ghi số giờ làm (màu: đủ / vượt / thiếu chuẩn, T7-CN-lễ; "?" cần rà soát), cột Ngày công, Tổng giờ, Vượt chuẩn, T7-CN-lễ, Tổng vượt (trả bù); Xuất Excel, In A4 ngang có chữ ký. Tab "📊 Tổng hợp": danh sách buổi thu gọn (đếm theo loại, theo ngày).'},
@@ -69801,7 +69813,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-11-29 08:30';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-11-29 17:45';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
