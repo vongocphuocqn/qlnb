@@ -61722,7 +61722,7 @@ function tinhTomTat(){
     if(d!=='khong' && d!=='hanChe') (o.duoc=o.duoc||[]).push({ma:ma, ten:ten, tt:(moMoi[ma]||{}).tt||''}); });
   o.lech=o.lech.slice(0,10); o.nDuoc=(o.duoc||[]).length; o.duoc=(o.duoc||[]).slice(0,10);
   ds.forEach(function(ts){ var d=m[ts.ma]; if(d==='khong') o.ngung++; else if(d==='hanChe') o.hanChe++; else return;
-    var r=moMoi[ts.ma]; o.ds.push({ma:ts.ma, ten:String(ts.ten||'').slice(0,70), p:ts.phong, d:d, tt:r?r.tt:'', t:r?r.t:0, nb:r?(r.tBao||r.t||0):0, qh:(r&&quaHan(r))?(r.tBao||r.t):null}); });
+    var r=moMoi[ts.ma]; o.ds.push({ma:ts.ma, ten:String(ts.ten||'').slice(0,70), p:ts.phong, d:d, tt:r?r.tt:'', t:r?r.t:0, nb:r?(r.tBao||r.t||0):0, qh:(r&&quaHan(r))?(r.tBao||r.t):null, nguoi:r?String(r.nguoiBao||'').trim().slice(0,40):''}); }); /* 30/11/2026: người báo */
   o.ds.sort(function(a,b){ return (a.d==='khong'?0:1)-(b.d==='khong'?0:1) || b.t-a.t; }); o.ds=o.ds.slice(0,12);
   /* 01/11/2026 21:55: danh sách máy đang mượn tạm — phòng cho mượn → phòng mượn, hạn trả */
   o.muonDs=ds.filter(function(t){ return t.boPhanGoc && !t.thanhLy; }).map(function(t){ var x=muonInfo(t)||{}, pt=phongCua(t.boPhanGoc), pd=t.phong;
@@ -61790,7 +61790,8 @@ function bangTinHTML(o, gon){
         var tt=x.tt?(BT_GD[x.tt]||((tenCot(x.tt)||{}).t)||''):'Chưa có phiếu', c=tenCot(x.tt)||{mau:'#78909c'}, lau=x.t && (Date.now()-x.t)>7*864e5;
         return '<div onclick="event.stopPropagation();qltsOpen(\'ts\',\''+e(x.ma)+'\')" title="'+e(x.ten)+'" style="cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:'+fs+';padding:4px 0 4px 10px;border-left:3px solid '+mau+';margin-top:4px">'
           +'<span style="flex:1 1 200px;min-width:0"><b style="color:#263238">'+e(tenGonTin(x.ten))+'</b> <span style="color:#607d8b">· '+e(x.p||'')+'</span></span>'
-          +'<span style="white-space:nowrap;font-size:'+(gon?'11.5px':'12.5px')+'"><span style="color:'+c.mau+';font-weight:700">'+e(tt)+'</span>'
+          +'<span style="white-space:normal;font-size:'+(gon?'11.5px':'12.5px')+'"><span style="color:'+c.mau+';font-weight:700;white-space:nowrap">'+e(tt)+'</span>'
+          +(x.nguoi?'<span title="Người báo sự cố" style="color:#4527a0;white-space:nowrap"> · 👤 <b>'+e(x.nguoi)+'</b></span>':'') /* 30/11/2026: người báo */
           +(x.nb||x.t?'<span title="Ngày giờ báo sự cố (gửi phiếu): '+e(fmtDT(x.nb||x.t))+'" style="color:#455a64"> · báo <b>'+e(ngayBaoTin(x.nb||x.t))+'</b></span>':'') /* 09/11/2026: hiện ngày báo */
           +(x.t?'<span style="color:'+(lau?'#c62828':'#78909c')+';font-weight:'+(lau?'800':'400')+'"> · '+(d==='khong'?'ngừng ':'')+durGon(Date.now()-x.t)+'</span>':'')
           +(x.qh?'<span class="qlts-blink" style="color:#b71c1c;font-weight:800"> · ⏰ chưa ai nhận</span>':'')+'</span></div>';
@@ -67045,9 +67046,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-11-29d';
+var LD_VER='2026-11-30a';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-11-30', nd:'Bảng tin thiết bị (Trang chủ + các tab Tài sản): mỗi máy có sự cố hiện thêm 👤 tên người báo sự cố, cạnh ngày báo — tiện theo dõi, liên hệ khi cần.'},
   {d:'2026-11-29', nd:'Thẻ "Chiến sĩ thi đua các cấp": thêm CHẾ ĐỘ SỬA quyết định đã lưu (nút ✏️ — Quản lý): bổ sung số, ngày, cơ quan, danh hiệu, năm, link, file; thêm người khoa bị sót hoặc bỏ người nhầm; tự cập nhật danh hiệu của từng người gắn với quyết định.'},
   {d:'2026-11-29', nd:'THẺ MỚI "Chiến sĩ thi đua các cấp" (nhóm Đánh giá – Hành chính): bảng người × năm (CSTĐ cơ sở / tỉnh / toàn quốc, Bằng khen), lộ trình đề nghị theo số lần liên tục (Luật TĐKT sửa đổi 2026), Quản lý NHẬP NGUYÊN FILE QUYẾT ĐỊNH (PDF/Word/link — tự đọc danh sách, chỉ lấy người khoa, lưu file kèm) hoặc ghi tay (dùng chung dữ liệu thẻ "Xem thành tích TT & CN"), tiêu chuẩn các cấp, Xuất Excel.'},
   {d:'2026-11-29', nd:'Công tác: gửi xong phiếu 1, làm tiếp phiếu 2 không còn báo "Vui lòng chọn loại nghỉ phép" (giữ chế độ Công tác, xóa sạch nơi công tác/quyết định cho phiếu mới); khung ký xác nhận (dùng chung toàn app) bắt nét nhanh, mượt hơn.'},
@@ -69816,7 +69818,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-11-29 23:45';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-11-30 11:50';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
