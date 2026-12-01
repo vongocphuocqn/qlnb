@@ -54793,9 +54793,12 @@ table.svtt-dt td{padding:6px 8px;border:1px solid #eef1f6;vertical-align:middle}
       var dot=D[m.dotId]||{}, tu=m.tuNgay||dot.tuNgay||'', den=m.denNgay||dot.denNgay||'';
       out[ma]={mid:id, ten:m.hoTen||'', tu:tu||null, den:den||null}; });
     var n=Object.keys(out).length; if(!n) return Promise.resolve(0);
-    return R('maDD').set(out).then(function(){ S.dsHom=Object.keys(out).map(function(k){ return out[k]; }); return n; });
+    var ky=JSON.stringify(out); S.dsHom=Object.keys(out).map(function(k){ return out[k]; });
+    var el=document.getElementById('svddSoHV'); if(el) el.innerHTML='📋 Học viên quét được: <b>'+n+'</b> người (có trong danh sách SV/HV)';
+    if(ky===S.kyMaDD) return Promise.resolve(n);
+    return R('maDD').set(out).then(function(){ S.kyMaDD=ky; return n; });
   }
-  function choDuLieu(cb){ var a=api(); if(a) a.ensure(); var n=0; (function cho(){ var x=api(); if(x && Object.keys(x.data().m||{}).length){ cb(); return; } if(++n>25){ cb(); return; } setTimeout(cho, 400); })(); }
+  function choDuLieu(cb){ var a=api(); if(a) a.ensure(); var n=0; (function cho(){ var x=api(); if(x && Object.keys(x.data().m||{}).length){ cb(); return; } if(++n>150){ cb(); return; } setTimeout(cho, 400); })(); }
 
   /* ── Màn hình chiếu mã ── */
   function moManHinh(may){
@@ -54807,7 +54810,7 @@ table.svtt-dt td{padding:6px 8px;border:1px solid #eef1f6;vertical-align:middle}
       '<div class="sd-ben"><div class="sd-gio" id="svddGio">--:--:--</div><div id="svddNgay" style="font-size:21px;margin-top:6px"></div><div id="svddCon" style="font-size:18px;color:#ffd54f;margin-top:4px"></div>'+
       '<ol><li>Mở <b>Camera</b> điện thoại, hướng vào mã → bấm vào đường link hiện ra.</li><li>Lần đầu: nhập <b>Mã tra cứu</b> (6 ký tự khoa cấp) → bấm xác nhận đúng tên, máy tự ghi nhớ.</li><li>Quét lần đầu trong ngày = <b>giờ VÀO</b>; quét lại khi về (sau ≥ 10 phút) = <b>giờ RA</b>. <b style="color:#ffd54f">Phải đủ VÀO + RA mới được chấm Có mặt.</b></li></ol>'+
       '<div style="font-size:15px;color:#b0bec5">Mã tự đổi mỗi '+CHU_KY+' giây — ảnh chụp mã gửi cho người khác sẽ không dùng được. Lượt quét ghi rõ máy nào.</div>'+
-      '<div id="svddDem" style="margin-top:12px;font-size:17px;color:#a5d6a7"></div><div style="margin-top:8px;font-size:15px;color:#90caf9">🖥 Máy: <b>'+e(ten)+'</b></div></div></div>';
+      '<div id="svddDem" style="margin-top:12px;font-size:17px;color:#a5d6a7"></div><div style="margin-top:8px;font-size:15px;color:#90caf9">🖥 Máy: <b>'+e(ten)+'</b></div><div id="svddSoHV" style="margin-top:4px;font-size:14px;color:#90a4ae">📋 Đang tải danh sách học viên…</div></div></div>';
     sc.style.display='flex'; document.body.style.overflow='hidden';
     try{ history.replaceState(null,'',location.pathname+location.search+'#svqr'); }catch(x){}
     choDuLieu(function(){ dongBoMaDD().catch(function(err){ console.warn('[svdd] maDD',err); }); });
@@ -54824,6 +54827,7 @@ table.svtt-dt td{padding:6px 8px;border:1px solid #eef1f6;vertical-align:middle}
     S.truoc=S.ma; S.ma=maNgauNhien(8); S.tMa=Date.now();
     R('qrDD/ma/'+S.may.id).set({m:S.ma, truoc:S.truoc||null, t:S.tMa, ten:S.ten||''}).catch(function(err){ console.warn('[svdd] ghi mã', err); });
     veQR(linkGoc()+'#svdd='+S.ma+'.'+S.may.id);
+    try{ var a=api(); if(a && Object.keys(a.data().m||{}).length) dongBoMaDD(); }catch(x){}   /* danh sách SV/HV đổi (thêm học viên…) → cập nhật mã quét được */
   }
   function nhip(){
     var now=new Date(), con=CHU_KY-Math.floor((Date.now()-S.tMa)/1000);
@@ -67290,9 +67294,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-01c';
+var LD_VER='2026-12-02a';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-02', nd:'SV/HV – Mã QR điểm danh: màn mã hiện "📋 Học viên quét được: n người"; tự cập nhật danh sách mã khi thêm/sửa học viên (không cần đóng mở lại màn mã), chờ tải danh sách lâu hơn khi mạng chậm.'},
   {d:'2026-12-01', nd:'SV/HV Thực hành: QR ĐỘNG điểm danh học viên (nút "📱 Mã QR điểm danh HV"): chỉ máy tính khoa đã đăng ký mới mở mã (nhân viên hành chính mở được, không cần mật khẩu), mã đổi mỗi 30 giây; học viên quét bằng Camera, nhập Mã tra cứu lần đầu; PHẢI quét đủ VÀO + RA mới tự chấm Có mặt; lượt quét ghi rõ máy nào.'},
   {d:'2026-12-01', nd:'Checklist công việc: link https://… dán trong 📝 Ghi chú kiểm tra hoặc trong tên việc phát sinh đều bấm mở thẳng được (có nút "🌐 Mở trang ↗" ở cuối dòng việc).'},
   {d:'2026-12-01', nd:'Checklist công việc – Danh mục: thêm nút "＋ Thêm công việc" ở ĐẦU bảng (cạnh "💾 Lưu danh mục"), không phải kéo xuống cuối danh mục dài; thêm xong app tự cuộn tới dòng mới.'},
@@ -70089,7 +70094,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-02 00:00';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-02 00:25';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
