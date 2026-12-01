@@ -52070,7 +52070,7 @@ function clearFieldInvalid(id){
           <div style="overflow:auto;max-width:100%" id="svttMonthlyCCBody"></div>
           <div style="margin-top:10px;font-size:11.5px;color:#888;display:flex;gap:14px;flex-wrap:wrap">
             <span>Bấm vào ô ngày để chuyển: Có mặt → Vắng → Nghỉ phép → (xóa). Tự động lưu.</span>
-            <span><b style="color:#1565c0">✓<sup style="font-size:8px">QR</sup></b> = học viên quét QR đủ VÀO + RA (tự chấm Có mặt) · <b style="color:#e65100">VÀO</b> = mới quét VÀO, chưa quét RA → chưa chấm. Rê chuột vào ô xem giờ và máy quét.</span>
+            <span><b>X</b> = Có mặt · <b>V</b> = Vắng · <b>P</b> = Nghỉ phép · <b style="color:#1b5e20">X<sup style="font-size:8px;color:#1565c0">QR</sup></b> = học viên quét QR đủ VÀO + RA (tự chấm Có mặt) · <b style="color:#e65100">VÀO</b> = mới quét VÀO, chưa quét RA → chưa chấm. Rê chuột vào ô xem giờ và máy quét.</span>
             <span><span style="display:inline-block;width:10px;height:10px;background:#e8f5e9;border:1.5px solid #66bb6a;border-radius:3px;vertical-align:middle"></span> Có mặt</span>
             <span><span style="display:inline-block;width:10px;height:10px;background:#fce4e4;border:1.5px solid #e57373;border-radius:3px;vertical-align:middle"></span> Vắng</span>
             <span><span style="display:inline-block;width:10px;height:10px;background:#fff3e0;border:1.5px solid #ffb74d;border-radius:3px;vertical-align:middle"></span> Nghỉ phép</span>
@@ -54391,7 +54391,7 @@ table.svtt-dt td{padding:6px 8px;border:1px solid #eef1f6;vertical-align:middle}
         } else {
           var st=cc[dd]||'';
           var bg = st==='co'?'#e8f5e9':(st==='vang'?'#fce4e4':(st==='phep'?'#fff3e0':(we?'#fff7e6':'#fff')));
-          var mark = st==='co'?'✓':(st==='vang'?'V':(st==='phep'?'P':''));
+          var mark = st==='co'?'<b style="color:#1b5e20">X</b>':(st==='vang'?'V':(st==='phep'?'P':''));   /* 02/12: Có mặt = X như bảng chấm công */
           var qd=(r.m.diemDanh||{})[dd], gQ=function(t){ var x=new Date(t); return String(x.getHours()).padStart(2,'0')+':'+String(x.getMinutes()).padStart(2,'0'); };
           var tQ = qd&&qd.vao ? (' · QR vào '+gQ(qd.vao)+(qd.mayVao?(' ('+qd.mayVao+')'):'')+(qd.ra?(' – ra '+gQ(qd.ra)+(qd.mayRa?(' ('+qd.mayRa+')'):'')):' — CHƯA quét RA, chưa chấm Có mặt')) : '';
           if(qd&&qd.vao) mark = (qd.ra||st) ? mark+'<sup style="font-size:8px;color:'+(qd.ra?'#1565c0':'#e65100')+'">QR</sup>' : '<span style="color:#e65100;font-size:9px;font-weight:700">VÀO</span>';
@@ -67294,9 +67294,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-02a';
+var LD_VER='2026-12-02b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-02', nd:'SV/HV – Chấm công tháng: ô Có mặt hiện dấu X (như bảng chấm công in ra), V = Vắng, P = Nghỉ phép; X kèm chữ QR nhỏ = học viên tự quét đủ VÀO + RA.'},
   {d:'2026-12-02', nd:'SV/HV – Mã QR điểm danh: màn mã hiện "📋 Học viên quét được: n người"; tự cập nhật danh sách mã khi thêm/sửa học viên (không cần đóng mở lại màn mã), chờ tải danh sách lâu hơn khi mạng chậm.'},
   {d:'2026-12-01', nd:'SV/HV Thực hành: QR ĐỘNG điểm danh học viên (nút "📱 Mã QR điểm danh HV"): chỉ máy tính khoa đã đăng ký mới mở mã (nhân viên hành chính mở được, không cần mật khẩu), mã đổi mỗi 30 giây; học viên quét bằng Camera, nhập Mã tra cứu lần đầu; PHẢI quét đủ VÀO + RA mới tự chấm Có mặt; lượt quét ghi rõ máy nào.'},
   {d:'2026-12-01', nd:'Checklist công việc: link https://… dán trong 📝 Ghi chú kiểm tra hoặc trong tên việc phát sinh đều bấm mở thẳng được (có nút "🌐 Mở trang ↗" ở cuối dòng việc).'},
@@ -70094,7 +70095,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-02 00:25';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-02 00:30';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
