@@ -1,0 +1,33 @@
+# Gửi nhắc nhở tự động — App Kanban Khoa Gây mê Hồi sức (03/12/2026)
+# GitHub tự chạy khoảng 10 phút / lần (giờ cao điểm có thể chậm thêm vài phút).
+# Chạy tay: tab Actions → "Nhắc nhở GMHS" → Run workflow.
+name: Nhắc nhở GMHS
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: nhac-nho
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  gui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: nhac
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: nhac/package.json
+      - name: Cài thư viện
+        run: npm install --prefix nhac --no-audit --no-fund --omit=dev
+      - name: Gửi nhắc nhở
+        run: node nhac/gui-nhac.js
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}
+          VAPID_PRIVATE: ${{ secrets.VAPID_PRIVATE }}
