@@ -16069,7 +16069,7 @@ function kbQuickTag(c){
   return '<div style="margin:6px 0 2px;font-size:11px;line-height:1.45;padding:3px 8px;border-radius:6px;background:#e0f2f1;color:#00695c;border:1px solid #80cbc4"><i class="ti ti-eye-off" style="font-size:11px"></i> <b>Ghi chú nhanh</b> — nhân viên và Xem công khai KHÔNG thấy thẻ này</div>';
 }
 /* 04/12/2026: thêm nút ⏰ Nhắc (module Nhắc nhở) cho thẻ Ghi chú nhanh */
-function kbQuickBtn(c){ return (c && c.quickNote && typeof nnNhacBtn==='function' ? nnNhacBtn(c) : '') + kbQuickBtn0(c); }
+function kbQuickBtn(c){ return (c && typeof nnNhacBtn==='function' ? nnNhacBtn(c) : '') + kbQuickBtn0(c); }   /* 04/12/2026 14:50: nút ⏰ Nhắc việc cho MỌI thẻ khi đang là Quản lý (trước chỉ thẻ Ghi chú nhanh) */
 function kbQuickBtn0(c){
   return c.quickNote
     ? '<button class="bedit" style="background:#e0f2f1;border-color:#80cbc4;color:#00695c" onclick="kbToggleQuick('+c.id+')" title="Thẻ này đang là Ghi chú nhanh (chỉ Quản lý thấy). Bấm để chuyển thành thẻ thường — nhân viên sẽ THẤY."><i class="ti ti-eye"></i> Chuyển thành thẻ thường</button>'
@@ -69732,6 +69732,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-04q';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Kanban: nút "⏰ Nhắc việc" (đặt nhắc cho từng đầu việc: Nội dung / Cần làm / Đang làm) hiện trên MỌI thẻ khi đăng nhập Quản lý — trước chỉ có ở thẻ Ghi chú nhanh.'},
   {d:'2026-12-04', nd:'Nhắc tại máy: sửa giờ hẹn của một việc đã nhắc trong ngày → vẫn nhắc lại theo giờ mới (trước đây bỏ qua).'},
   {d:'2026-12-04', nd:'Điểm danh: "Chưa quét mã RA" — chương trình chỉ tính thiếu sau giờ hết ca (17:00), trực sau 26 giờ; nút "✋ Ghi RA" ngay trên dòng. Nhắc nhở: chuông riêng khi đến giờ nhắc; bảng 🔔 có dòng kiểm tra "🖥 Nhắc tại máy" (lần kiểm tra cuối, số việc, quyền thông báo, 🔊 Thử chuông).'},
   {d:'2026-12-04', nd:'Điểm danh nhanh hơn: gom các lần vẽ lại khi dữ liệu đổ về; Quản lý mở Điểm danh → app TỰ GỘP buổi nhận ca trùng (cùng máy, cùng ngày, 14 ngày gần nhất), giữ đủ lượt quét, có bản dự phòng.'},
@@ -72561,7 +72562,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 13:50';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 14:55';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -76640,7 +76641,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   function nhacCuaThe(id){ return Object.keys(S.vr).map(function(k){ return {id:k, v:S.vr[k]}; }).filter(function(x){ return x.v && String(x.v.the)===String(id); }); }
   function conHan(v){ if(v.bat===false) return false; if(v.lap==='mot') return !(v.ngay<keyNgay()) && !(v.ngay===keyNgay() && S.vrX[v._id]); return !(v.denNgay && v.denNgay<keyNgay()); }
   window.nnNhacBtn=function(c){ if(!c || !laQL()) return ''; var n=nhacCuaThe(c.id).filter(function(x){ x.v._id=x.id; return conHan(x.v); }).length;
-    return '<button class="bedit" style="background:'+(n?'#fff3e0':'none')+';border-color:#ffb74d;color:#e65100" onclick="nnNhacThe('+JSON.stringify(String(c.id)).replace(/"/g,'&quot;')+')" title="Đặt nhắc nhở cho từng đầu việc trong thẻ này"><i class="ti ti-alarm"></i> Nhắc'+(n?' ('+n+')':'')+'</button>'; };
+    return '<button class="bedit" style="background:'+(n?'#fff3e0':'none')+';border-color:#ffb74d;color:#e65100" onclick="nnNhacThe('+JSON.stringify(String(c.id)).replace(/"/g,'&quot;')+')" title="Đặt nhắc nhở cho từng đầu việc trong thẻ này">⏰ Nhắc việc'+(n?' ('+n+')':'')+'</button>'; };
   window.nnNhacThe=function(id){ if(!dangNhapQL()) return; vrNgheDL(); S.vrThe=String(id); S.vrMo=true; S.vrF=null; vrVe(); };
   window.nnVrThoatThe=function(){ S.vrThe=null; S.vrF=null; vrVe(); };
   window.nnNhacDong=function(i){ var c=theCua(S.vrThe); if(!c) return; var dv=dauViec(c)[i]; if(!dv) return; var d=new Date(Date.now()+3600000);
@@ -76656,7 +76657,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     if(khac.length) h+='<div class="nn-ghi" style="margin-top:6px">Nhắc khác của thẻ (đầu việc đã sửa / xóa): '+khac.map(function(x){ return '<b>'+e(x.v.ten)+'</b> ('+e(x.v.gio||'')+') <a style="color:#c62828;cursor:pointer" onclick="nnVrXoa(\''+x.id+'\')">xóa</a>'; }).join(' · ')+'</div>';
     return h+'<div style="margin:8px 0 14px"><button class="nn-b nho" onclick="nnVrThoatThe()">📌 Xem tất cả Việc riêng – Lịch nhắc</button></div>'; }
   function vrVe(){ if(!S.vrMo) return; var b=document.getElementById('nnVR'); if(!b){ b=document.createElement('div'); b.id='nnVR'; b.className='nn-phu'; document.body.appendChild(b); }
-    var cuon=b.scrollTop, hn=keyNgay(), d0=new Date(), h='<div class="nn-hop rong"><div class="nn-dau"><b>'+(S.vrThe?'⏰ Nhắc việc trong thẻ Ghi chú nhanh':'📌 Việc riêng – Lịch nhắc')+'</b>'+(S.vrF||S.vrThe?'':'<button class="nn-b cam" onclick="nnVrThem()">＋ Thêm việc</button>')+'<button class="nn-b" onclick="nnVrDong()">✕ Đóng</button></div>'+
+    var cuon=b.scrollTop, hn=keyNgay(), d0=new Date(), h='<div class="nn-hop rong"><div class="nn-dau"><b>'+(S.vrThe?'⏰ Nhắc việc trong thẻ':'📌 Việc riêng – Lịch nhắc')+'</b>'+(S.vrF||S.vrThe?'':'<button class="nn-b cam" onclick="nnVrThem()">＋ Thêm việc</button>')+'<button class="nn-b" onclick="nnVrDong()">✕ Đóng</button></div>'+
       '<div class="nn-ghi" style="margin-bottom:6px">Ghi các việc riêng không thuộc thẻ nào để khỏi quên. Bộ gửi tự động nhắc tới máy 🛡 Quản lý (hoặc nhân viên được chọn) theo giờ hẹn, và <b>nhắc lại sau 1 giờ</b> nếu chưa bấm "✓ Xong".</div>';
     if(S.vrF){ var f=S.vrF, v=f.v, nv=dsNV(), q=bd(S.vrQ);
       h+='<div class="nn-khung" style="display:grid;grid-template-columns:150px 1fr;gap:8px 10px;align-items:center">'+
