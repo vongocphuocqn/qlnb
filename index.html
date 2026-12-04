@@ -69737,6 +69737,8 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-04q';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Quản lý nhắc nhở → Loại nhắc: ghi rõ ô nào "(mặc định bật)" (chưa từng chỉnh), ô nào anh vừa bật/tắt (nền vàng "● chưa lưu"), đếm số thay đổi và nút "↺ Bỏ thay đổi".'},
+  {d:'2026-12-04', nd:'Quản lý nhắc nhở: tick ô ở tab Loại nhắc / Người nhận giữ nguyên chỗ đang xem, không nhảy lên đầu bảng.'},
   {d:'2026-12-04', nd:'Thẻ Kanban (Quản lý): biểu tượng ⏰ ở cuối TỪNG Ý (Nội dung / Cần làm / Đang làm) — bấm để đặt nhắc riêng cho ý đó với ngày giờ khác nhau; ý đã đặt nhắc hiện giờ nhắc màu cam.'},
   {d:'2026-12-04', nd:'Sửa: đăng nhập Quản lý ở bảng Kanban nay được nhận đúng là Quản lý trong phần Nhắc nhở → hiện nút "⏰ Nhắc việc" trên thẻ và nhận nhắc dành cho Quản lý.'},
   {d:'2026-12-04', nd:'Kanban: nút "⏰ Nhắc việc" (đặt nhắc cho từng đầu việc: Nội dung / Cần làm / Đang làm) hiện trên MỌI thẻ khi đăng nhập Quản lý — trước chỉ có ở thẻ Ghi chú nhanh.'},
@@ -72569,7 +72571,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 17:05';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 19:15';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -76494,14 +76496,18 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   function oMay(k){ var ms=mayCua(k); if(!ms.length) return '<span class="nn-ghi">— chưa bật</span>';
     return '<span style="color:#2e7d32;font-weight:700">📱 '+ms.length+'</span> <span class="nn-ghi">'+ms.map(function(m){ return e(m.may||'máy')+(m.ql?' 🛡':'')+' · '+fDT(m.luc); }).join('; ')+'</span>'; }
 
-  window.nnNhanTick=function(k, on){ S.nhapNhan=S.nhapNhan||{}; if(on) S.nhapNhan[k]=true; else delete S.nhapNhan[k]; S.doiNhan=true; veAdmin(); };
+  window.nnNhanTick=function(k, on){ S.nhapNhan=S.nhapNhan||{}; if(on) S.nhapNhan[k]=true; else delete S.nhapNhan[k]; S.doiNhan=true; giuCuon(veAdmin); };
   window.nnNhanLoat=function(kieu){ var ds=locTen(dsNguoi(), S.q); S.nhapNhan=S.nhapNhan||{};
     ds.forEach(function(n){ var k=keyTen(n); if(kieu==='het') S.nhapNhan[k]=true; else if(kieu==='bo') delete S.nhapNhan[k]; else if(kieu==='may' && mayCua(k).length) S.nhapNhan[k]=true; }); S.doiNhan=true; veAdmin(); };
   window.nnNhanLuu=function(){ R('cauHinh/nguoiNhan').set(S.nhapNhan||{}).then(function(){ S.doiNhan=false; S.luuLuc=Date.now(); toast('💾 Đã lưu danh sách người nhận ('+Object.keys(S.nhapNhan||{}).length+' người)', 3500); veAdmin(); }, function(er){ alert('Chưa lưu được: '+(er&&er.message||er)); }); };
   window.nnTim=function(v, o){ if(o==='gui') S.qGui=v; else S.q=v; veAdmin(); };
   window.nnBoQL=function(k, id){ if(confirm('Bỏ đánh dấu 🛡 Quản lý cho máy này?')) R('thietBi/'+k+'/'+id+'/ql').remove(); };
   window.nnXoaMay=function(k, id){ if(confirm('Xóa máy này khỏi danh sách nhận thông báo? (Người dùng có thể bật lại trên máy của họ)')) R('thietBi/'+k+'/'+id).remove(); };
-  window.nnLoaiTick=function(k,on){ S.loaiNhap=S.loaiNhap||{}; S.loaiNhap[k]=!!on; veAdmin(); };
+  /* 04/12/2026 19:00: tick ô trong bảng Quản lý nhắc nhở → giữ nguyên vị trí cuộn (trước vẽ lại nhảy lên đầu) */
+  function giuCuon(fn){ var goc=document.getElementById('nnAdmin'); if(!goc) return fn(); var top=goc.scrollTop, ds=[].slice.call(goc.querySelectorAll('.nn-luoi,.nn-hop')).map(function(x){ return x.scrollTop; });
+    fn(); var g2=document.getElementById('nnAdmin'); if(!g2) return; g2.scrollTop=top; [].slice.call(g2.querySelectorAll('.nn-luoi,.nn-hop')).forEach(function(x,i){ if(ds[i]) x.scrollTop=ds[i]; }); }
+  window.nnLoaiBo=function(){ if(!confirm('Bỏ các thay đổi chưa lưu, trở về cấu hình đang dùng?')) return; S.loaiNhap={}; S.loaiGio={}; giuCuon(veAdmin); };
+  window.nnLoaiTick=function(k,on){ S.loaiNhap=S.loaiNhap||{}; S.loaiNhap[k]=!!on; giuCuon(veAdmin); };
   window.nnLoaiGio=function(id,v){ S.loaiGio=S.loaiGio||{}; S.loaiGio[id]=v; };
   window.nnLoaiLuu=function(){ var up={}; Object.keys(S.loaiNhap||{}).forEach(function(k){ up['loai/'+k]=!!S.loaiNhap[k]; });
     var a=document.getElementById('nnGioCT'), b=document.getElementById('nnGioTruc'), c=document.getElementById('nnGioBT');
@@ -76557,10 +76563,12 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     if(S.tab==='loai'){ var c=S.cfg||{}, L=c.loai||{};
       var LN=S.loaiNhap||{}, onK=function(k){ return (k in LN) ? LN[k] : L[k]!==false; }, G=S.loaiGio||{};
       h+='<div class="nn-ghi" style="margin-bottom:6px">Mỗi thẻ Trang chủ 1 dòng: tick ô để <b>bật</b> nhắc của thẻ đó. Bộ gửi tự động kiểm tra khoảng <b>10 phút / lần</b>. Nhắc cho <b>nhân viên</b> chỉ gửi người được tick ở tab 👥 Người nhận; nhắc cho <b>Quản lý</b> gửi máy có 🛡. Thẻ không có việc chờ: nếu cần, ghi vào thẻ 📌 Việc riêng – Lịch nhắc.</div>'+
-        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><button class="nn-b xanh" onclick="nnLoaiLuu()">💾 Lưu cấu hình</button>'+(Object.keys(LN).length||Object.keys(G).length?'<span style="color:#e65100;font-weight:800">● Có thay đổi CHƯA LƯU</span>':'')+'<span style="flex:1"></span><span class="nn-ghi">'+THE.filter(function(t){ return t.k.length && t.g!=='Chung'; }).length+' / '+THE.filter(function(t){ return t.g!=='Chung'; }).length+' thẻ có nhắc tự động</span></div>'+
+        '<div class="nn-khung" style="font-size:12.5px;line-height:1.6;margin-bottom:6px">☑ = <b>đang bật</b> (bộ gửi / app sẽ nhắc) · ☐ = tắt. Chữ xám <span style="color:#90a4ae">(mặc định bật)</span> = anh <b>chưa từng chỉnh</b>, app tự bật sẵn. Nền vàng <span style="background:#fff59d;padding:0 4px;border-radius:4px">● anh vừa BẬT / TẮT — chưa lưu</span> = thay đổi của anh, bấm 💾 Lưu cấu hình mới có hiệu lực.</div>'+
+        '<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap"><button class="nn-b xanh" onclick="nnLoaiLuu()">💾 Lưu cấu hình</button>'+(Object.keys(LN).length||Object.keys(G).length?'<span style="color:#e65100;font-weight:800">● Có '+Object.keys(LN).filter(function(k){ return LN[k]!==(L[k]!==false); }).length+' thay đổi CHƯA LƯU</span><button class="nn-b nho" onclick="nnLoaiBo()">↺ Bỏ thay đổi</button>':'')+'<span style="flex:1"></span><span class="nn-ghi">'+THE.filter(function(t){ return t.k.length && t.g!=='Chung'; }).length+' / '+THE.filter(function(t){ return t.g!=='Chung'; }).length+' thẻ có nhắc tự động</span></div>'+
         '<div class="nn-luoi" style="max-height:58vh"><table class="nn-bang"><tr><th style="width:36px">Thẻ</th><th style="width:22%">Tên thẻ</th><th>Nhắc gì (tick để bật)</th><th style="width:19%">Gửi tới</th></tr>'+
         THE.map(function(t,i){ var nhom=(i===0||THE[i-1].g!==t.g)?'<tr><td colspan="4" style="background:#fbe9e7;color:#bf360c;font-weight:800">'+e(t.g)+'</td></tr>':'';
-          return nhom+'<tr'+(t.k.length?'':' style="color:#90a4ae"')+'><td class="nn-ghi">'+t.hc+'</td><td><b>'+e(t.ten)+'</b></td><td>'+(t.k.length?t.k.map(function(x){ return '<label style="display:block;margin:1px 0"><input type="checkbox" data-k="'+x[0]+'" '+(onK(x[0])?'checked':'')+' onchange="nnLoaiTick(this.dataset.k,this.checked)" style="width:17px;height:17px;vertical-align:-3px"> '+e(x[1])+'</label>'; }).join(''):'<span class="nn-ghi">'+e(t.ko||'Không có việc chờ xử lý — không cần nhắc')+'</span>')+'</td><td>'+e(t.den||'')+'</td></tr>'; }).join('')+'</table></div>'+
+          return nhom+'<tr'+(t.k.length?'':' style="color:#90a4ae"')+'><td class="nn-ghi">'+t.hc+'</td><td><b>'+e(t.ten)+'</b></td><td>'+(t.k.length?t.k.map(function(x){ var doi=(x[0] in LN) && LN[x[0]]!==(L[x[0]]!==false), md=!(x[0] in L);
+            return '<label style="display:block;margin:1px 0;border-radius:6px;padding:1px 4px;'+(doi?'background:#fff59d;':'')+'"><input type="checkbox" data-k="'+x[0]+'" '+(onK(x[0])?'checked':'')+' onchange="nnLoaiTick(this.dataset.k,this.checked)" style="width:17px;height:17px;vertical-align:-3px"> '+e(x[1])+(doi?' <b style="color:#e65100;font-size:12px">● anh vừa '+(LN[x[0]]?'BẬT':'TẮT')+' — chưa lưu</b>':(md?' <span style="color:#90a4ae;font-size:11.5px">(mặc định'+(onK(x[0])?' bật':'')+')</span>':''))+'</label>'; }).join(''):'<span class="nn-ghi">'+e(t.ko||'Không có việc chờ xử lý — không cần nhắc')+'</span>')+'</td><td>'+e(t.den||'')+'</td></tr>'; }).join('')+'</table></div>'+
         '<div class="nn-khung" style="display:grid;grid-template-columns:1fr auto;gap:8px 12px;align-items:center;max-width:620px">'+
         '<span>⏹ Nhóm <b>chương trình</b>: nhắc nếu chưa quét RA sau giờ</span><input id="nnGioCT" oninput="nnLoaiGio(this.id,this.value)" type="time" class="nn-in" style="width:120px" value="'+e(('nnGioCT' in G)?G['nnGioCT']:(c.gioRaCT||'17:00'))+'">'+
         '<span>⏹ Nhóm <b>trực</b>: nhắc nếu chưa quét RA sau (giờ kể từ lúc VÀO)</span><input id="nnGioTruc" oninput="nnLoaiGio(this.id,this.value)" type="number" step="0.5" min="1" class="nn-in" style="width:120px" value="'+e(('nnGioTruc' in G)?G['nnGioTruc']:(c.gioRaTruc||24.5))+'">'+
