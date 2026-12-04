@@ -1135,6 +1135,10 @@ body.hc-ready .home-card-title,body.hc-ready .home-card-sub{opacity:1}
             <input type="date" id="nbStatTo" onchange="nbRenderStat()">
           </div>
           <div class="nb-field">
+            <label>Tìm tên</label>
+            <input type="search" id="nbStatTen" placeholder="Gõ vài chữ tên (không cần dấu)" autocomplete="off" oninput="clearTimeout(window._nbStT);window._nbStT=setTimeout(nbRenderStat,250)">
+          </div>
+          <div class="nb-field">
             <label>Trạng thái</label>
             <select id="nbStatStatus" onchange="nbRenderStat()">
               <option value="">Tất cả</option>
@@ -1622,6 +1626,10 @@ body.hc-ready .home-card-title,body.hc-ready .home-card-sub{opacity:1}
             <input type="date" id="npStatTo" onchange="npRenderStat()" style="border-color:#a7d4ce">
           </div>
           <div class="nb-field">
+            <label style="color:#00695c">Tìm tên</label>
+            <input type="search" id="npStatTen" placeholder="Gõ vài chữ tên (không cần dấu)" autocomplete="off" oninput="clearTimeout(window._npStT);window._npStT=setTimeout(npRenderStat,250)" style="border-color:#a7d4ce">
+          </div>
+          <div class="nb-field">
             <label style="color:#00695c">Trạng thái</label>
             <select id="npStatStatus" onchange="npRenderStat()" style="border-color:#a7d4ce">
               <option value="">Tất cả</option>
@@ -1713,7 +1721,7 @@ body.hc-ready .home-card-title,body.hc-ready .home-card-sub{opacity:1}
       <h2><i class="ti ti-table"></i> Bảng phép nhân viên <span id="qlpEmpCount" style="font-weight:400;font-size:12px;color:#7a9a50"></span></h2>
       <div class="qlp-desc">Cột <b>Thâm niên</b> tự động tính theo cấu hình (cứ đủ 5 năm +1 ngày) ngay khi có "Năm tính thâm niên" — không cần bấm gì. Ô có nền trắng có thể sửa trực tiếp (Đã nghỉ, Khác, Năm tính thâm niên, Phép năm trước còn lại). Dòng vàng nhạt = thiếu năm tính thâm niên, khi đó hệ thống tạm dùng số thâm niên cũ đã nhập trước đây.</div>
       <div class="qlp-toolbar">
-        <input type="text" id="qlpSearchBox" autocomplete="off" placeholder="🔍 Tìm tên TRONG BẢNG BÊN DƯỚI..." oninput="qlpRender()">
+        <input type="text" id="qlpSearchBox" autocomplete="off" placeholder="🔍 Tìm tên TRONG BẢNG BÊN DƯỚI..." oninput="clearTimeout(window._qlpT);window._qlpT=setTimeout(qlpRender,300)">
         <select id="qlpFilterUnit" onchange="qlpRender()" oninput="qlpRender()">
           <option value="">— Tất cả đơn nguyên —</option>
           <option value="Phòng Mổ">Phòng Mổ</option>
@@ -3015,8 +3023,8 @@ table.dkp-dt td{padding:9px 12px;border-bottom:1px solid #eef4e5;vertical-align:
       <div class="fbar">
         <i class="ti ti-filter" style="color:var(--g400);font-size:15px;flex-shrink:0"></i>
         <div class="ff" style="flex:1 1 260px;min-width:220px"><label>🔍 Tìm nội dung thẻ</label><div style="position:relative"><input type="search" id="fText" placeholder="Gõ vài chữ: xe băng ca, mời họp, số 40…" oninput="kbTimTre()" oncompositionend="kbTimTre()" onkeydown="if(event.key==='Enter'){ if(_kbTim.q && _kbTim.q===(this.value||'').trim() && !_kbTimHen){ kbTimDen(_kbTim.i+(event.shiftKey?-1:1)); } else kbTimTre(true); }" title="Tìm trong toàn bộ nội dung thẻ: nội dung, cần làm, đang làm, hoàn thành, ghi chú, phòng ban đã gửi, người báo cáo… Không cần gõ dấu; nhiều từ thì thẻ phải có đủ các từ." style="width:100%;box-sizing:border-box;border:2px solid #2e7d32;font-weight:600"></div></div>
-        <div class="ff"><label>Tên NV</label><input type="text" id="fName" placeholder="Tìm tên..." oninput="renderBoard()" style="width:150px"></div>
-        <div class="ff"><label>Người phụ trách</label><input type="text" id="fAssignee" list="fAssigneeDatalist" autocomplete="off" placeholder="Tìm người đã phân công..." oninput="renderBoard()" onchange="renderBoard()" style="width:170px"></div>
+        <div class="ff"><label>Tên NV</label><input type="text" id="fName" placeholder="Tìm tên..." oninput="kbLocHoan()" style="width:150px"></div>
+        <div class="ff"><label>Người phụ trách</label><input type="text" id="fAssignee" list="fAssigneeDatalist" autocomplete="off" placeholder="Tìm người đã phân công..." oninput="kbLocHoan()" onchange="renderBoard()" style="width:170px"></div>
         <datalist id="fAssigneeDatalist"></datalist>
         <div class="ff"><label>Bộ phận</label>
           <select id="fDept" onchange="renderBoard()" style="width:150px">
@@ -16070,11 +16078,14 @@ function kbQuickTag(c){
 }
 /* 04/12/2026: thêm nút ⏰ Nhắc (module Nhắc nhở) cho thẻ Ghi chú nhanh */
 /* 04/12/2026 17:00: ⏰ cuối từng ý của thẻ (chỉ Quản lý) — thứ tự ý trùng với dauViec() của module Nhắc nhở: Nội dung → Cần làm → Đang làm */
-function kbDongNhac(c, f){ var txt=String(c[f]||''); if(!(typeof nnNhacBtn==='function' && nnNhacBtn(c))) return escNl(txt);
+function kbDongNhac(c, f){ var txt=String(c[f]||''); if(!(kbTheQL(c) && typeof nnNhacBtn==='function' && nnNhacBtn(c))) return escNl(txt);
   var lo=0; ['content','todo','doing'].some(function(k){ if(k===f) return true; String(c[k]||'').split('\n').forEach(function(l){ if(l.replace(/^[\s\-–•+*=>]+/,'').trim().length>2) lo++; }); return false; });
   return txt.split('\n').map(function(l){ var t=l.replace(/^[\s\-–•+*=>]+/,'').trim(); var h=escNl(l); if(t.length<=2) return h; var i=lo++, da=(typeof nnNhacDongNhan==='function')?nnNhacDongNhan(c.id,t):'';
     return h+' <span class="kbNhacY" title="'+(da?'Đã đặt nhắc: '+da+' — bấm để xem / sửa':'Đặt nhắc riêng cho ý này')+'" onclick="event.stopPropagation();nnNhacY('+JSON.stringify(String(c.id)).replace(/"/g,'&quot;')+','+i+')" style="display:inline-block;cursor:pointer;white-space:nowrap;font-size:12px;line-height:1.3;padding:0 6px;margin-left:2px;border-radius:10px;border:1px solid '+(da?'#fb8c00':'#ffcc80')+';background:'+(da?'#fff3e0':'transparent')+';color:#e65100;font-weight:'+(da?'800':'400')+'">⏰'+(da?' '+da:'')+'</span>'; }).join('<br>'); }
-function kbQuickBtn(c){ return (c && typeof nnNhacBtn==='function' ? nnNhacBtn(c) : '') + kbQuickBtn0(c); }   /* 04/12/2026 14:50: nút ⏰ Nhắc việc cho MỌI thẻ khi đang là Quản lý (trước chỉ thẻ Ghi chú nhanh) */
+function kbTheQL(c){ return !!(c && (c.quickNote || String(c.person||'').trim()==='Quản lý')); }   /* 04/12/2026 20:10: ⏰ chỉ cho thẻ Ghi chú nhanh / thẻ do Quản lý viết */
+/* 04/12/2026 20:20: ô gõ lọc Tên NV / Người phụ trách — chờ ngừng gõ 250 ms mới vẽ lại bảng (trước mỗi chữ vẽ lại ~470 thẻ) */
+var _kbLocT=0; function kbLocHoan(){ clearTimeout(_kbLocT); _kbLocT=setTimeout(renderBoard, 250); }
+function kbQuickBtn(c){ return (kbTheQL(c) && typeof nnNhacBtn==='function' ? nnNhacBtn(c) : '') + kbQuickBtn0(c); }   /* 04/12/2026 14:50: nút ⏰ Nhắc việc cho MỌI thẻ khi đang là Quản lý (trước chỉ thẻ Ghi chú nhanh) */
 function kbQuickBtn0(c){
   return c.quickNote
     ? '<button class="bedit" style="background:#e0f2f1;border-color:#80cbc4;color:#00695c" onclick="kbToggleQuick('+c.id+')" title="Thẻ này đang là Ghi chú nhanh (chỉ Quản lý thấy). Bấm để chuyển thành thẻ thường — nhân viên sẽ THẤY."><i class="ti ti-eye"></i> Chuyển thành thẻ thường</button>'
@@ -23983,7 +23994,9 @@ function nbRenderStat(){
   const fr=(document.getElementById('nbStatFrom')||{}).value||'';
   const to=(document.getElementById('nbStatTo')||{}).value||'';
   const st=(document.getElementById('nbStatStatus')||{}).value||'';
+  const tq=vnNoAccent(String((document.getElementById('nbStatTen')||{}).value||'').trim().toLowerCase());
   let list=[...nbRecords];
+  if(tq) list=list.filter(function(r){ return vnNoAccent(String(r.person||r.name||'').toLowerCase()).includes(tq); });
   if(fr||to)list=list.filter(function(r){
     var dates=(r.entries&&r.entries.length)?r.entries.map(function(e){return e.date;}):[(r.date||'')];
     return dates.some(function(d){return (!fr||d>=fr)&&(!to||d<=to);});
@@ -25597,7 +25610,9 @@ function npRenderStat(){
   const fr=(document.getElementById('npStatFrom')||{}).value||'';
   const to=(document.getElementById('npStatTo')||{}).value||'';
   const st=(document.getElementById('npStatStatus')||{}).value||'';
+  const tq=vnNoAccent(String((document.getElementById('npStatTen')||{}).value||'').trim().toLowerCase());
   let list=[...npRecords];
+  if(tq) list=list.filter(r=>vnNoAccent(String(r.person||'').toLowerCase()).includes(tq));
   if(fr||to)list=list.filter(r=>(!fr||r.dateTo>=fr)&&(!to||r.dateFrom<=to));
 
   if(st)list=list.filter(r=>r.status===st);
@@ -69737,6 +69752,8 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-04q';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Nghỉ phép, Nghỉ bù → Thống kê theo cá nhân: thêm ô "Tìm tên" (gõ không dấu).'},
+  {d:'2026-12-04', nd:'Nhắc tại máy: máy Quản lý đang mở app tự báo "📝 Báo cáo mới" / "🔴 Thẻ khẩn cấp" khi nhân viên gửi thẻ Kanban (không cần bộ gửi GitHub). Nút ⏰ nhắc từng ý chỉ còn ở thẻ Ghi chú nhanh / thẻ do Quản lý viết.'},
   {d:'2026-12-04', nd:'Điểm danh: lượt "✋ Ghi tay" hiện ngay máy / Quản lý đã ghi và lý do; Tổng hợp → Thống kê chưa quét theo ngày thêm cột "✋ Ghi tay" và xếp hạng "Người hay quên quét / ghi tay" (Excel cũng có).'},
   {d:'2026-12-04', nd:'Quản lý nhắc nhở → Loại nhắc: ghi rõ ô nào "(mặc định bật)" (chưa từng chỉnh), ô nào anh vừa bật/tắt (nền vàng "● chưa lưu"), đếm số thay đổi và nút "↺ Bỏ thay đổi".'},
   {d:'2026-12-04', nd:'Quản lý nhắc nhở: tick ô ở tab Loại nhắc / Người nhận giữ nguyên chỗ đang xem, không nhảy lên đầu bảng.'},
@@ -72572,7 +72589,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 19:50';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 20:35';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -76737,6 +76754,23 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     }); }); }
   function donTM(){ try{ var han=keyNgay(Date.now()-3*86400000), xoa=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('nnTM_')===0 && k.slice(5,15)<han) xoa.push(k); } xoa.forEach(function(k){ localStorage.removeItem(k); }); }catch(x){} }
   window.__nnNhacTaiMay=nhacTaiMay;
+  /* 04/12/2026 20:10 — BÁO CÁO KANBAN MỚI tại máy Quản lý đang mở app (không cần bộ gửi GitHub). Theo dõi _lite/cards (bản nhẹ, không ảnh);
+     thẻ đã có lúc mở app thì bỏ qua; tag 'the'+id trùng bộ gửi GitHub → chỉ hiện 1 lần. Theo cấu hình Loại nhắc: theMoi, khanCap. */
+  var theBiet=null, theNghe=false;
+  function ngheTheMoi(){ if(theNghe) return; if(!(laQL()||S.mayQL)) return; var db0; try{ db0=firebase.database(); }catch(x){ return; } theNghe=true;
+    db0.ref('_lite/cards').once('value').then(function(sn){ var ref=sn.val()?db0.ref('_lite/cards'):db0.ref('cards');
+      ref.on('value', function(s2){ var v=s2.val()||{}, moi={}; Object.keys(v).forEach(function(k){ var c=v[k]; if(c && typeof c==='object') moi[String(c.id||k)]=c; });   /* cùng đường dẫn app đang nghe → Firebase dùng chung bộ nhớ, không tải thêm */
+        if(theBiet===null){ theBiet={}; Object.keys(moi).forEach(function(id){ theBiet[id]=moi[id].pri||''; }); return; }
+        var ds=Object.keys(moi).filter(function(id){ return !(id in theBiet) || (moi[id].pri==='h' && theBiet[id]!=='h'); });
+        if(ds.length>15){ ds.forEach(function(id){ theBiet[id]=moi[id].pri||''; }); return; }   /* nhập / phục hồi dữ liệu hàng loạt → không báo */
+        ds.forEach(function(id){ var c=moi[id], cu=theBiet[id]; theBiet[id]=c.pri||''; if(cu===undefined) baoThe(c, c.pri==='h'?'khan':'moi'); else if(c.status!=='done') baoThe(c,'khan'); }); });
+    }).catch(function(){ theNghe=false; }); }
+  function baoThe(c, k){ if(!(laQL()||S.mayQL)) return; if(String(c.person||'').trim()==='Quản lý') return; if(c.status==='done') return;
+    var L=(S.cfg&&S.cfg.loai)||{}; if(k==='moi' && L.theMoi===false) return; if(k==='khan' && L.khanCap===false && L.theMoi===false) return;
+    var nd=String(c.content||c.todo||c.doing||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,160), tieu=(k==='khan'?'🔴 Thẻ KHẨN CẤP — ':'📝 Báo cáo mới — ')+(c.person||'');
+    hienTB(tieu, (c.dept?'['+c.dept+'] ':'')+nd, 'the'+(c.id||''), './#kanban'); chuong(); S.tmDem=(S.tmDem||0)+1;
+    toast((k==='khan'?'🔴':'📝')+' <b>'+e(tieu)+'</b><br><span style="font-weight:400">'+e(nd.slice(0,100))+'</span>', 12000); }
+  setInterval(ngheTheMoi, 30000); setTimeout(ngheTheMoi, 6000);
   /* ── Khởi động ── */
   function khoiDong(){
     setTimeout(function(){ donTM(); nhacTaiMay(); }, 9000); setInterval(nhacTaiMay, 60000);
