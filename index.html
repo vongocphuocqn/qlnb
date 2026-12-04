@@ -69729,9 +69729,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-04p';
+var LD_VER='2026-12-04q';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Điểm danh: "Chưa quét mã RA" — chương trình chỉ tính thiếu sau giờ hết ca (17:00), trực sau 26 giờ; nút "✋ Ghi RA" ngay trên dòng. Nhắc nhở: chuông riêng khi đến giờ nhắc; bảng 🔔 có dòng kiểm tra "🖥 Nhắc tại máy" (lần kiểm tra cuối, số việc, quyền thông báo, 🔊 Thử chuông).'},
   {d:'2026-12-04', nd:'Điểm danh nhanh hơn: gom các lần vẽ lại khi dữ liệu đổ về; Quản lý mở Điểm danh → app TỰ GỘP buổi nhận ca trùng (cùng máy, cùng ngày, 14 ngày gần nhất), giữ đủ lượt quét, có bản dự phòng.'},
   {d:'2026-12-04', nd:'Điểm danh: quét QR bằng điện thoại mạng chậm (app tải lâu) không còn báo "Mã đã đổi" — mã được tính theo lúc quét; sau khi hiện tên có 5 phút để bấm Xác nhận.'},
   {d:'2026-12-04', nd:'Điểm danh: ô "Loại buổi" (Tạo buổi, Tổng hợp) đổi sang ô gõ để LỌC, \"Hình thức điểm danh\" thành 2 nút bấm + danh sách tự hiện (không còn bảng chọn bị trong suốt); loại chưa có → gõ tên → "➕ Thêm loại buổi mới" (lưu cho lần sau; Quản lý bấm ✕ để ẩn).'},
@@ -72559,7 +72560,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 12:10';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 13:30';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -73460,7 +73461,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
       duKien(b).forEach(function(n){ moi[n]=1; if(Array.isArray(b.thanhVien)){ (tua[n]=tua[n]||[]); if(tua[n].indexOf(nhanTua)<0) tua[n].push(nhanTua); } var k=ketQua(b,n); if(k.k==='mien') mien[n]=k.lyDo||'Miễn'; if(k.gach) gach[n]=1; });
       Object.keys(q).forEach(function(kk){ var x=q[kk]; if(!x||!x.vao||x.gach) return; var n=x.ten||((S.staff.filter(function(t){ return keyTen(t)===kk; })[0])||kk.replace(/_/g,' '));
         var r=da[n]=da[n]||{ten:n, vao:x.vao, ra:0, nhom:'', phong:'', buoi:[]}; if(x.vao<r.vao) r.vao=x.vao; var rt=raThat(x, LT[kk]); if(x.ra && x.ra>r.ra && rt) r.ra=x.ra; if(laNhamRA(x) && !rt) r.nham=1;
-        if(x.nhomDD) r.nhom=x.nhomDD; var p=phongCua(x, b); if(p && !r.phong) r.phong=p; r.buoi.push(b.ten); if(b.cheDo==='vaora' && Array.isArray(b.thanhVien)) r.vr=1; var ct=canhTB(b, n, x); if(ct) r.tb=ct; if(r.nham && !r.tb) r.tb='⚠ Quét nhầm mã RA khi vào ca'; if(x.raKhai && !r.tb) r.tb=khaiOK(x)?'RA tự khai (đã duyệt)':'⏳ RA tự khai '+fGio(x.ra)+' — chờ duyệt'; }); });
+        if(x.nhomDD) r.nhom=x.nhomDD; var p=phongCua(x, b); if(p && !r.phong) r.phong=p; r.buoi.push(b.ten); if(b.cheDo==='vaora' && Array.isArray(b.thanhVien)) r.vr=1; if(!x.ra && !x.chiRa && !r.bidRA){ r.bidRA=b.id; r.kRA=kk; } var ct=canhTB(b, n, x); if(ct) r.tb=ct; if(r.nham && !r.tb) r.tb='⚠ Quét nhầm mã RA khi vào ca'; if(x.raKhai && !r.tb) r.tb=khaiOK(x)?'RA tự khai (đã duyệt)':'⏳ RA tự khai '+fGio(x.ra)+' — chờ duyệt'; }); });
     var pham=S.dcPham==='khoa'?'khoa':'moi', goc=pham==='khoa'?S.staff.filter(function(n){ return !laTenQL(n); }):Object.keys(moi);
     var daK={}; Object.keys(da).forEach(function(n){ daK[bd(n).replace(/\s+/g,' ')]=1; });   /* 03/12: so tên không phân biệt dấu/hoa/khoảng trắng — tránh báo "chưa" vì tên ghi lệch */
     var nghi={}, mienL={}, chua=goc.filter(function(n){ if(da[n] || daK[bd(n).replace(/\s+/g,' ')]) return false; var ng=nghiNgay(n, d); if(ng){ nghi[n]=ng; return false; } if(mien[n]){ mienL[n]=mien[n]; return false; } return true; }).sort(function(a,b){ return a.localeCompare(b,'vi'); });   /* 30/11: loại nghỉ phép / công tác */
@@ -73490,13 +73491,14 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
         return '<div style="background:#ede7f6;padding:6px 10px;font-weight:900;color:#4527a0;border-top:1.5px solid #d1c4e9">🧳 Nghỉ phép / Công tác / Miễn ('+(ns.length+ms.length)+') — không tính chưa điểm danh</div><table>'+ns.map(function(n,i){ var g=T.nghi[n]; return '<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:700">'+e(n)+'</td><td style="font-size:12.5px;color:#4527a0">'+e(g.loai)+(g.noi?' – '+e(g.noi):'')+' '+fNgay(g.tu).slice(0,5)+'–'+fNgay(g.den).slice(0,5)+(g.cho?' <i style="color:#e65100">(phiếu chờ duyệt)</i>':'')+'</td></tr>'; }).join('')
           +ms.map(function(n,i){ return '<tr><td>'+(ns.length+i+1)+'</td><td style="text-align:left;font-weight:700">'+e(n)+'</td><td style="font-size:12.5px;color:#6a1b9a">Miễn: '+e(T.mienL[n])+(laQL()?' <button class="dd-btn" onclick="ddXLBoMien('+i+')" style="padding:2px 7px;background:#eceff1">↺ Bỏ miễn</button>':'')+'</td></tr>'; }).join('')+'</table>'; })()+veChuaRA(T,d)+'</div></div></div>'; }
   /* 04/12/2026 chiều — nhóm CHƯA QUÉT MÃ RA: có trong danh sách phòng/tua, đã VÀO, chưa RA. Trực hôm nay: RA khi giao ca sáng mai (ghi riêng, chưa tính thiếu) */
-  function choRA(r,d){ return d===keyNgay(now()) && (r.nhom==='truc' || now()-r.vao<8*3600000); }
+  function gioHetCT(d){ var c=(S.cauHinhGio||{}).hetCT||'17:00'; return msTu(d, c); }   /* chương trình: hết giờ mặc định 17:00 (cauHinhGio/hetCT nếu có) */
+  function choRA(r,d){ if(r.nhom==='truc') return now()-r.vao<26*3600000; return d===keyNgay(now()) && now()<gioHetCT(d); }
   function raThieu(T,d){ return (T.chuaRA||[]).filter(function(r){ return !choRA(r,d); }); }
   function veChuaRA(T,d){ var ds=T.chuaRA||[]; if(!ds.length) return ''; var thieu=raThieu(T,d), cho=ds.filter(function(r){ return choRA(r,d); });
-    var dong=function(r,i,mau){ return '<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:700">'+e(r.ten)+'</td><td style="font-size:12.5px;text-align:left;color:'+mau+'">VÀO '+fGio(r.vao)+(r.phong?' · '+e(r.phong):'')+(r.nhom==='truc'?' · 🏥 Trực':r.nhom==='ct'?' · 🗓 Chương trình':'')+'</td></tr>'; };
+    var dong=function(r,i,mau,nut){ return '<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:700">'+e(r.ten)+'</td><td style="font-size:12.5px;text-align:left;color:'+mau+'">VÀO '+fGio(r.vao)+(r.phong?' · '+e(r.phong):'')+(r.nhom==='truc'?' · 🏥 Trực':r.nhom==='ct'?' · 🗓 Chương trình':'')+(nut&&r.bidRA&&S.buoi[r.bidRA]&&coQuyenBuoi(Object.assign({id:r.bidRA},S.buoi[r.bidRA]))?' <button class="dd-btn" onclick="ddTayRa(\''+r.bidRA+'\',\''+r.kRA+'\',\''+e(r.ten).replace(/'/g,'')+'\')" style="padding:3px 9px;background:#ffebee;color:#c62828;border:1px solid #ef9a9a">✋ Ghi RA</button>':'')+'</td></tr>'; };
     return '<div style="background:#fff3e0;padding:6px 10px;font-weight:900;color:#e65100;border-top:1.5px solid #ffcc80">⏹ Chưa quét mã RA ('+thieu.length+')'+(cho.length?' <span style="font-weight:600;font-size:12.5px;color:#8d6e63">· đang trong ca '+cho.length+'</span>':'')+'</div><table>'+
-      (thieu.length?thieu.map(function(r,i){ return dong(r,i,'#bf360c'); }).join(''):'<tr><td colspan="3" style="color:#2e7d32;font-weight:700">Không ai thiếu RA 👍</td></tr>')+
-      (cho.length?'<tr><td colspan="3" style="text-align:left;font-size:12px;color:#8d6e63;background:#fafafa">Đang trong ca (chương trình chưa hết giờ / trực RA khi giao ca sáng mai):</td></tr>'+cho.map(function(r,i){ return dong(r,i,'#8d6e63'); }).join(''):'')+'</table>'; }
+      (thieu.length?thieu.map(function(r,i){ return dong(r,i,'#bf360c',1); }).join(''):'<tr><td colspan="3" style="color:#2e7d32;font-weight:700">Không ai thiếu RA 👍</td></tr>')+
+      (cho.length?'<tr><td colspan="3" style="text-align:left;font-size:12px;color:#8d6e63;background:#fafafa">Đang trong ca — chưa tới giờ quét RA (chương trình: hết giờ '+e((S.cauHinhGio||{}).hetCT||'17:00')+'; trực: RA khi giao ca, trong 26 giờ):</td></tr>'+cho.map(function(r,i){ return dong(r,i,'#8d6e63'); }).join(''):'')+'</table>'; }
   window.ddDCChep=function(){ var K=S.dcKQ; if(!K) return; var g={}, th=[]; K.T.chua.forEach(function(n){ var k=(K.T.tua&&K.T.tua[n])?K.T.tua[n].join(' | '):'Khác'; if(!g[k]){ g[k]=[]; th.push(k); } g[k].push(n); });
     var rt=raThieu(K.T,K.d), t='chưa quét mã VÀO ngày '+fNgay(K.d)+' ('+K.T.chua.length+' người)'+(th.length>1||th[0]!=='Khác'?':\n'+th.map(function(k){ return '- '+(k==='Khác'?'Khác':'Tua '+k)+': '+g[k].join(', '); }).join('\n'):': '+K.T.chua.join(', '));
     if(rt.length) t+='\nChưa quét mã RA ('+rt.length+' người): '+rt.map(function(r){ return r.ten+' (VÀO '+fGio(r.vao)+')'; }).join(', ');
@@ -76443,6 +76445,11 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     var ten=tenToi(), tt=trangThaiMay(), nhan=S.cfg && S.cfg.nguoiNhan, h='<div class="nn-hop"><div class="nn-dau"><b>🔔 Thông báo của tôi</b><button class="nn-b" onclick="nnDong()">✕ Đóng</button></div>';
     if(!ten || S.chonTen){ h+='<div class="nn-khung"><b>👤 Bạn là ai?</b> (máy này nhớ tên — dùng chung với thẻ Thư viện quy trình)<div style="display:flex;gap:6px;margin-top:6px"><select id="nnSelTen" class="nn-in"><option value="">-- Chọn tên của bạn --</option>'+dsNV().map(function(n){ return '<option'+(n===ten?' selected':'')+'>'+e(n)+'</option>'; }).join('')+'</select><button class="nn-b cam" onclick="nnLuuTen()">Lưu</button></div></div>'; }
     else h+='<div style="margin-bottom:4px">👤 <b>'+e(ten)+'</b> <a style="color:#e65100;cursor:pointer;font-size:12.5px;text-decoration:underline" onclick="nnDoiTen()">Không phải tôi?</a></div>';
+    h+=(function(){ var q=('Notification' in window)?Notification.permission:'khong', ql=laQL()||S.mayQL, hn=keyNgay(), soViec=Object.keys(S.vr||{}).filter(function(id){ var v=S.vr[id]; if(!vrDenHan(v,hn)) return false; var den=Array.isArray(v.den)?v.den:null; return (den&&den.length)?den.map(keyTen).indexOf(keyTen(ten||''))>=0:ql; }).length;
+      var ok=q==='granted', mau=ok?'#e8f5e9':'#fff3e0', vien=ok?'#a5d6a7':'#ffb74d';
+      return '<div style="background:'+mau+';border:1.5px solid '+vien+';border-radius:10px;padding:7px 10px;margin:6px 0;font-size:12.5px;line-height:1.6">🖥 <b>Nhắc tại máy</b>: '+(S.tmLan?'kiểm tra lần cuối '+new Date(S.tmLan).toTimeString().slice(0,5):'đang khởi động…')+' · hôm nay máy này nhận '+soViec+' việc riêng · đã báo '+(S.tmDem||0)+' lần'
+        +'<br>Thông báo: '+(ok?'<b style="color:#2e7d32">✅ đã cho phép</b>':(q==='denied'?'<b style="color:#c62828">⛔ đang bị CHẶN</b> — bấm 🔒 cạnh địa chỉ trang → Thông báo → Cho phép':'<b style="color:#e65100">⚠ chưa cho phép</b> — bấm "Bật nhắc trên máy này"'))
+        +' · '+(ql?'🛡 nhận việc của Quản lý':'chỉ nhận việc giao cho '+e(ten||'tôi'))+' <button class="nn-b nho" onclick="nnThuChuong()" style="margin-left:4px">🔊 Thử chuông</button></div>'; })();
     if(ten){
       if(tt==='bat') h+='<div class="nn-khung xanh">📱 Máy này <b>đã bật nhắc</b> — thông báo hiện trên màn hình kể cả khi đã đóng app (chậm tối đa ~10–15 phút). <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap"><button class="nn-b nho" onclick="nnThuMay()">🧪 Thử hiện thông báo</button><button class="nn-b nho do" onclick="nnTat()">🔕 Tắt nhắc trên máy này</button></div></div>';
       else if(tt==='ios' || S.hdIOS) h+='<div class="nn-khung lam"><b>📱 iPhone / iPad:</b> Apple chỉ cho nhận thông báo khi app được thêm ra Màn hình chính (iOS 16.4 trở lên):<br>1. Mở trang bằng <b>Safari</b> → bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên ⬆).<br>2. Chọn <b>"Thêm vào MH chính"</b> → <b>Thêm</b>.<br>3. Mở app từ biểu tượng <b>GMHS</b> mới trên màn hình → bấm <b>🔔 Thông báo</b> → <b>"🔔 Bật nhắc trên máy này"</b> → Cho phép.</div>'+(tt!=='ios'?'<button class="nn-b cam" onclick="nnBat()">🔔 Bật nhắc trên máy này</button>':'');
@@ -76688,7 +76695,12 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
       if(navigator.serviceWorker && navigator.serviceWorker.getRegistration && /^https?:$/.test(location.protocol)){ navigator.serviceWorker.getRegistration().then(function(r){ if(r) r.showNotification(tieuDe, o); else thuong(); }).catch(thuong); return true; }
       thuong(); return true; }catch(x){ return false; } }
   function phutGio(g){ var m=/^(\d{1,2}):(\d{2})/.exec(String(g||'07:00')); return m ? (+m[1])*60+(+m[2]) : 420; }
-  function nhacTaiMay(){ if(!S.vr) return; var now=Date.now(), hn=keyNgay(), ten=tenToi(), kt=ten?keyTen(ten):null, ql=laQL()||S.mayQL, GIO=3600000;
+  /* 04/12/2026: CHUÔNG RIÊNG (3 tiếng "ting", ~2 giây) khi đến giờ nhắc — trình duyệt chỉ cho kêu sau khi người dùng đã bấm vào trang 1 lần */
+  var AC=null; function moAm(){ try{ if(!AC){ var C=window.AudioContext||window.webkitAudioContext; if(C) AC=new C(); } if(AC && AC.state==='suspended') AC.resume(); }catch(x){} }
+  ['click','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev, moAm, {passive:true}); });
+  function chuong(){ try{ moAm(); if(!AC) return; var t=AC.currentTime+0.05; [880,1175,1568].forEach(function(f,i){ [0,0.75].forEach(function(l){ var o=AC.createOscillator(), g=AC.createGain(); o.type='sine'; o.frequency.value=f; g.gain.setValueAtTime(0.0001,t+l+i*0.18); g.gain.exponentialRampToValueAtTime(0.35,t+l+i*0.18+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+l+i*0.18+0.35); o.connect(g); g.connect(AC.destination); o.start(t+l+i*0.18); o.stop(t+l+i*0.18+0.4); }); }); }catch(x){} }
+  window.nnThuChuong=chuong;
+  function nhacTaiMay(){ if(!S.vr) return; S.tmLan=Date.now(); var now=Date.now(), hn=keyNgay(), ten=tenToi(), kt=ten?keyTen(ten):null, ql=laQL()||S.mayQL, GIO=3600000;
     [hn, keyNgay(now+86400000)].forEach(function(k){ Object.keys(S.vr).forEach(function(id){ var v=S.vr[id]; if(!vrDenHan(v,k)) return;
       var den=Array.isArray(v.den)?v.den:(v.den && v.den!=='QL' && typeof v.den==='object'?Object.keys(v.den):null);
       var cho=(den && den.length) ? ((kt && den.map(keyTen).indexOf(kt)>=0) || (ql && den.indexOf(QL)>=0)) : ql; if(!cho) return;
@@ -76696,9 +76708,9 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
       var p=k.split('-').map(Number), luc=new Date(p[0],p[1]-1,p[2]).getTime()+phutGio(v.gio)*60000, moc=luc-(Number(v.truoc)||0)*60000;
       var d1='nnTM_'+k+'_'+id+'_1', d2='nnTM_'+k+'_'+id+'_2', nd=(k===hn?'Hôm nay':'Ngày mai '+fN(k))+' lúc '+(v.gio||'07:00')+(v.ghiChu?' — '+String(v.ghiChu).slice(0,150):'');
       if(now>=moc && now-moc<6*GIO && !lsG(d1)){ lsS(d1,String(now)); if(now>=luc+GIO) lsS(d2,String(now));   /* mở app lúc đã quá giờ hẹn > 1 giờ: chỉ báo 1 lần */
-        var okTB=hienTB('📌 '+String(v.ten).slice(0,80), nd, 'vr'+id, './#viecrieng'); if(!okTB && document.hidden){ lsS(d1,null); lsS(d2,null); }   /* chưa cho phép thông báo & app đang ẩn → để lần sau báo lại */
+        var okTB=hienTB('📌 '+String(v.ten).slice(0,80), nd, 'vr'+id, './#viecrieng'); chuong(); S.tmDem=(S.tmDem||0)+1; if(!okTB && document.hidden){ lsS(d1,null); lsS(d2,null); }   /* chưa cho phép thông báo & app đang ẩn → để lần sau báo lại */
        toast('📌 <b>'+e(v.ten)+'</b><br><span style="font-weight:400">'+e(nd)+'</span>', 15000); }
-      else if(k===hn && now>=luc+GIO && now-luc<8*GIO && lsG(d1) && !lsG(d2)){ lsS(d2,String(now)); var n2='Chưa bấm "✓ Xong" — hẹn lúc '+(v.gio||'07:00')+' hôm nay.'+(v.ghiChu?' '+String(v.ghiChu).slice(0,120):''); hienTB('⏰ Nhắc lại: '+String(v.ten).slice(0,70), n2, 'vr'+id, './#viecrieng'); toast('⏰ <b>Nhắc lại: '+e(v.ten)+'</b><br><span style="font-weight:400">'+e(n2)+'</span>', 15000); }
+      else if(k===hn && now>=luc+GIO && now-luc<8*GIO && lsG(d1) && !lsG(d2)){ lsS(d2,String(now)); var n2='Chưa bấm "✓ Xong" — hẹn lúc '+(v.gio||'07:00')+' hôm nay.'+(v.ghiChu?' '+String(v.ghiChu).slice(0,120):''); hienTB('⏰ Nhắc lại: '+String(v.ten).slice(0,70), n2, 'vr'+id, './#viecrieng'); chuong(); S.tmDem=(S.tmDem||0)+1; toast('⏰ <b>Nhắc lại: '+e(v.ten)+'</b><br><span style="font-weight:400">'+e(n2)+'</span>', 15000); }
     }); }); }
   function donTM(){ try{ var han=keyNgay(Date.now()-3*86400000), xoa=[]; for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k && k.indexOf('nnTM_')===0 && k.slice(5,15)<han) xoa.push(k); } xoa.forEach(function(k){ localStorage.removeItem(k); }); }catch(x){} }
   window.__nnNhacTaiMay=nhacTaiMay;
