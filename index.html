@@ -69732,6 +69732,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-04q';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Nhắc tại máy: sửa giờ hẹn của một việc đã nhắc trong ngày → vẫn nhắc lại theo giờ mới (trước đây bỏ qua).'},
   {d:'2026-12-04', nd:'Điểm danh: "Chưa quét mã RA" — chương trình chỉ tính thiếu sau giờ hết ca (17:00), trực sau 26 giờ; nút "✋ Ghi RA" ngay trên dòng. Nhắc nhở: chuông riêng khi đến giờ nhắc; bảng 🔔 có dòng kiểm tra "🖥 Nhắc tại máy" (lần kiểm tra cuối, số việc, quyền thông báo, 🔊 Thử chuông).'},
   {d:'2026-12-04', nd:'Điểm danh nhanh hơn: gom các lần vẽ lại khi dữ liệu đổ về; Quản lý mở Điểm danh → app TỰ GỘP buổi nhận ca trùng (cùng máy, cùng ngày, 14 ngày gần nhất), giữ đủ lượt quét, có bản dự phòng.'},
   {d:'2026-12-04', nd:'Điểm danh: quét QR bằng điện thoại mạng chậm (app tải lâu) không còn báo "Mã đã đổi" — mã được tính theo lúc quét; sau khi hiện tên có 5 phút để bấm Xác nhận.'},
@@ -72560,7 +72561,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 13:30';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 13:50';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -76706,7 +76707,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
       var cho=(den && den.length) ? ((kt && den.map(keyTen).indexOf(kt)>=0) || (ql && den.indexOf(QL)>=0)) : ql; if(!cho) return;
       if(k===hn && S.vrX && S.vrX[id]) return;
       var p=k.split('-').map(Number), luc=new Date(p[0],p[1]-1,p[2]).getTime()+phutGio(v.gio)*60000, moc=luc-(Number(v.truoc)||0)*60000;
-      var d1='nnTM_'+k+'_'+id+'_1', d2='nnTM_'+k+'_'+id+'_2', nd=(k===hn?'Hôm nay':'Ngày mai '+fN(k))+' lúc '+(v.gio||'07:00')+(v.ghiChu?' — '+String(v.ghiChu).slice(0,150):'');
+      var mocK=String(v.gio||'07:00').replace(':','')+'-'+(Number(v.truoc)||0), d1='nnTM_'+k+'_'+id+'_'+mocK+'_1', d2='nnTM_'+k+'_'+id+'_'+mocK+'_2',   /* 04/12/2026 13:45: khóa kèm giờ hẹn — SỬA giờ của việc đã nhắc thì vẫn nhắc lại theo giờ mới */ nd=(k===hn?'Hôm nay':'Ngày mai '+fN(k))+' lúc '+(v.gio||'07:00')+(v.ghiChu?' — '+String(v.ghiChu).slice(0,150):'');
       if(now>=moc && now-moc<6*GIO && !lsG(d1)){ lsS(d1,String(now)); if(now>=luc+GIO) lsS(d2,String(now));   /* mở app lúc đã quá giờ hẹn > 1 giờ: chỉ báo 1 lần */
         var okTB=hienTB('📌 '+String(v.ten).slice(0,80), nd, 'vr'+id, './#viecrieng'); chuong(); S.tmDem=(S.tmDem||0)+1; if(!okTB && document.hidden){ lsS(d1,null); lsS(d2,null); }   /* chưa cho phép thông báo & app đang ẩn → để lần sau báo lại */
        toast('📌 <b>'+e(v.ten)+'</b><br><span style="font-weight:400">'+e(nd)+'</span>', 15000); }
