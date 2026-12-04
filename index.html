@@ -69729,9 +69729,11 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-04m';
+var LD_VER='2026-12-04o';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Điểm danh: quét QR bằng điện thoại mạng chậm (app tải lâu) không còn báo "Mã đã đổi" — mã được tính theo lúc quét; sau khi hiện tên có 5 phút để bấm Xác nhận.'},
+  {d:'2026-12-04', nd:'Điểm danh: ô "Loại buổi" (Tạo buổi, Tổng hợp) đổi sang ô gõ để LỌC, \"Hình thức điểm danh\" thành 2 nút bấm + danh sách tự hiện (không còn bảng chọn bị trong suốt); loại chưa có → gõ tên → "➕ Thêm loại buổi mới" (lưu cho lần sau; Quản lý bấm ✕ để ẩn).'},
   {d:'2026-12-04', nd:'Mượn – trả tài sản: hộp "✏️ Sửa" thông tin mượn tạm sửa được cả NƠI MƯỢN (đang giữ máy) — chọn tên có sẵn hoặc gõ tên mới (lưu cho lần sau), có gợi ý "💡 Có phải là"; lịch sử mượn – trả cập nhật theo.'},
   {d:'2026-12-04', nd:'Mượn – trả tài sản: máy đang cho mượn hiện nhãn "🔒 Chưa trả — không cho mượn tiếp" trên mọi danh sách; bấm Mượn trên máy đó → báo rõ đang ở đâu, ai mượn, hạn trả và chỉ cho "↩ Ghi nhận trả về"; điều chuyển tạm bị chặn; chuyển hẳn (Quản lý) cảnh báo trước. Cơ số tài sản của khoa không đổi khi cho mượn.'},
   {d:'2026-12-04', nd:'Mượn – trả tài sản: phòng / bộ phận ngoài danh sách → chọn "✍️ Phòng / bộ phận KHÁC — nhập tên…", tên mới tự lưu cho lần sau; khi gõ (cả ô Khoa khác mượn) app gợi ý "💡 Có phải là" tên đã có gần giống (VD gõ VTYT → Phòng Vật tư - TTB y tế) để dùng chung 1 tên.'},
@@ -72556,7 +72558,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 11:20';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 11:45';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -73312,7 +73314,38 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   function bd(t){ try{ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').toLowerCase().trim(); }catch(x){ return String(t||'').toLowerCase(); } }
   function laTenQL(n){ return TEN_QL.some(function(x){ return bd(x)===bd(n); }); }
   function keyTen(n){ return String(n||'').trim().replace(/[.#$\[\]\/]/g,'_'); }
-  function loai(k){ return LOAI.filter(function(x){ return x.k===k; })[0]||LOAI[LOAI.length-1]; }
+  function loai(k){ return LOAI.filter(function(x){ return x.k===k; })[0]||(S.loaiThem&&S.loaiThem[k]&&S.loaiThem[k].t?{k:k,t:S.loaiThem[k].t,ic:S.loaiThem[k].ic||'📌'}:LOAI[LOAI.length-1]); }
+  /* 04/12/2026 — LOẠI BUỔI tự thêm (diemDanh/loaiThem/{k}={t,ic,tao,an?}) + Ô CHỌN CÓ LỌC (không dùng <select> của trình duyệt) */
+  var LOAI_GOC=LOAI.slice(); S.loaiThem={}; S.cb={};
+  function napLoaiThem(v){ S.loaiThem=v||{}; var khac=LOAI_GOC.filter(function(x){ return x.k==='khac'; }), them=Object.keys(S.loaiThem).filter(function(k){ var x=S.loaiThem[k]; return x && x.t && !x.an; }).sort(function(a,c){ return (S.loaiThem[a].tao||0)-(S.loaiThem[c].tao||0); }).map(function(k){ return {k:k, t:S.loaiThem[k].t, ic:S.loaiThem[k].ic||'📌', them:true}; });
+    LOAI.length=0; LOAI_GOC.forEach(function(x){ if(x.k!=='khac') LOAI.push(x); }); them.forEach(function(x){ LOAI.push(x); }); khac.forEach(function(x){ LOAI.push(x); }); }
+  function cbNhan(id, k){ var o=S.cb[id]||{}; if(!k && o.tatCa) return '— Tất cả —'; var L=LOAI.filter(function(x){ return x.k===k; })[0]; return L?(L.ic+' '+L.t):''; }
+  function veCombo(id, val, o){ S.cb[id]=o||{};
+    return '<input type="hidden" id="'+id+'" value="'+e(val||'')+'"><div style="position:relative"><input type="text" id="'+id+'_t" value="'+e(cbNhan(id,val||''))+'" autocomplete="off" placeholder="'+(o&&o.them?'Gõ để lọc / gõ tên loại mới':'Gõ để lọc')+'" onfocus="this.select();ddCbLoc(\''+id+'\',1)" oninput="ddCbLoc(\''+id+'\')" onkeydown="ddCbPhim(event,\''+id+'\')" onblur="setTimeout(function(){ ddCbDong(\''+id+'\'); },180)" style="width:100%;padding:9px 34px 9px 10px;border:1.5px solid #80cbc4;border-radius:9px;font-size:14.5px;background:#fff;cursor:text"><span onmousedown="event.preventDefault();var i=document.getElementById(\''+id+'_t\');i.focus();" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#00695c;cursor:pointer">▼</span></div>'
+      +'<div id="'+id+'_ds" style="display:none;margin-top:3px;border:1.5px solid #80cbc4;border-radius:9px;background:#fff;max-height:240px;overflow:auto;box-shadow:0 4px 14px rgba(0,0,0,.12)"></div>'; }
+  window.ddCbLoc=function(id, tatCaDs){ var o=S.cb[id]||{}, t=document.getElementById(id+'_t'), ds=document.getElementById(id+'_ds'); if(!t||!ds) return;
+    var go=t.value.trim(), q=(tatCaDs||go===cbNhan(id,(document.getElementById(id)||{}).value||''))?'':bd(go), list=(o.tatCa?[{k:'',t:'— Tất cả —',ic:''}]:[]).concat(LOAI.filter(function(x){ return !(o.boNT && x.k==='nhantruc'); }));
+    var kq=list.filter(function(x){ return !q || bd(x.t).indexOf(q)>=0; }), trung=list.some(function(x){ return bd(x.t)===bd(go.replace(/^\S+\s/,'')) || bd(x.t)===bd(go); });
+    var h=kq.map(function(x, i){ return '<div class="ddCbI" data-k="'+e(x.k)+'" onmousedown="event.preventDefault();ddCbChon(\''+id+'\',this.dataset.k)" style="display:flex;align-items:center;gap:6px;padding:8px 11px;cursor:pointer;font-size:14.5px;border-bottom:1px solid #f1f1f1'+(i===0&&q?';background:#e0f2f1':'')+'" onmouseover="this.style.background=\'#e0f2f1\'" onmouseout="this.style.background=\'\'"><span style="flex:1">'+(x.ic?x.ic+' ':'')+e(x.t)+'</span>'+(x.them&&laQL()&&o.them?'<span title="Ẩn loại này (Quản lý)" onmousedown="event.preventDefault();event.stopPropagation();ddCbAn(\''+id+'\',\''+x.k+'\')" style="color:#90a4ae;padding:0 4px">✕</span>':'')+'</div>'; }).join('');
+    if(o.them && go && !trung && !kq.length) h+='';
+    if(o.them && go && !trung) h+='<div onmousedown="event.preventDefault();ddCbThem(\''+id+'\')" style="padding:9px 11px;cursor:pointer;font-size:14.5px;color:#1b5e20;font-weight:800;background:#f1f8e9">➕ Thêm loại buổi mới: «'+e(go)+'»</div>';
+    if(!h) h='<div style="padding:9px 11px;color:#90a4ae;font-style:italic">Không có loại phù hợp</div>';
+    ds.innerHTML=h; ds.style.display='block'; };
+  window.ddCbDong=function(id){ var ds=document.getElementById(id+'_ds'), t=document.getElementById(id+'_t'), h=document.getElementById(id); if(ds) ds.style.display='none'; if(t && h && document.activeElement!==t){ var o=S.cb[id]||{}, go=t.value.trim(); if(o.them && go && go!==cbNhan(id,h.value)) return; t.value=cbNhan(id,h.value); } };
+  window.ddCbChon=function(id, k){ var h=document.getElementById(id), t=document.getElementById(id+'_t'); if(h) h.value=k; if(t){ t.value=cbNhan(id,k); t.blur(); } var ds=document.getElementById(id+'_ds'); if(ds) ds.style.display='none'; var o=S.cb[id]||{}; if(o.khiChon) try{ o.khiChon(k); }catch(x){} };
+  window.ddCbPhim=function(ev, id){ if(ev.key==='Enter'){ ev.preventDefault(); var f=document.querySelector('#'+id+'_ds .ddCbI'); var t=document.getElementById(id+'_t'), o=S.cb[id]||{};
+      if(f && (!o.them || bd(f.textContent).indexOf(bd(t.value.trim()))>=0)) ddCbChon(id, f.getAttribute('data-k')); else if(o.them && t.value.trim()) ddCbThem(id); }
+    else if(ev.key==='Escape'){ var t2=document.getElementById(id+'_t'); if(t2) t2.blur(); } };
+  window.ddCbThem=function(id){ var t=document.getElementById(id+'_t'), ten=String((t||{}).value||'').trim().replace(/\s+/g,' '); if(!ten) return null; if(!dangNhapQL()) return null;
+    var co=LOAI.filter(function(x){ return bd(x.t)===bd(ten); })[0]; if(co){ ddCbChon(id, co.k); return co.k; }
+    var k='lt'+Date.now().toString(36), o={t:ten.slice(0,60), ic:'📌', tao:now()}; S.loaiThem[k]=o; napLoaiThem(S.loaiThem);
+    R('loaiThem/'+k).set(o).then(function(){ toast('➕ Đã thêm loại buổi: '+o.t,'#2e7d32'); }, function(err){ alert('Chưa lưu được loại mới: '+(err&&err.message||err)); });
+    ddCbChon(id, k); return k; };
+  window.ddCbAn=function(id, k){ if(!dangNhapQL()) return; var x=S.loaiThem[k]; if(!x) return; if(!confirm('Ẩn loại buổi "'+x.t+'" khỏi danh sách chọn?\n(Các buổi đã tạo vẫn giữ nguyên tên loại.)')) return;
+    R('loaiThem/'+k+'/an').set(true); x.an=true; napLoaiThem(S.loaiThem); var h=document.getElementById(id); if(h && h.value===k) ddCbChon(id, 'khac'); else ddCbLoc(id, 1); };
+  /* gõ tên mới mà chưa bấm "➕ Thêm" → khi Lưu tự thêm */
+  function cbChot(id){ var o=S.cb[id]||{}, t=document.getElementById(id+'_t'), h=document.getElementById(id); if(!t||!h) return; var go=t.value.trim(); if(!go || go===cbNhan(id,h.value)) return;
+    var co=LOAI.filter(function(x){ return bd(x.t)===bd(go) || bd(x.ic+' '+x.t)===bd(go); })[0]; if(co){ h.value=co.k; return; } if(o.them) ddCbThem(id); }
   /* ── MÁY TÍNH KHOA ĐÃ ĐĂNG KÝ (17/11): trình duyệt không đọc được mã phần cứng → Quản lý đăng ký 1 lần, lưu mã riêng vào trình duyệt máy đó ── */
   function mayNay(){ try{ var o=JSON.parse(lsG('ddMayKhoa')||'null'); if(o && o.id && o.tk){ var f=S.mayKhoa[o.id]; if(f && f.tk===o.tk) return {id:o.id, ten:f.ten, phongMo:!!f.phongMo}; } }catch(x){} return null; }
   function laMayCuaBuoi(b){ var m=mayNay(); return !!(m && b && b.may && b.may.id===m.id); }
@@ -73344,6 +73377,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     try{ d.ref('.info/serverTimeOffset').on('value', function(s){ var v=s.val(); if(typeof v==='number'){ S.lech=v; S.lechOK=1; } }); }catch(x){}
     R('buoi').on('value', function(s){ S.buoi=s.val()||{}; ve(); veChieu(); });
     R('mayKhoa').on('value', function(s){ S.mayKhoa=s.val()||{}; ve(); });
+    try{ R('loaiThem').on('value', function(s){ napLoaiThem(s.val()); }); }catch(x){}
     R('khoaTB').on('value', function(s){ S.khoaTB=s.val()||{}; ve(); });
     try{ d.ref('staffList').on('value', function(s){ var v=s.val()||[]; v=(Array.isArray(v)?v:Object.keys(v).map(function(k){ return v[k]; })).filter(function(x){ return typeof x==='string' && x.trim(); }).map(function(x){ return x.trim(); });
       S.staff=Array.from(new Set(v)).sort(function(a,b){ return a.localeCompare(b,'vi'); }); ve(); napTenCk(); }); }catch(x){}
@@ -73474,11 +73508,11 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     var nhom=Object.keys(S.nhomDM||{}).map(function(k){ return {v:k,l:S.nhomDM[k]}; }); if(!nhom.length) nhom=[{v:'BS',l:'Bác sĩ'},{v:'ĐD',l:'Điều dưỡng'},{v:'GM',l:'Gây mê'},{v:'KTV',l:'Kỹ thuật viên'}];
     var dt=Array.isArray(b.doiTuong)?b.doiTuong:[], nd=Array.isArray(b.nguoiDua)?b.nguoiDua:[];
     hop('<div style="display:flex;align-items:center;gap:8px"><b style="font-size:16px;color:#004d40;flex:1">'+(id?'✏️ Sửa buổi điểm danh':'➕ Tạo buổi điểm danh')+'</b><button class="dd-btn" onclick="ddDongHop()" style="background:#eceff1">✕</button></div>'+
-      '<label class="dd-lb">Loại buổi</label><select id="ddLoai" style="width:100%">'+LOAI.filter(function(x){ return x.k!=='nhantruc'; }).map(function(x){ return '<option value="'+x.k+'"'+(b.loai===x.k?' selected':'')+'>'+x.ic+' '+x.t+'</option>'; }).join('')+'</select>'+
+      '<label class="dd-lb">Loại buổi <span style="font-weight:400;color:#78909c">— gõ để lọc; chưa có thì gõ tên rồi bấm "➕ Thêm loại buổi mới"</span></label>'+veCombo('ddLoai', b.loai||'taphuan', {boNT:true, them:true})+
       '<label class="dd-lb">Chủ đề / nội dung *</label><input id="ddTen" value="'+e(b.ten||'')+'" style="width:100%" placeholder="VD: Tập huấn phòng ngừa viêm phổi thở máy">'+
       '<div style="display:flex;gap:8px;flex-wrap:wrap"><div><label class="dd-lb">Ngày *</label><input type="date" id="ddNgay" value="'+e(b.ngay)+'"></div><div><label class="dd-lb">Bắt đầu *</label><input type="text" id="ddBd" inputmode="numeric" maxlength="5" placeholder="07:30" value="'+e(b.bd)+'" onblur="ddGioChuan(this)" style="width:110px"><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddBd\',\'07:00\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">07:00</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddBd\',\'07:30\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">07:30</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddBd\',\'08:00\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">08:00</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddBd\',\'13:30\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">13:30</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddBd\',\'14:00\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">14:00</button></div></div><div><label class="dd-lb">Kết thúc</label><input type="text" id="ddKt" inputmode="numeric" maxlength="5" placeholder="16:00" value="'+e(b.kt||'')+'" onblur="ddGioChuan(this)" style="width:110px"><div style="display:flex;gap:4px;flex-wrap:wrap;margin-top:4px"><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddKt\',\'08:00\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">08:00</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddKt\',\'11:30\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">11:30</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddKt\',\'16:00\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">16:00</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddKt\',\'16:30\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">16:30</button><button type="button" class="dd-btn" onclick="ddGioNhanh(\'ddKt\',\'17:00\')" style="padding:2px 7px;font-size:12px;background:#e0f2f1;color:#004d40">17:00</button></div></div><div><label class="dd-lb">Cho trễ (phút)</label><input type="number" id="ddTre" min="0" max="60" value="'+(+b.tre||0)+'" style="width:90px"></div></div>'+
       '<label class="dd-lb">Người giảng / chủ trì</label><input id="ddGv" value="'+e(b.gv||'')+'" style="width:100%">'+
-      '<label class="dd-lb">Hình thức điểm danh</label><select id="ddCheDo" style="width:100%"><option value="vao"'+(b.cheDo!=='vaora'?' selected':'')+'>Chỉ quét VÀO (giao ban, họp ngắn)</option><option value="vaora"'+(b.cheDo==='vaora'?' selected':'')+'>Quét VÀO + RA (tập huấn — biết ai về sớm, tính giờ dự)</option></select>'+
+      '<label class="dd-lb">Hình thức điểm danh</label><input type="hidden" id="ddCheDo" value="'+(b.cheDo==='vaora'?'vaora':'vao')+'"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+[['vao','Chỉ quét VÀO','giao ban, họp ngắn'],['vaora','Quét VÀO + RA','tập huấn — biết ai về sớm, tính giờ dự']].map(function(x){ var on=(b.cheDo==='vaora'?'vaora':'vao')===x[0]; return '<button type="button" class="dd-btn ddCdBtn" data-k="'+x[0]+'" onclick="ddChonCheDo(this.dataset.k)" style="text-align:left;padding:9px 11px;border:2px solid '+(on?'#00695c':'#cfd8dc')+';background:'+(on?'#00695c':'#fff')+';color:'+(on?'#fff':'#37474f')+'"><b>'+(on?'✓ ':'')+x[1]+'</b><div style="font-size:12px;font-weight:400;opacity:.85">'+x[2]+'</div></button>'; }).join('')+'</div>'+
       '<label class="dd-lb">Đối tượng tham dự (bỏ trống = cả khoa)</label><div style="display:flex;gap:10px;flex-wrap:wrap">'+nhom.map(function(g){ return '<label style="display:flex;gap:5px;align-items:center;font-size:14px"><input type="checkbox" class="ddDt" value="'+e(g.v)+'"'+(dt.indexOf(g.v)>=0?' checked':'')+' style="width:18px;height:18px"> '+e(g.l)+'</label>'; }).join('')+'</div>'+
       '<label class="dd-lb">Số tiết / giờ CNKT đề xuất (tập huấn, để trống nếu không tính)</label><input type="number" id="ddTiet" min="0" step="0.5" value="'+(b.tiet||'')+'" style="width:120px">'+
       '<label class="dd-lb">👤 Người được giao đưa mã (không cần mật khẩu Quản lý; mỗi dòng 1 tên)</label><textarea id="ddDua" rows="2" style="width:100%" placeholder="VD: Trần Thị Bình">'+e(nd.join('\n'))+'</textarea>'+
@@ -73490,7 +73524,8 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     var h=+m[1], mi=+m[2]; if(h>23||mi>59) return null; return p2(h)+':'+p2(mi); }
   window.ddGioChuan=function(el){ var g=chuanGio(el.value); if(g===null){ el.style.borderColor='#c62828'; el.title='Giờ chưa đúng — gõ dạng 07:30'; } else { el.value=g; el.style.borderColor=''; el.title=''; } };
   window.ddGioNhanh=function(id,g){ var el=document.getElementById(id); if(el){ el.value=g; el.style.borderColor=''; } };
-  window.ddLuu=function(id){ if(!dangNhapQL()) return; var _b=document.getElementById('ddBd'), _k=document.getElementById('ddKt');
+  window.ddChonCheDo=function(k){ var h=document.getElementById('ddCheDo'); if(h) h.value=k; [].slice.call(document.querySelectorAll('.ddCdBtn')).forEach(function(x){ var on=x.getAttribute('data-k')===k, bb=x.querySelector('b'); x.style.background=on?'#00695c':'#fff'; x.style.color=on?'#fff':'#37474f'; x.style.borderColor=on?'#00695c':'#cfd8dc'; if(bb) bb.textContent=(on?'✓ ':'')+bb.textContent.replace(/^✓ /,''); }); };
+  window.ddLuu=function(id){ if(!dangNhapQL()) return; cbChot('ddLoai'); var _b=document.getElementById('ddBd'), _k=document.getElementById('ddKt');
     if(_b){ var g1=chuanGio(_b.value); if(g1===null){ alert('Giờ bắt đầu chưa đúng — gõ dạng 07:30 hoặc 730.'); _b.focus(); return; } _b.value=g1; }
     if(_k){ var g2=chuanGio(_k.value); if(g2===null){ alert('Giờ kết thúc chưa đúng — gõ dạng 16:00 hoặc 1600.'); _k.focus(); return; } _k.value=g2; }
     var v=function(x){ return String((document.getElementById(x)||{}).value||'').trim(); };
@@ -73714,14 +73749,20 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   /* ── NHÂN VIÊN ĐIỂM DANH (quét QR → #dd=id.pha.ma, hoặc nhập mã số) ── */
   function hopCk(html){ var o=document.getElementById('ddCk'); if(o) o.remove(); o=document.createElement('div'); o.id='ddCk'; o.innerHTML='<div class="dd-hop">'+html+'</div>'; document.body.appendChild(o); }
   window.ddDongCk=function(){ var o=document.getElementById('ddCk'); if(o) o.remove(); };
+  /* 04/12/2026: điện thoại mở link QR → tải app có khi 30–60 giây (mạng yếu) → mã nhận ca (đổi 20 giây) đã hết hạn dù người đó quét đúng lúc.
+     Nay: nếu app vừa được MỞ TỪ LINK QR (≤ 3 phút), đối chiếu mã với thời điểm điện thoại bắt đầu mở link (performance.timeOrigin). Link mở lại về sau vẫn bị từ chối. */
+  function maHopLeQuet(b, pha, ma, src){ if(maHopLe(b,pha,ma)) return true; if(!src || src.c!=='qr') return false;
+    var t0=0; try{ t0=performance.timeOrigin||performance.timing.navigationStart||0; }catch(x){} if(!t0) return false;
+    var tq=t0+(S.lech||0); if(now()-tq>180000 || tq>now()+5000) return false;
+    var n0=Math.floor(tq/BUOC), gh=(b&&b.loai==='nhantruc')?1:3; for(var k=-gh;k<=1;k++){ if(maSo(b,pha,n0+k)===String(ma)) return true; } return false; }
   function moDiemDanh(id, pha, ma, src){ gan();
     var lam=function(){ var b=S.buoi[id];
       if(!b){ hopCk('<div style="font-size:18px;font-weight:800;color:#c62828">Không tìm thấy buổi điểm danh.</div><button class="dd-to" style="background:#eceff1" onclick="ddDongCk()">Đóng</button>'); return; }
       b=Object.assign({id:id},b);
       if(b.dong){ hopCk('<div style="font-size:18px;font-weight:800;color:#c62828">🔒 Buổi "'+e(b.ten)+'" đã kết thúc.</div><button class="dd-to" style="background:#eceff1" onclick="ddDongCk()">Đóng</button>'); return; }
       /* 25/11/2026 — đồng hồ điện thoại lệch mà chưa lấy được giờ máy chủ (S.lech) → chờ tối đa ~2,5 giây rồi kiểm tra lại, tránh báo nhầm "Mã đã đổi" */
-      if(!maHopLe(b,pha,ma) && !S.lechOK && (lam.cho=(lam.cho||0)+1)<=5){ if(lam.cho===1) hopCk('<div style="font-size:16px;font-weight:800;color:#00695c">⏳ Đang kiểm tra mã…</div>'); setTimeout(lam, 500); return; }
-      if(!maHopLe(b,pha,ma)){ hopCk('<div style="font-size:18px;font-weight:800;color:#e65100">⏳ Mã đã đổi</div><div style="margin-top:6px;font-size:15px">Mã điểm danh đổi sau 20 giây. Anh/chị vui lòng <b>quét lại mã đang hiện</b>'+(b.loai==='nhantruc'?' trên máy phòng mổ.':' (hoặc nhập 6 số mới).')+'</div><button class="dd-to" style="background:#eceff1" onclick="ddDongCk()">Đóng</button>'); return; }
+      if(!maHopLeQuet(b,pha,ma,src) && !S.lechOK && (lam.cho=(lam.cho||0)+1)<=5){ if(lam.cho===1) hopCk('<div style="font-size:16px;font-weight:800;color:#00695c">⏳ Đang kiểm tra mã…</div>'); setTimeout(lam, 500); return; }
+      if(!maHopLeQuet(b,pha,ma,src)){ hopCk('<div style="font-size:18px;font-weight:800;color:#e65100">⏳ Mã đã đổi</div><div style="margin-top:6px;font-size:15px">Mã điểm danh đổi sau 20 giây. Anh/chị vui lòng <b>quét lại mã đang hiện</b>'+(b.loai==='nhantruc'?' trên máy phòng mổ.':' (hoặc nhập 6 số mới).')+'</div><button class="dd-to" style="background:#eceff1" onclick="ddDongCk()">Đóng</button>'); return; }
       S.ck={id:id, pha:pha, ma:ma, t:now(), src:src||{c:'so'}}; ngheBuoi(id);   /* 25/11/2026: mã đúng lúc quét → giữ hiệu lực 5 phút để chọn tên */
       var ten=lsG('qtMyName')||'', may=lsG('ddMay_'+id);
       var dsTen=S.staff.map(function(n){ return '<option'+(bd(n)===bd(ten)?' selected':'')+'>'+e(n)+'</option>'; }).join('');
@@ -73907,7 +73948,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     var nay=new Date(), dau=keyNgay(new Date(nay.getFullYear(),nay.getMonth(),1).getTime());
     var tu=S.thTu||dau, den=S.thDen||keyNgay(now()), lo=S.thLoai||'';
     var h='<div class="dd-the" style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end"><label style="font-size:13px;font-weight:700;color:#004d40">Từ ngày<br><input type="date" id="ddThTu" value="'+tu+'"></label><label style="font-size:13px;font-weight:700;color:#004d40">Đến ngày<br><input type="date" id="ddThDen" value="'+den+'"></label>'+
-      '<label style="font-size:13px;font-weight:700;color:#004d40">Loại buổi<br><select id="ddThLoai"><option value="">— Tất cả —</option>'+LOAI.map(function(x){ return '<option value="'+x.k+'"'+(lo===x.k?' selected':'')+'>'+x.t+'</option>'; }).join('')+'</select></label>'+
+      '<div style="font-size:13px;font-weight:700;color:#004d40;min-width:230px">Loại buổi'+veCombo('ddThLoai', lo, {tatCa:true})+'</div>'+
       '<button class="dd-btn" onclick="ddTHXem()" style="background:#00695c;color:#fff">🔍 Xem</button>'+nutNhanh('ddTHNhanh',tu,den)+'<button class="dd-btn" onclick="ddTHExcel()" style="background:#1b5e20;color:#fff">📊 Xuất Excel</button></div>';
     var T=tinhTH(tu,den,lo); S.thKQ=T;
     if(!T.buoi.length) return h+'<div class="dd-the" style="color:#78909c">Không có buổi nào trong khoảng này.</div>';
