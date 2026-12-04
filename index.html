@@ -66600,18 +66600,29 @@ function nguoiMuon(t){ var x=muonInfo(t); if(!x) return ''; var thieu=!x.ai||!x.
 window.qltsBoSungMuon=function(ma){ var t=taiSan(ma), x=muonInfo(t); if(!x) return;
   modalBox('<div style="font-size:12px;color:#6a1b9a;font-weight:700">✏️ BỔ SUNG THÔNG TIN MƯỢN TẠM</div><div style="font-weight:800;color:#0b3c5d;font-size:15px">'+e(t.ten)+'</div><div style="font-size:12.5px;color:#546e7a">'+e(t.ma)+' · của <b>'+e(x.tu)+'</b> → đang ở <b>'+e(x.den)+'</b>'+(x.t?(' · từ '+fmtDT(x.t)):'')+'</div>'
     +'<div style="background:#fff8e1;border-radius:8px;padding:7px 10px;font-size:12.5px;color:#795548;margin-top:8px">Không nhớ ai cho mượn: hỏi người đang giữ máy ở <b>'+e(x.den)+'</b>'+(x.ai?(' ('+e(x.ai)+')'):'')+' hoặc người phụ trách thiết bị của <b>'+e(x.tu)+'</b>, rồi ghi vào đây.</div>'
+    +'<label style="'+LB+'">Nơi mượn (đang giữ máy) <span style="color:#c62828">*</span> <span style="font-weight:400;color:#78909c">— chọn hoặc gõ tên; tên mới được lưu cho lần sau</span></label><input id="bsDen" list="bsDenDl" autocomplete="off" value="'+e(x.den||'')+'" oninput="qltsBsGoiY()" style="'+INP+'"><datalist id="bsDenDl">'+pmNguon().filter(function(y){ return y.ten!==x.tu; }).map(function(y){ return '<option value="'+e(y.ten)+'">'+(y.ngoai?'Khoa khác':'Trong khoa')+'</option>'; }).join('')+'</datalist><div id="bsDenGoiY"></div>'
     +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><div><label style="'+LB+'">Người mượn <span style="color:#c62828">*</span></label><input id="bsAi" list="bsStaff" value="'+e(x.ai||'')+'" style="'+INP+'"></div><div><label style="'+LB+'">Người cho mượn <span style="color:#c62828">*</span></label><input id="bsCho" list="bsStaff" value="'+e(x.cho||'')+'" placeholder="Người của '+e(x.tu)+' giao máy" style="'+INP+'"></div></div><datalist id="bsStaff">'+S.staff.map(function(y){ return '<option value="'+e(y)+'">'; }).join('')+'</datalist>'
     +(x.ngoai?'<label style="'+LB+'">SĐT người mượn</label><input id="bsSdt" inputmode="tel" value="'+e(x.sdt||'')+'" style="'+INP+'">':'')
     +'<label style="'+LB+'">Hạn trả</label><input type="date" id="bsHan" value="'+(x.han?dKeyMs(x.han):'')+'" style="'+INP+';width:auto"> <span style="font-size:12px;color:#78909c">(để trống = chưa xác định)</span>'
     +'<div style="display:flex;gap:8px;margin-top:12px"><button id="bsLuu" onclick="qltsLuuBoSungMuon(\''+e(ma)+'\')" style="'+BTN+'background:#6a1b9a;color:#fff;padding:10px 16px">💾 Lưu</button><span style="flex:1"></span><button onclick="qltsDongModal()" style="'+BTN+'background:#eceff1;color:#37474f">Hủy</button></div>', 560); };
+window.qltsBsGoiY=function(){ var i=document.getElementById('bsDen'), box=document.getElementById('bsDenGoiY'); if(!i||!box) return; var go=i.value.trim(), tr=pmTrung(go), ds=tr?[]:pmGoiY(go);
+  box.innerHTML=ds.length?'<div style="background:#fff8e1;border:1.5px solid #ffcc80;border-radius:8px;padding:6px 8px;margin-top:4px;font-size:12.5px"><b style="color:#e65100">💡 Có phải là:</b> '+ds.map(function(y){ return '<button type="button" onclick="var i=document.getElementById(\'bsDen\');i.value=this.dataset.t;qltsBsGoiY()" data-t="'+e(y.ten)+'" style="'+BTN+'padding:4px 10px;margin:3px 4px 0 0;font-size:12.5px;background:#fff;border:1.5px solid #ffb74d;color:#bf360c">'+(y.ngoai?'🏥 ':'🚪 ')+e(y.ten)+'</button>'; }).join('')+'</div>'
+    :((!tr && go.length>=2)?'<div style="font-size:11.5px;color:#2e7d32;margin-top:3px">✚ Tên mới — sẽ được lưu vào danh sách để lần sau chọn.</div>':''); };
 window.qltsLuuBoSungMuon=function(ma){ var t=taiSan(ma), x=muonInfo(t); if(!x) return; var g=function(i){ return ((document.getElementById(i)||{}).value||'').trim().replace(/\s+/g,' '); };
+  var den=g('bsDen'); if(!den){ alert('Vui lòng nhập NƠI MƯỢN (nơi đang giữ máy).'); return; } var trD=pmTrung(den); if(trD) den=trD.ten;
+  if(knKey(den)===knKey(x.tu)){ alert('Nơi mượn trùng phòng chủ quản ('+x.tu+'). Nếu máy đã về, dùng nút "↩ Trả".'); return; }
+  var doiNoi=knKey(den)!==knKey(x.den||''); if(doiNoi && !trD){ var gy=pmGoiY(den); if(gy.length && !confirm('"'+den+'" gần giống tên đã có:\n• '+gy.map(function(y){ return y.ten; }).join('\n• ')+'\n\nOK = vẫn lưu TÊN MỚI\nHủy = quay lại chọn tên có sẵn (khung 💡)')) return; }
+  var ngoaiMoi=trD?!!trD.ngoai:!!x.ngoai;
   var ai=g('bsAi'), cho=g('bsCho'); if(!ai){ alert('Vui lòng nhập tên người mượn.'); return; } if(!cho){ alert('Vui lòng nhập tên người cho mượn.'); return; }
   var c2=chuanTen(cho); if(!c2){ alert('Tên người cho mượn không có trong Danh sách nhân viên khoa.'); return; } cho=c2; if(!x.ngoai){ var a2=chuanTen(ai); if(a2) ai=a2; }
   var han=ngayInput(g('bsHan')), sdt=x.ngoai?g('bsSdt'):'', P='danhMuc/'+ma+'/muon/', up={}, nguoiSua=lsGet('qltsNguoi')||(isAdmin()?'Quản lý':'');
   up[P+'ai']=ai; up[P+'choMuon']=cho; up[P+'han']=han||null; if(x.ngoai) up[P+'sdt']=sdt||null; up[P+'boSung']={t:Date.now(), boi:nguoiSua||null};
+  if(doiNoi){ up['danhMuc/'+ma+'/boPhan']=den; up[P+'den']=den; up[P+'ngoai']=ngoaiMoi||null; up[P+'suaNoi']={cu:x.den||'', t:Date.now(), boi:nguoiSua||null};
+    if(t.dcId){ up['dieuChuyen/'+t.dcId+'/den']=den; up['dieuChuyen/'+t.dcId+'/ngoai']=ngoaiMoi||null; up['dieuChuyen/'+t.dcId+'/suaNoi']={cu:x.den||'', t:Date.now()}; }
+    if(!trD){ var kD=knKey(den); if(ngoaiMoi) up['cauHinh/khoaNgoai/'+kD]={ten:den, t:Date.now()}; else up['cauHinh/phongMuonThem/'+kD]={ten:den, t:Date.now(), ai:nguoiSua||null}; } }
   if(t.dcId){ var D='dieuChuyen/'+t.dcId+'/'; up[D+'nhan']=ai; up[D+'nguoi']=ai; up[D+'giao']=cho; up[D+'hanTra']=han||null; if(x.ngoai) up[D+'sdt']=sdt||null; }
   var b=document.getElementById('bsLuu'); if(b){ b.disabled=true; b.textContent='⏳ Đang lưu…'; }
-  luu(up).then(function(){ qltsDongModal(); render(); toast('✏️ Đã bổ sung: '+ai+' mượn · '+cho+' cho mượn','#6a1b9a'); }).catch(function(err){ alert('Lỗi lưu: '+err.message); if(b){ b.disabled=false; b.textContent='💾 Lưu'; } }); };
+  luu(up).then(function(){ qltsDongModal(); render(); toast('✏️ Đã lưu: '+(doiNoi?('nơi mượn → '+den+' · '):'')+ai+' mượn · '+cho+' cho mượn','#6a1b9a'); }).catch(function(err){ alert('Lỗi lưu: '+err.message); if(b){ b.disabled=false; b.textContent='💾 Lưu'; } }); };
 function nutMuon(t, nho){ var pad=nho?'padding:3px 8px;font-size:12px':'padding:5px 10px';
   return t.boPhanGoc ? '<span title="Máy đang cho mượn — chỉ cho mượn tiếp khi đã trả về '+e(t.boPhanGoc)+'" style="display:inline-block;'+pad+';border-radius:8px;background:#fff3e0;color:#e65100;border:1px dashed #ffb74d;font-weight:700;margin-right:4px">🔒 Chưa trả — không cho mượn tiếp</span><button onclick="qltsTraMuon(\''+e(t.ma)+'\')" title="Trả về '+e(t.boPhanGoc)+'" style="'+BTN+pad+';background:#e8f5e9;color:#2e7d32;border:1px solid #a5d6a7">↩ Trả</button>'
     : '<button onclick="qltsMuonTam(\''+e(t.ma)+'\')" title="Ghi nhận phòng khác mượn tạm thiết bị này" style="'+BTN+pad+';background:#f3e5f5;color:#6a1b9a;border:1px solid #ce93d8">🔁 Mượn</button>'; }
@@ -69718,9 +69729,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-04l';
+var LD_VER='2026-12-04m';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Mượn – trả tài sản: hộp "✏️ Sửa" thông tin mượn tạm sửa được cả NƠI MƯỢN (đang giữ máy) — chọn tên có sẵn hoặc gõ tên mới (lưu cho lần sau), có gợi ý "💡 Có phải là"; lịch sử mượn – trả cập nhật theo.'},
   {d:'2026-12-04', nd:'Mượn – trả tài sản: máy đang cho mượn hiện nhãn "🔒 Chưa trả — không cho mượn tiếp" trên mọi danh sách; bấm Mượn trên máy đó → báo rõ đang ở đâu, ai mượn, hạn trả và chỉ cho "↩ Ghi nhận trả về"; điều chuyển tạm bị chặn; chuyển hẳn (Quản lý) cảnh báo trước. Cơ số tài sản của khoa không đổi khi cho mượn.'},
   {d:'2026-12-04', nd:'Mượn – trả tài sản: phòng / bộ phận ngoài danh sách → chọn "✍️ Phòng / bộ phận KHÁC — nhập tên…", tên mới tự lưu cho lần sau; khi gõ (cả ô Khoa khác mượn) app gợi ý "💡 Có phải là" tên đã có gần giống (VD gõ VTYT → Phòng Vật tư - TTB y tế) để dùng chung 1 tên.'},
   {d:'2026-12-04', nd:'Nhắc nhở — "🖥 Nhắc tại máy": app đang mở (kể cả thu nhỏ) tự hiện thông báo Việc riêng / ⏰ nhắc Ghi chú nhanh đúng giờ hẹn (nhắc lại sau 1 giờ nếu chưa Xong) và tin mới trong hộp thư — không phụ thuộc bộ gửi tự động trên GitHub.'},
@@ -72544,7 +72556,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 11:10';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 11:20';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
