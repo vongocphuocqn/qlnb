@@ -16069,6 +16069,11 @@ function kbQuickTag(c){
   return '<div style="margin:6px 0 2px;font-size:11px;line-height:1.45;padding:3px 8px;border-radius:6px;background:#e0f2f1;color:#00695c;border:1px solid #80cbc4"><i class="ti ti-eye-off" style="font-size:11px"></i> <b>Ghi chú nhanh</b> — nhân viên và Xem công khai KHÔNG thấy thẻ này</div>';
 }
 /* 04/12/2026: thêm nút ⏰ Nhắc (module Nhắc nhở) cho thẻ Ghi chú nhanh */
+/* 04/12/2026 17:00: ⏰ cuối từng ý của thẻ (chỉ Quản lý) — thứ tự ý trùng với dauViec() của module Nhắc nhở: Nội dung → Cần làm → Đang làm */
+function kbDongNhac(c, f){ var txt=String(c[f]||''); if(!(typeof nnNhacBtn==='function' && nnNhacBtn(c))) return escNl(txt);
+  var lo=0; ['content','todo','doing'].some(function(k){ if(k===f) return true; String(c[k]||'').split('\n').forEach(function(l){ if(l.replace(/^[\s\-–•+*=>]+/,'').trim().length>2) lo++; }); return false; });
+  return txt.split('\n').map(function(l){ var t=l.replace(/^[\s\-–•+*=>]+/,'').trim(); var h=escNl(l); if(t.length<=2) return h; var i=lo++, da=(typeof nnNhacDongNhan==='function')?nnNhacDongNhan(c.id,t):'';
+    return h+' <span class="kbNhacY" title="'+(da?'Đã đặt nhắc: '+da+' — bấm để xem / sửa':'Đặt nhắc riêng cho ý này')+'" onclick="event.stopPropagation();nnNhacY('+JSON.stringify(String(c.id)).replace(/"/g,'&quot;')+','+i+')" style="display:inline-block;cursor:pointer;white-space:nowrap;font-size:12px;line-height:1.3;padding:0 6px;margin-left:2px;border-radius:10px;border:1px solid '+(da?'#fb8c00':'#ffcc80')+';background:'+(da?'#fff3e0':'transparent')+';color:#e65100;font-weight:'+(da?'800':'400')+'">⏰'+(da?' '+da:'')+'</span>'; }).join('<br>'); }
 function kbQuickBtn(c){ return (c && typeof nnNhacBtn==='function' ? nnNhacBtn(c) : '') + kbQuickBtn0(c); }   /* 04/12/2026 14:50: nút ⏰ Nhắc việc cho MỌI thẻ khi đang là Quản lý (trước chỉ thẻ Ghi chú nhanh) */
 function kbQuickBtn0(c){
   return c.quickNote
@@ -18830,9 +18835,9 @@ function renderCard(c){
       ${c.status==='done'&&c.doneAt?`<span class="cedit-info"><i class="ti ti-check" style="font-size:10px"></i> Hoàn thành: ${fmtD(c.doneAt)}</span>`:''}
       ${c.editedAt?`<span class="cedit-info"><i class="ti ti-edit" style="font-size:10px"></i> Đã sửa bởi ${esc(c.editedBy||'')} – ${fmtD(c.editedAt.split('T')[0])}</span>`:''}
     </div>
-    ${c.content?`<div class="ctext">${escNl(c.content)}</div>`:''}
-    ${c.todo?`<div class="trow"><span class="chip ch-td">📋 Cần làm</span><span class="ttext">${escNl(c.todo)}</span></div>`:''}
-    ${c.doing?`<div class="trow"><span class="chip ch-dg">⚙ Đang làm</span><span class="ttext">${escNl(c.doing)}</span></div>`:''}
+    ${c.content?`<div class="ctext">${kbDongNhac(c,'content')}</div>`:''}
+    ${c.todo?`<div class="trow"><span class="chip ch-td">📋 Cần làm</span><span class="ttext">${kbDongNhac(c,'todo')}</span></div>`:''}
+    ${c.doing?`<div class="trow"><span class="chip ch-dg">⚙ Đang làm</span><span class="ttext">${kbDongNhac(c,'doing')}</span></div>`:''}
     ${c.done?`<div class="tdb"><div class="tdb-head"><i class="ti ti-circle-check"></i> Đã hoàn thành (${c.done.split('\n').map(s=>s.trim()).filter(Boolean).length})</div>${c.done.split('\n').map(s=>s.trim()).filter(Boolean).map(line=>`<div class="tdb-item"><i class="ti ti-check"></i><span>${escNl(line)}</span></div>`).join('')}</div>`:''}
     ${imgs}${linkHtml}${noteHtml}${assignNoteHtml}${kbQuickTag(c)}${phCardBadges(c)}${footer}${histPanel}
   </div>`;
@@ -69732,6 +69737,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-04q';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-04', nd:'Thẻ Kanban (Quản lý): biểu tượng ⏰ ở cuối TỪNG Ý (Nội dung / Cần làm / Đang làm) — bấm để đặt nhắc riêng cho ý đó với ngày giờ khác nhau; ý đã đặt nhắc hiện giờ nhắc màu cam.'},
   {d:'2026-12-04', nd:'Sửa: đăng nhập Quản lý ở bảng Kanban nay được nhận đúng là Quản lý trong phần Nhắc nhở → hiện nút "⏰ Nhắc việc" trên thẻ và nhận nhắc dành cho Quản lý.'},
   {d:'2026-12-04', nd:'Kanban: nút "⏰ Nhắc việc" (đặt nhắc cho từng đầu việc: Nội dung / Cần làm / Đang làm) hiện trên MỌI thẻ khi đăng nhập Quản lý — trước chỉ có ở thẻ Ghi chú nhanh.'},
   {d:'2026-12-04', nd:'Nhắc tại máy: sửa giờ hẹn của một việc đã nhắc trong ngày → vẫn nhắc lại theo giờ mới (trước đây bỏ qua).'},
@@ -72563,7 +72569,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-04 16:50';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-04 17:05';   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -76644,6 +76650,10 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   window.nnNhacBtn=function(c){ if(!c || !laQL()) return ''; var n=nhacCuaThe(c.id).filter(function(x){ x.v._id=x.id; return conHan(x.v); }).length;
     return '<button class="bedit" style="background:'+(n?'#fff3e0':'none')+';border-color:#ffb74d;color:#e65100" onclick="nnNhacThe('+JSON.stringify(String(c.id)).replace(/"/g,'&quot;')+')" title="Đặt nhắc nhở cho từng đầu việc trong thẻ này">⏰ Nhắc việc'+(n?' ('+n+')':'')+'</button>'; };
   window.nnNhacThe=function(id){ if(!dangNhapQL()) return; vrNgheDL(); S.vrThe=String(id); S.vrMo=true; S.vrF=null; vrVe(); };
+  /* bấm ⏰ ở 1 ý: đã có nhắc → mở hộp thẻ (xem / sửa); chưa có → mở thẳng form đặt nhắc cho ý đó */
+  window.nnNhacY=function(id, i){ if(!dangNhapQL()) return; vrNgheDL(); S.vrThe=String(id); S.vrMo=true; S.vrF=null; var c=theCua(id), dv=c?dauViec(c)[i]:null;
+    if(dv && !nhacCuaThe(id).some(function(x){ return x.v.ten===dv.t; })) window.nnNhacDong(i); else vrVe(); };
+  window.nnNhacDongNhan=function(id, t){ try{ var ds=nhacCuaThe(id).filter(function(x){ x.v._id=x.id; return x.v.ten===t && conHan(x.v); }); if(!ds.length) return ''; var v=ds[0].v; return (v.lap==='mot'?(v.ngay===keyNgay()?'':fN(v.ngay).slice(0,5)+' '):'↻ ')+(v.gio||'')+(ds.length>1?' +'+(ds.length-1):''); }catch(x){ return ''; } };
   window.nnVrThoatThe=function(){ S.vrThe=null; S.vrF=null; vrVe(); };
   window.nnNhacDong=function(i){ var c=theCua(S.vrThe); if(!c) return; var dv=dauViec(c)[i]; if(!dv) return; var d=new Date(Date.now()+3600000);
     S.vrF={id:null, v:{ten:dv.t, ghiChu:'Thẻ Kanban ('+(c.person||'')+(c.date?' · '+fN(c.date):'')+')', lap:'mot', ngay:keyNgay(), gio:p2(d.getHours())+':00', truoc:0, bat:true, den:[], the:String(c.id)}}; vrVe();
