@@ -69749,9 +69749,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-05a';
+var LD_VER='2026-12-05b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-05', nd:'Điểm danh nhận trực — MỞ NHANH (nhân viên không cố định theo tua): bấm "🏥 Điểm danh nhận trực" chỉ nhập tên người mở mã, không khai danh sách; ai quét thì tự vào danh sách ngày của máy. Nhận ca KHÔNG báo trễ / về sớm nữa — mỗi người hiện ⏱ tổng giờ làm (VÀO → RA). Sửa lỗi màn mã để qua đêm: mã VÀO của ngày cũ hết hiệu lực (máy hiện nút "Mở mã hôm nay", điện thoại báo không ghi); mã RA vẫn dùng được cho người trực đêm.'},
   {d:'2026-12-05', nd:'Điểm danh nhận trực: người VÀO sau giờ mở danh sách ≥3 giờ ghi "Vào tua sau", không tính trễ; người chưa RA mà còn trong ca ghi "🟢 Đang trong ca"; bỏ cảnh báo "Nghi cùng máy" theo loại điện thoại (báo nhầm); "Bổ sung danh sách" không tick sẵn người cũ, chỉ cộng thêm người mới; mọi máy khoa đã đăng ký đều mở được mã VÀO + RA.'},
   {d:'2026-12-04', nd:'Nghỉ phép, Nghỉ bù → Thống kê theo cá nhân: thêm ô "Tìm tên" (gõ không dấu).'},
   {d:'2026-12-04', nd:'Nhắc tại máy: máy Quản lý đang mở app tự báo "📝 Báo cáo mới" / "🔴 Thẻ khẩn cấp" khi nhân viên gửi thẻ Kanban (không cần bộ gửi GitHub). Nút ⏰ nhắc từng ý chỉ còn ở thẻ Ghi chú nhanh / thẻ do Quản lý viết.'},
@@ -72590,7 +72591,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-05 08:40'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-05 09:10'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -73424,6 +73425,8 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   function duKien(b){ if(b && Array.isArray(b.thanhVien)) return b.thanhVien.slice(); var ds=S.staff.filter(function(n){ return !laTenQL(n); }); var dt=Array.isArray(b.doiTuong)?b.doiTuong:null;
     if(dt && dt.length) ds=ds.filter(function(n){ return dt.indexOf(S.nhom[n])>=0; }); return ds; }
   function chuaGanNhom(b){ if(b && Array.isArray(b.thanhVien)) return 0; var dt=Array.isArray(b.doiTuong)?b.doiTuong:null; if(!dt||!dt.length) return 0; return S.staff.filter(function(n){ return !laTenQL(n) && !S.nhom[n]; }).length; }
+  /* 05/12/2026 08:40: danh sách nhận ca chỉ nhận VÀO trong đúng ngày của nó */
+  function hetHanVao(b){ return !!(b && b.loai==='nhantruc' && b.ngay!==keyNgay(now())); }
   /* 05/12/2026: còn trong ca (chưa tới lúc RA) — trực: trong 26 giờ từ lúc VÀO; chương trình: trong ngày, trước giờ hết chương trình */
   function dangCaKQ(b,q){ if(b.loai!=='nhantruc'||!q||!q.vao||q.ra) return false; if(q.nhomDD==='truc') return now()-q.vao<26*3600000; return b.ngay===keyNgay(now()) && now()<gioHetCT(b.ngay); }
   /* Kết quả 1 người */
@@ -73431,8 +73434,8 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     if(q && q.vao){ if(q.gach) return {k:'vang', gach:q.gach, vao:q.vao, vaoQua:q.vaoQua||(b.loai==='nhantruc'?quaCu(b):null)};
       var o={k:'co', vao:q.vao, ra:q.ra||0, tay:!!q.tay, lyTay:q.lyTay||'', nhomDD:q.nhomDD||'', vaoQua:q.vaoQua||(b.loai==='nhantruc'?quaCu(b):null), raQua:q.raQua||null, nhan:[]};
       var tuaSau=(b.loai==='nhantruc' && q.vao>t0+3*3600000);   /* 05/12/2026: danh sách cả ngày của máy — VÀO sau giờ mở buổi ≥3 giờ là người tua sau, không tính trễ theo giờ mở buổi */
-      if(tuaSau) o.nhan.push('Vào tua sau ('+fGio(q.vao)+')'); else if(q.vao>t0+tre){ o.k='tre'; o.nhan.push('Trễ '+Math.round((q.vao-t0)/60000)+' phút'); } else o.nhan.push('Đúng giờ');
-      if(b.cheDo==='vaora'){ if(!q.ra) o.nhan.push(dangCaKQ(b,q)?'🟢 Đang trong ca':'Chưa quét ra'); else if(t1 && q.ra<t1-10*60000){ o.nhan.push('Về sớm '+Math.round((t1-q.ra)/60000)+' phút'); o.veSom=true; } }
+      if(b.loai==='nhantruc') o.nhan.push('Có mặt'); else if(q.vao>t0+tre){ o.k='tre'; o.nhan.push('Trễ '+Math.round((q.vao-t0)/60000)+' phút'); } else o.nhan.push('Đúng giờ');
+      if(b.cheDo==='vaora'){ if(!q.ra) o.nhan.push(dangCaKQ(b,q)?'🟢 Đang trong ca':'Chưa quét ra'); else if(b.loai==='nhantruc'){ var _p=Math.max(0,Math.round((q.ra-q.vao)/60000)); o.nhan.push('⏱ Làm '+Math.floor(_p/60)+'g'+String(_p%60).padStart(2,'0')); } else if(t1 && q.ra<t1-10*60000){ o.nhan.push('Về sớm '+Math.round((t1-q.ra)/60000)+' phút'); o.veSom=true; } }
       o.phut = (b.cheDo==='vaora' && q.ra) ? Math.max(0,Math.round((q.ra-q.vao)/60000)) : null;
       o.du = b.cheDo==='vaora' ? !!(q.ra && !o.veSom) : true;
       if(b.loai==='nhantruc' && !q.tay && (!o.vaoQua || o.vaoQua.c!=='qr')){ o.canh=true; o.nhan.push('⚠️ VÀO không quét mã QR tại máy khoa'); }
@@ -73457,7 +73460,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   function veDSBuoi(){ var ql=laQL(), th=S.thang||keyNgay(now()).slice(0,7), hn=keyNgay(now());
     var ln=S.locNgay||'', ds=dsBuoi().filter(function(b){ return ln ? b.ngay===ln : b.ngay.slice(0,7)===th; }), mk=mayNay();
     var h='';
-    if(mk) h+='<div class="dd-the" style="background:#e0f2f1;border:2px solid #00897b;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div style="font-weight:900;color:#004d40">'+'🖥 '+e(mk.ten)+'</div><div style="font-size:12.5px;color:#546e7a">'+(function(){ if(!mk.phongMo) return '🚪 Máy ngoài phòng mổ — chỉ hiện mã RA cuối ca.'; var bp=buoiPhong(mk.id); return bp?'✅ Hôm nay đã khai danh sách: <b>'+(bp.thanhVien||[]).length+' người</b>'+(bp.khai&&bp.khai.ten?' — '+e(bp.khai.ten)+' lúc '+fGio(bp.khai.t):'')+'. Bấm nút là hiện mã (VÀO / RA).':'⚠ Hôm nay <b>chưa khai</b> danh sách người làm việc — người bật mã đầu tiên khai 1 lần.'; })()+'</div></div>'+''+(mk.phongMo?'<button class="dd-btn" onclick="ddNhanTruc()" style="background:#00695c;color:#fff;font-size:15px;padding:11px 16px">🏥 Điểm danh nhận trực</button>':'')+'<button class="dd-btn" onclick="ddNtRA()" title="Hiện mã RA — không cần khai danh sách; quét ở máy nào cũng được" style="background:#c62828;color:#fff;font-size:15px;padding:11px 16px">⏹ Quét RA cuối ca</button>'+(mk.phongMo&&buoiPhong(mk.id)?'<button class="dd-btn" onclick="ddNhanTruc(true)" title="Chỉ dùng khi có tua / nhóm khác làm tại phòng này" style="background:#eceff1;color:#546e7a;font-size:12.5px">➕ Danh sách riêng</button>':'')+'</div>';
+    if(mk) h+='<div class="dd-the" style="background:#e0f2f1;border:2px solid #00897b;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><div style="flex:1;min-width:200px"><div style="font-weight:900;color:#004d40">'+'🖥 '+e(mk.ten)+'</div><div style="font-size:12.5px;color:#546e7a">'+(function(){ if(!mk.phongMo) return '🚪 Máy ngoài phòng mổ — chỉ hiện mã RA cuối ca.'; var bp=buoiPhong(mk.id); if(bp){ var qv=S.quet[bp.id]||{}, nq=Object.keys(qv).filter(function(k){ return qv[k]&&qv[k].vao&&!qv[k].gach; }).length; return '✅ Hôm nay đã mở mã'+(bp.khai&&bp.khai.ten?' — người mở: <b>'+e(bp.khai.ten)+'</b> lúc '+fGio(bp.khai.t):'')+' · đã quét VÀO <b>'+nq+' người</b>. Bấm nút là hiện mã (VÀO / RA).'; } return '⚠ Hôm nay chưa mở mã — bấm "🏥 Điểm danh nhận trực", nhập tên người mở mã (không cần chọn danh sách).'; })()+'</div></div>'+''+(mk.phongMo?'<button class="dd-btn" onclick="ddNhanTruc()" style="background:#00695c;color:#fff;font-size:15px;padding:11px 16px">🏥 Điểm danh nhận trực</button>':'')+'<button class="dd-btn" onclick="ddNtRA()" title="Hiện mã RA — không cần khai danh sách; quét ở máy nào cũng được" style="background:#c62828;color:#fff;font-size:15px;padding:11px 16px">⏹ Quét RA cuối ca</button>'+(mk.phongMo&&buoiPhong(mk.id)?'<button class="dd-btn" onclick="ddNhanTruc(true)" title="Chỉ dùng khi có tua / nhóm khác làm tại phòng này" style="background:#eceff1;color:#546e7a;font-size:12.5px">➕ Danh sách riêng</button>':'')+'</div>';
     if(ql) h+=veMayKhoa();
     h+='<div class="dd-the" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="flex:1;color:#004d40;min-width:180px">'+(ln?'Các buổi ngày '+fNgay(ln):'Các buổi trong tháng')+'</b>'+
       '<span style="display:inline-flex;gap:4px;align-items:center;background:#f1f8f7;border:1px solid #b2dfdb;border-radius:10px;padding:3px 6px"><span style="font-size:12.5px;font-weight:700;color:#004d40">📅 Lọc:</span>'+
@@ -73692,8 +73695,16 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     if(!mk.phongMo && moi!==true) return ddNtRA();   /* máy ngoài phòng mổ chỉ quét RA */
     var b=buoiPhong(mk.id);
     if(b && moi===true){ if(!confirm('Hôm nay máy "'+mk.ten+'" ĐÃ có danh sách: '+(b.ten||'Nhận ca')+' ('+(b.thanhVien||[]).length+' người'+(b.khai&&b.khai.ten?', khai bởi '+b.khai.ten:'')+').\n\nChỉ tạo danh sách RIÊNG khi có tua / nhóm khác làm tại phòng này.\nNgười bổ sung vào phòng: dùng "👥 Bổ sung danh sách".\n\nOK = vẫn tạo danh sách riêng')) return; return _ddNtGoc(); }
-    if(!b) return _ddNtGoc();
+    if(!b) return ddNtMoNhanh(mk);
     toast('📱 Phòng đã khai danh sách hôm nay ('+(b.thanhVien||[]).length+' người) — hiện mã','#00695c'); ddMoChieu(b.id); };
+  /* 05/12/2026 — MỞ NHANH: nhân viên không cố định theo tua → không khai danh sách. 1 người mở mã (ghi tên), ai đến thì quét; người quét tự vào danh sách ngày của máy. */
+  window.ddNtMoNhanh=function(mk){ mk=mk||mayNay(); if(!mk) return;
+    var goi=lsG('ddNguoiMo')||'', ten=prompt('🏥 Mở mã điểm danh hôm nay — '+mk.ten+'\n\nNhập HỌ TÊN người mở mã (app lưu lại người mở):', goi); if(ten===null) return;
+    ten=String(ten).trim().replace(/\s+/g,' '); if(ten.length<3){ alert('Nhập họ tên người mở mã.'); return; }
+    var khS=S.staff.filter(function(n){ return bd(n)===bd(ten); })[0]; if(khS) ten=khS; lsS('ddNguoiMo', ten);
+    var t=now(), o={loai:'nhantruc', nhanh:true, ten:'Nhận ca '+fNgay(keyNgay(t)).slice(0,5), ngay:keyNgay(t), bd:fGio(t), kt:null, cheDo:'vaora', tre:0, thanhVien:[],
+      may:{id:mk.id, ten:mk.ten}, s:Math.random().toString(36).slice(2)+t.toString(36), tao:{t:t, may:mk.ten}, khai:{ten:ten.slice(0,60), t:t}};
+    var ref=R('buoi').push(); ref.set(o).then(function(){ S.buoi[ref.key]=o; toast('🏥 Đã mở mã hôm nay — người mở: '+e(ten),'#00695c'); ddMoChieu(ref.key); }, function(err){ alert('Chưa mở được: '+(err&&err.message||err)); }); };
   /* 04/12/2026 — ⏹ QUÉT RA CUỐI CA ở BẤT KỲ máy khoa: không cần khai danh sách. App ghép RA với giờ VÀO theo từng người (chương trình: cùng ngày; trực: trong 26 giờ) nên dùng mã RA của buổi nào cũng được */
   window.ddNtRA=function(){ var mk=mayNay(); if(!mk){ alert('Máy này chưa được Quản lý đăng ký là máy tính khoa.'); return; }
     var hn=keyNgay(now()), hq=keyNgay(now()-86400000), chon=function(ng){ var ds=dsBuoi().filter(function(b){ return b.loai==='nhantruc' && !b.dong && b.ngay===ng && b.cheDo==='vaora'; });
@@ -73763,6 +73774,10 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   window.ddPha=function(p){ if(S.chieu && p==='v' && !choVao(S.buoi[S.chieu.id])){ alert('Máy ngoài phòng mổ chỉ hiện mã RA.'); return; } if(S.chieu){ S.chieu.pha=p; S.chieu.buoc=-1; S.chieu.mo=now(); window.__ddChieu={id:S.chieu.id, pha:p}; veChieu(true); } };
   window.ddToanMH=function(){ try{ var el=document.getElementById('ddChieu'); if(el.requestFullscreen) el.requestFullscreen(); }catch(x){} };
   function veChieu(epVe){ var o=document.getElementById('ddChieu'); if(!o||!S.chieu) return; var b=Object.assign({id:S.chieu.id},S.buoi[S.chieu.id]||{}); if(!b.s){ o.innerHTML='<div>Buổi không còn.</div><button class="dd-btn" onclick="ddDongChieu()">Đóng</button>'; return; }
+    if(S.chieu.pha==='v' && hetHanVao(b)){ if(S.chieu.het && !epVe) return; S.chieu.het=1;   /* 05/12/2026: màn mã để qua đêm */
+      o.innerHTML='<div style="max-width:640px;margin:40px auto;background:#fff3e0;border:2px solid #ef6c00;border-radius:14px;padding:18px;font-size:16px;color:#e65100;line-height:1.6"><b>⏰ Mã VÀO của danh sách ngày '+fNgay(b.ngay)+' đã hết hiệu lực</b> (đã qua ngày).<br><span style="color:#5d4037">Hôm nay bấm nút dưới, nhập tên người mở mã — nhân viên quét mã mới.</span></div>'
+        +'<div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="dd-btn" onclick="ddDongChieu();ddNhanTruc()" style="background:#00695c;color:#fff;font-size:16px;padding:12px 18px">🏥 Mở mã hôm nay</button><button class="dd-btn" onclick="ddPha(\'r\')" style="background:#c62828;color:#fff;font-size:16px;padding:12px 18px">⏹ Mã RA (người trực đêm)</button><button class="dd-btn" onclick="ddDongChieu()" style="background:#eceff1;font-size:16px;padding:12px 18px">✕ Đóng</button></div>'; return; }
+    S.chieu.het=0;
     var n=buocNay(), conLai=Math.ceil((BUOC-(now()%BUOC))/1000), q=S.quet[b.id]||{}, dk=duKien(b);
     var vao=Object.keys(q).filter(function(k){ return q[k]&&q[k].vao&&!q[k].gach; }), ra=Object.keys(q).filter(function(k){ return q[k]&&q[k].ra; });
     var gan=Object.keys(q).map(function(k){ return q[k]; }).filter(Boolean).sort(function(a,c){ return Math.max(c.ra||0,c.vao||0)-Math.max(a.ra||0,a.vao||0); }).slice(0,4);
@@ -73845,7 +73860,8 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     var may=lsG('ddMay_'+c.id), sel=document.getElementById('ddCkTen'), ten=may||c.tenChon||(sel&&sel.value)||'', ngoai=null;
     if(ten==='__ngoai'){ var nt=String(document.getElementById('ddCkNgTen').value||'').trim(), dv=String(document.getElementById('ddCkNgDv').value||'').trim(); if(!nt){ alert('Nhập họ và tên.'); return; } ten=nt; ngoai={donVi:dv.slice(0,100)}; }
     if(!ten){ alert('Chọn tên của anh/chị.'); return; }
-    if(b.loai==='nhantruc' && c.pha!=='r' && !c.daHoiTua && !ngoai && Array.isArray(b.thanhVien) && b.thanhVien.length && b.thanhVien.map(bd).indexOf(bd(ten))<0){   /* 03/12/2026 */
+    if(b.loai==='nhantruc' && c.pha!=='r' && hetHanVao(b)){ alert('⏰ Mã VÀO này là của danh sách ngày '+fNgay(b.ngay)+' (màn mã để từ hôm trước) — KHÔNG ghi.\n\nNhờ người tại máy bấm "🏥 Điểm danh nhận trực" để mở mã hôm nay rồi quét lại.'); ddDongCk(); return; }   /* 05/12/2026 */
+    if(b.loai==='nhantruc' && c.pha!=='r' && !b.nhanh && !c.daHoiTua && !ngoai && Array.isArray(b.thanhVien) && b.thanhVien.length && b.thanhVien.map(bd).indexOf(bd(ten))<0){   /* 03/12/2026 */
       if(!confirm('⚠ '+ten+' CHƯA có trong danh sách làm việc hôm nay của '+((b.may&&b.may.ten)||'phòng này')+' ('+b.thanhVien.length+' người'+(b.khai&&b.khai.ten?', khai bởi '+b.khai.ten:'')+').\n\nOK = anh/chị làm việc tại đây hôm nay → THÊM vào danh sách và điểm danh VÀO.\nHủy = quét nhầm phòng.')){ ddDongCk(); return; }
       c.daHoiTua=true; }
     if(may && bd(may)!==bd(ten)){ alert('Máy này đã điểm danh cho '+may+'. Mỗi máy chỉ điểm danh cho 1 người.'); return; }
@@ -73868,7 +73884,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
         if(b.loai==='nhantruc' && !c.daHoiMo){ c.nhdLuu=nhd; c.tenChon=ten; return timVaoMo(k, t, c.id, ngayN).then(function(f){ c.daHoiMo=true; if(f){ hienHoiChuyen(f, c, ten); return; } window.ddXacNhan(); }); }   /* 03/12: đang có ca VÀO chưa RA hôm nay → hỏi chuyển khu vực hay kết thúc ca */
         if(b.loai==='nhantruc' && !c.daKT){ c.nhdLuu=nhd; return timVaoTon(k, t, c.id, ngayN).then(function(f){ if(f){ hienKhaiRA(f, c, ten); return; } c.daKT=true; c.tenChon=ten; window.ddXacNhan(); }); }   /* 30/11: ca trước chưa RA → bắt khai */
         up.vao=t; }
-      return ref.update(up).then(function(){ if(c.daHoiTua && b.loai==='nhantruc' && c.pha!=='r') themTV(c.id, ten); lsS('ddMay_'+c.id, ten); lsS('ddMayNgay_'+ngayN, ten); refTB.update({ten:ten, t:t}); if(!ngoai) lsS('qtMyName', ten); hienXong(b, ten, (c.pha==='r'?'Đã điểm danh RA':'Đã điểm danh VÀO')+' lúc '+fGio(t)+(nhd?' — '+NHOM_DD[nhd].t:'')); });
+      return ref.update(up).then(function(){ if((c.daHoiTua || b.nhanh) && b.loai==='nhantruc' && c.pha!=='r') themTV(c.id, ten); lsS('ddMay_'+c.id, ten); lsS('ddMayNgay_'+ngayN, ten); refTB.update({ten:ten, t:t}); if(!ngoai) lsS('qtMyName', ten); hienXong(b, ten, (c.pha==='r'?'Đã điểm danh RA':'Đã điểm danh VÀO')+' lúc '+fGio(t)+(nhd?' — '+NHOM_DD[nhd].t:'')); });
     }).catch(function(err){ if(err==='__chan') return; alert('Chưa ghi được: '+(err&&err.message||err)); }); };
   function hienXong(b, ten, msg, cu){ hopCk('<div style="text-align:center"><div style="font-size:56px">'+(cu?'ℹ️':'✅')+'</div><div style="font-size:20px;font-weight:900;color:#00695c">'+e(msg)+'</div><div style="font-size:16px;margin-top:6px"><b>'+e(ten)+'</b></div><div style="font-size:14px;color:#546e7a;margin-top:3px">'+e(b.ten)+' · '+fNgay(b.ngay)+'</div>'+
     (b.cheDo==='vaora'&&!cu&&!(S.ck&&S.ck.pha==='r')?'<div style="margin-top:10px;font-size:14px;background:#e0f2f1;border-radius:10px;padding:8px">'+(b.loai==='nhantruc'?'Cuối ca nhớ quét <b>⏹ MÃ RA</b> (máy nào cũng được).<br><b style="color:#c62828">Không hoàn tất quét RA thì số giờ làm việc của ca này chưa được tính.</b>':'Cuối buổi nhớ quét <b>mã RA</b> để được tính đủ thời gian tham dự.')+'</div>':'')+'<button class="dd-to" style="background:#00695c;color:#fff" onclick="ddDongCk()">Đóng</button></div>'); }
@@ -73913,7 +73929,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
             (ql&&(k.k==='vang'||k.k==='chua')?'<button class="dd-btn" style="padding:3px 7px;background:#f3e5f5;color:#6a1b9a" onclick="ddMien(\''+b.id+'\',\''+kk+'\',\''+e(h.ten).replace(/'/g,"\\'")+'\')">Miễn</button>':'')+
             (ql&&k.k==='mien'?'<button class="dd-btn" style="padding:3px 7px;background:#eceff1" onclick="ddBoMien(\''+b.id+'\',\''+kk+'\')">↺</button>':'')+
             (ql&&(k.k==='co'||k.k==='tre')?'<button class="dd-btn" style="padding:3px 7px;background:#ffebee;color:#c62828" onclick="ddBoQuet(\''+b.id+'\',\''+kk+'\',\''+e(h.ten).replace(/'/g,"\\'")+'\')">↺ Bỏ</button>':'')+'</td>':'')+'</tr>'; }).join('')+'</table></div>'+
-      '<div style="font-size:12px;color:#78909c;margin-top:6px">Trễ = vào sau '+e(b.bd)+(b.tre?' + '+b.tre+' phút':'')+'. '+(b.cheDo==='vaora'?'Về sớm = quét ra trước giờ kết thúc quá 10 phút. ':'')+'Giờ CNKT chỉ là đề xuất — Quản lý duyệt.</div>'; }
+      '<div style="font-size:12px;color:#78909c;margin-top:6px">'+(b.loai==='nhantruc'?'Nhận ca: không tính trễ — giờ làm của từng người = từ lúc quét VÀO đến lúc quét RA. ':'Trễ = vào sau '+e(b.bd)+(b.tre?' + '+b.tre+' phút':'')+'. '+(b.cheDo==='vaora'?'Về sớm = quét ra trước giờ kết thúc quá 10 phút. ':''))+'Giờ CNKT chỉ là đề xuất — Quản lý duyệt.</div>'; }
   window.ddTay=function(id,k,ten){ var b=S.buoi[id]; if(!coQuyenBuoi(Object.assign({id:id},b))) return; var ly=null;
     if(!laQL()){ ly=prompt('Ghi có mặt cho '+ten+' (không quét bằng điện thoại).\nLý do (VD: quên điện thoại, điện thoại hết pin):',''); if(!ly||!ly.trim()) return; }
     var g=prompt('Giờ có mặt của '+ten+' (hh:mm):', laQL()?b.bd:fGio(now())); if(g===null) return; if(!/^\d{1,2}:\d{2}$/.test(g)){ alert('Giờ không hợp lệ.'); return; }
