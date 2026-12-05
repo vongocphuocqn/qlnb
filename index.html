@@ -69749,9 +69749,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-05b';
+var LD_VER='2026-12-05c';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-05', nd:'Điểm danh: Quản lý thấy khung "🔁 Quét nhầm mã hôm trước" — người quét VÀO hôm nay nhưng bị ghi vào danh sách ngày trước (màn mã để qua đêm), có nút chuyển sang danh sách hôm nay (giữ giờ VÀO/RA, có bản sao dự phòng). Ô tên người mở mã luôn để trống — tên chỉ lưu vết, không tính vào danh sách.'},
   {d:'2026-12-05', nd:'Điểm danh nhận trực — MỞ NHANH (nhân viên không cố định theo tua): bấm "🏥 Điểm danh nhận trực" chỉ nhập tên người mở mã, không khai danh sách; ai quét thì tự vào danh sách ngày của máy. Nhận ca KHÔNG báo trễ / về sớm nữa — mỗi người hiện ⏱ tổng giờ làm (VÀO → RA). Sửa lỗi màn mã để qua đêm: mã VÀO của ngày cũ hết hiệu lực (máy hiện nút "Mở mã hôm nay", điện thoại báo không ghi); mã RA vẫn dùng được cho người trực đêm.'},
   {d:'2026-12-05', nd:'Điểm danh nhận trực: người VÀO sau giờ mở danh sách ≥3 giờ ghi "Vào tua sau", không tính trễ; người chưa RA mà còn trong ca ghi "🟢 Đang trong ca"; bỏ cảnh báo "Nghi cùng máy" theo loại điện thoại (báo nhầm); "Bổ sung danh sách" không tick sẵn người cũ, chỉ cộng thêm người mới; mọi máy khoa đã đăng ký đều mở được mã VÀO + RA.'},
   {d:'2026-12-04', nd:'Nghỉ phép, Nghỉ bù → Thống kê theo cá nhân: thêm ô "Tìm tên" (gõ không dấu).'},
@@ -72591,7 +72592,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-05 09:10'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-05 09:50'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -73425,6 +73426,30 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
   function duKien(b){ if(b && Array.isArray(b.thanhVien)) return b.thanhVien.slice(); var ds=S.staff.filter(function(n){ return !laTenQL(n); }); var dt=Array.isArray(b.doiTuong)?b.doiTuong:null;
     if(dt && dt.length) ds=ds.filter(function(n){ return dt.indexOf(S.nhom[n])>=0; }); return ds; }
   function chuaGanNhom(b){ if(b && Array.isArray(b.thanhVien)) return 0; var dt=Array.isArray(b.doiTuong)?b.doiTuong:null; if(!dt||!dt.length) return 0; return S.staff.filter(function(n){ return !laTenQL(n) && !S.nhom[n]; }).length; }
+  /* 05/12/2026 09:40 — QUÉT NHẦM MÃ HÔM TRƯỚC (màn mã để qua đêm): lượt VÀO trong ngày d nhưng nằm ở danh sách nhận ca của ngày trước */
+  function dsNhamTruoc(d){ var kq=[]; dsBuoi().forEach(function(b){ if(b.loai!=='nhantruc' || !(b.ngay<d)) return; if(msTu(b.ngay,'00:00')<msTu(d,'00:00')-3*86400000) return; ngheBuoi(b.id);
+      var q=S.quet[b.id]||{}; Object.keys(q).forEach(function(k){ var x=q[k]; if(x && x.vao && !x.gach && !x.chiRa && keyNgay(x.vao)===d) kq.push({b:b, k:k, x:x}); }); });
+    return kq.sort(function(a,c){ return a.x.vao-c.x.vao; }); }
+  function veNhamTruoc(d){ var ds=dsNhamTruoc(d); if(!ds.length) return '';
+    return '<div class="dd-the" style="border:2px solid #ef6c00;background:#fff8e1"><b style="color:#e65100;font-size:15px">🔁 Quét nhầm mã hôm trước — ngày '+fNgay(d)+' ('+ds.length+' người)</b>'
+      +'<div style="font-size:12.5px;color:#6d4c41;margin:2px 0 6px">Quét VÀO trong ngày '+fNgay(d).slice(0,5)+' nhưng bị ghi vào danh sách ngày trước (màn mã để qua đêm). Giờ VÀO / RA vẫn đúng — chỉ sai danh sách.</div>'
+      +'<table><tr><th>#</th><th>Họ và tên</th><th>VÀO</th><th>RA</th><th>Đang nằm ở</th></tr>'
+      +ds.map(function(r,i){ return '<tr><td>'+(i+1)+'</td><td style="text-align:left;font-weight:700">'+e(r.x.ten||r.k)+'</td><td>'+fGio(r.x.vao)+'</td><td>'+(r.x.ra?fGio(r.x.ra)+(keyNgay(r.x.ra)!==d?' '+fNgay(keyNgay(r.x.ra)).slice(0,5):''):'—')+'</td><td style="text-align:left;font-size:12.5px">'+e(r.b.ten||'')+' · '+fNgay(r.b.ngay).slice(0,5)+(r.b.may&&r.b.may.ten?' · 🖥 '+e(r.b.may.ten):'')+'</td></tr>'; }).join('')+'</table>'
+      +'<button class="dd-btn" onclick="ddChuyenNham(\''+d+'\')" style="margin-top:8px;background:#ef6c00;color:#fff">↪ Chuyển '+ds.length+' lượt sang danh sách ngày '+fNgay(d).slice(0,5)+'</button> <span style="font-size:12px;color:#8d6e63">(theo đúng máy đã quét; có bản sao dự phòng)</span></div>'; }
+  window.ddChuyenNham=function(d){ if(!dangNhapQL()) return; var ds=dsNhamTruoc(d); if(!ds.length) return;
+    if(!confirm('Chuyển '+ds.length+' lượt quét VÀO ngày '+fNgay(d)+' đang nằm nhầm ở danh sách ngày trước sang danh sách ngày '+fNgay(d)+' (cùng máy)?\nGiờ VÀO / RA giữ nguyên. Có bản sao dự phòng.')) return;
+    var up={}, moi={}, tvThem={};
+    ds.forEach(function(r){ var mid=(r.b.may&&r.b.may.id)||'_', dich=moi[mid];
+      if(!dich){ var co=dsBuoi().filter(function(b){ return b.loai==='nhantruc' && b.ngay===d && !b.dong && b.may && b.may.id===mid; }).sort(function(a,c){ return (c.nhanh?1:0)-(a.nhanh?1:0); })[0];
+        if(co) dich={id:co.id, tv:(co.thanhVien||[]).slice()};
+        else { var ref=R('buoi').push(), t0=r.x.vao; dich={id:ref.key, tv:[]}; up['buoi/'+ref.key]={loai:'nhantruc', nhanh:true, ten:'Nhận ca '+fNgay(d).slice(0,5), ngay:d, bd:fGio(t0), kt:null, cheDo:'vaora', tre:0, thanhVien:[],
+          may:r.b.may||null, s:Math.random().toString(36).slice(2)+now().toString(36), tao:{t:now(), may:(r.b.may&&r.b.may.ten)||''}, khai:{ten:'Quản lý (chuyển lượt quét nhầm mã hôm trước)', t:now()}}; }
+        moi[mid]=dich; }
+      var dq=(S.quet[dich.id]||{})[r.k]; if(!(dq && dq.vao)) up['quet/'+dich.id+'/'+r.k]=Object.assign({}, r.x, {chuyenTu:{id:r.b.id, ngay:r.b.ngay, t:now()}});
+      up['quet/'+r.b.id+'/'+r.k]=null; up['chuyenNham/'+r.b.id+'__'+r.k.replace(/[.#$\[\]\/]/g,'_')]={tu:r.b.id, den:dich.id, x:r.x, t:now()};
+      var n=r.x.ten||r.k; if(dich.tv.map(bd).indexOf(bd(n))<0) dich.tv.push(n); });
+    Object.keys(moi).forEach(function(mid){ var x=moi[mid]; if(up['buoi/'+x.id]) up['buoi/'+x.id].thanhVien=x.tv; else up['buoi/'+x.id+'/thanhVien']=x.tv; });
+    R('').update(up).then(function(){ toast('↪ Đã chuyển '+ds.length+' lượt sang danh sách ngày '+fNgay(d).slice(0,5),'#00695c'); ve(); }, function(err){ alert('Chưa chuyển được: '+(err&&err.message||err)); }); };
   /* 05/12/2026 08:40: danh sách nhận ca chỉ nhận VÀO trong đúng ngày của nó */
   function hetHanVao(b){ return !!(b && b.loai==='nhantruc' && b.ngay!==keyNgay(now())); }
   /* 05/12/2026: còn trong ca (chưa tới lúc RA) — trực: trong 26 giờ từ lúc VÀO; chương trình: trong ngày, trước giờ hết chương trình */
@@ -73470,7 +73495,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
       '<input type="month" value="'+th+'" onchange="ddThang(this.value)" title="Chọn tháng" style="padding:5px;border:1px solid #b2dfdb;border-radius:8px"></span>'+
       '<button class="dd-btn" onclick="ddSuaXoa()" style="background:'+(ql&&S.suaXoa?'#2e7d32':'#c62828')+';color:#fff">'+(ql&&S.suaXoa?'✓ Xong sửa / xóa':'🗑 Xóa / ✏️ Sửa buổi')+'</button>'+(ql?'<button class="dd-btn" onclick="ddMoTao()" style="background:#00695c;color:#fff">➕ Tạo buổi điểm danh</button>':'')+'</div>'+
       (ql&&S.suaXoa?'<div class="dd-the" style="background:#fff3e0;border:1.5px dashed #ef6c00;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b style="color:#e65100;flex:1;min-width:220px">✏️ Chế độ sửa / xóa — tick các buổi muốn xóa (buổi thử, buổi trùng…)</b><button class="dd-btn" onclick="ddChonHet()" style="background:#fff;color:#37474f;border:1px solid #cfd8dc">☑ Chọn tất cả trong tháng</button><button class="dd-btn" onclick="ddXoaChon()" style="background:#c62828;color:#fff">🗑 Xóa các buổi đã chọn (<span id="ddSoChon">0</span>)</button><button class="dd-btn" onclick="ddGopTrung()" title="Gộp các buổi nhận ca cùng máy, cùng ngày thành 1 — giữ đủ lượt quét" style="background:#00695c;color:#fff">🧹 Gộp buổi nhận ca trùng ('+fNgay(S.locNgay||keyNgay(now())).slice(0,5)+')</button></div>':'');
-    h+=veKhoaTB(); h+=veDaChua(ln||hn);
+    h+=veKhoaTB(); if(ql) h+=veNhamTruoc(ln||hn); h+=veDaChua(ln||hn);
     if(!ds.length) return h+'<div class="dd-the" style="color:#78909c">Chưa có buổi nào '+(ln?'trong ngày '+fNgay(ln):'trong tháng')+'.'+(ql?' Bấm "➕ Tạo buổi điểm danh".':'')+'</div>';
     ds.forEach(function(b){ ngheBuoi(b.id); var dk=duKien(b), q=S.quet[b.id]||{}, coMat=Object.keys(q).filter(function(k){ return q[k]&&q[k].vao&&!q[k].gach; }).length, l=loai(b.loai);
       var duaMa = b.loai==='nhantruc' ? coQuyenBuoi(b) : (ql || (Array.isArray(b.nguoiDua) && b.nguoiDua.length));
@@ -73699,9 +73724,9 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     toast('📱 Phòng đã khai danh sách hôm nay ('+(b.thanhVien||[]).length+' người) — hiện mã','#00695c'); ddMoChieu(b.id); };
   /* 05/12/2026 — MỞ NHANH: nhân viên không cố định theo tua → không khai danh sách. 1 người mở mã (ghi tên), ai đến thì quét; người quét tự vào danh sách ngày của máy. */
   window.ddNtMoNhanh=function(mk){ mk=mk||mayNay(); if(!mk) return;
-    var goi=lsG('ddNguoiMo')||'', ten=prompt('🏥 Mở mã điểm danh hôm nay — '+mk.ten+'\n\nNhập HỌ TÊN người mở mã (app lưu lại người mở):', goi); if(ten===null) return;
+    var ten=prompt('🏥 Mở mã điểm danh hôm nay — '+mk.ten+'\n\nNhập HỌ TÊN người mở mã (chỉ lưu vết người mở — không tính vào danh sách, không bị báo vắng):', ''); if(ten===null) return;   /* 05/12 09:40: không điền sẵn tên người trước */
     ten=String(ten).trim().replace(/\s+/g,' '); if(ten.length<3){ alert('Nhập họ tên người mở mã.'); return; }
-    var khS=S.staff.filter(function(n){ return bd(n)===bd(ten); })[0]; if(khS) ten=khS; lsS('ddNguoiMo', ten);
+    var khS=S.staff.filter(function(n){ return bd(n)===bd(ten); })[0]; if(khS) ten=khS;
     var t=now(), o={loai:'nhantruc', nhanh:true, ten:'Nhận ca '+fNgay(keyNgay(t)).slice(0,5), ngay:keyNgay(t), bd:fGio(t), kt:null, cheDo:'vaora', tre:0, thanhVien:[],
       may:{id:mk.id, ten:mk.ten}, s:Math.random().toString(36).slice(2)+t.toString(36), tao:{t:t, may:mk.ten}, khai:{ten:ten.slice(0,60), t:t}};
     var ref=R('buoi').push(); ref.set(o).then(function(){ S.buoi[ref.key]=o; toast('🏥 Đã mở mã hôm nay — người mở: '+e(ten),'#00695c'); ddMoChieu(ref.key); }, function(err){ alert('Chưa mở được: '+(err&&err.message||err)); }); };
