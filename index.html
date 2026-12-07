@@ -64364,6 +64364,10 @@ function tinhTomTat(){
   ds.forEach(function(ts){ var d=m[ts.ma]; if(d==='khong') o.ngung++; else if(d==='hanChe') o.hanChe++; else return;
     var r=moMoi[ts.ma]; o.ds.push({ma:ts.ma, ten:String(ts.ten||'').slice(0,70), p:ts.phong, d:d, tt:r?r.tt:'', t:r?r.t:0, nb:r?(r.tBao||r.t||0):0, qh:(r&&quaHan(r))?(r.tBao||r.t):null, nguoi:r?String(r.nguoiBao||'').trim().slice(0,40):''}); }); /* 30/11/2026: người báo */
   o.ds.sort(function(a,b){ return (a.d==='khong'?0:1)-(b.d==='khong'?0:1) || b.t-a.t; }); o.ds=o.ds.slice(0,12);
+  /* 07/12/2026: phiếu MỚI BÁO 24 giờ qua — hiện riêng trên Trang chủ (kể cả máy vẫn dùng được / dùng có điều kiện) */
+  o.moiBao=list.filter(function(r){ return moLai(r) && (Date.now()-(r.tBao||r.t||0))<864e5; })
+    .sort(function(a,b){ return (b.tBao||b.t||0)-(a.tBao||a.t||0); }).slice(0,6)
+    .map(function(r){ var ts=taiSan(r.ma)||{}; return {ma:r.ma, ten:String(ts.ten||r.ma||'').slice(0,70), p:ts.phong||'', d:m[r.ma]||r.dung||'hanChe', tt:r.tt||'', nb:r.tBao||r.t||0, muc:r.muc||'', nguoi:String(r.nguoiBao||'').trim().slice(0,40)}; });
   /* 01/11/2026 21:55: danh sách máy đang mượn tạm — phòng cho mượn → phòng mượn, hạn trả */
   o.muonDs=ds.filter(function(t){ return t.boPhanGoc && !t.thanhLy; }).map(function(t){ var x=muonInfo(t)||{}, pt=phongCua(t.boPhanGoc), pd=t.phong;
     if(pt===pd){ pt=String(t.boPhanGoc); pd=String(t.boPhan||''); }
@@ -64392,6 +64396,20 @@ function tenGonTin(t){ t=String(t||'').replace(/\s*\(.*$/,'').trim(); var a=t.sp
 function ngayBaoTin(ms){ var d=new Date(ms), n=new Date(); return p2(d.getDate())+'/'+p2(d.getMonth()+1)+(d.getFullYear()!==n.getFullYear()?('/'+String(d.getFullYear()).slice(2)):''); }
 function durGon(ms){ var p=Math.max(0,Math.round((ms||0)/60000)); if(p<60) return (p<1?1:p)+' phút'; var g=Math.floor(p/60); if(g<24) return g+' giờ'; return Math.floor(g/24)+' ngày'; }
 var BT_GD={moi:'Chờ tiếp nhận', kiemTra:'Đang kiểm tra', deNghi:'Đã làm đề nghị', suaChua:'Đang sửa', choLK:'Chờ linh kiện', nghiemThu:'Chờ nghiệm thu'};
+/* 07/12/2026: khối "🆕 MỚI BÁO 24 giờ qua" — mọi phiếu vừa báo đều thấy ngay trên Trang chủ, kể cả máy vẫn dùng được */
+var TIN_DUNG={khong:['⛔ Không được dùng','#c62828'], hanChe:['⚠️ Dùng có điều kiện','#a15c00'], duoc:['✅ Vẫn dùng được','#2e7d32']};
+function khoiMoiBao(o, gon){
+  var L=(o&&o.moiBao)||[]; if(!L.length) return '';
+  var fs=gon?'12px':'13px';
+  return '<div style="margin-top:7px"><div style="display:inline-block;background:#e3f2fd;color:#0d47a1;font-weight:800;font-size:'+(gon?'11.5px':'12px')+';border-radius:5px;padding:2px 8px">🆕 MỚI BÁO 24 GIỜ QUA ('+L.length+')</div>'
+    +L.map(function(x){ var dg=TIN_DUNG[x.d]||TIN_DUNG.hanChe, gd=BT_GD[x.tt]||((tenCot(x.tt)||{}).t)||'';
+      return '<div onclick="event.stopPropagation();qltsOpen(\'ts\',\''+e(x.ma)+'\')" title="'+e(x.ten)+'" style="cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:'+fs+';padding:4px 0 4px 10px;border-left:3px solid #1565c0;margin-top:4px">'
+        +'<span style="flex:1 1 200px;min-width:0"><b style="color:#263238">'+e(tenGonTin(x.ten))+'</b> <span style="color:#607d8b">· '+e(x.p||'')+'</span></span>'
+        +'<span style="flex:1 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:'+(gon?'11.5px':'12.5px')+'"><b style="color:'+dg[1]+';white-space:nowrap">'+dg[0]+'</b>'
+        +(gd?'<span style="color:#455a64;white-space:nowrap"> · '+e(gd)+'</span>':'')
+        +(x.nguoi?'<span style="color:#4527a0;white-space:nowrap"> · 👤 <b>'+e(x.nguoi)+'</b></span>':'')
+        +(x.nb?'<span style="color:#1565c0"> · <span style="white-space:nowrap">báo <b>'+e(fmtDT(x.nb).replace(/\/\d{4}/,''))+'</b> ('+durGon(Date.now()-x.nb)+' trước)</span></span>':'')+'</span></div>'; }).join('')+'</div>';
+}
 function bangTinHTML(o, gon){
   o=o||{}; if(!o.tong) return '';
   var cot=o.cot||{}, ds=o.ds||[], ng=o.ngung||0, hc=o.hanChe||0, loi=ng+hc, tg=o.at?('cập nhật '+fmtDT(o.at)):'', fs=gon?'12.5px':'13.5px';
@@ -64423,12 +64441,13 @@ function bangTinHTML(o, gon){
   if(!loi){
     return '<div onclick="qltsOpen(\'bang\')" style="cursor:pointer;background:#e8f5e9;border:1.5px solid #81c784;border-left:5px solid #2e7d32;border-radius:11px;padding:'+(gon?'7px 12px':'10px 14px')+';margin-bottom:'+(gon?'8px':'6px')+'">'
       +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:'+(gon?'13px':'14px')+';font-weight:800;color:#1b5e20">🛠 Bảng tin thiết bị: ✅ Tất cả '+o.tong+' thiết bị đang dùng được</span><span style="font-size:11px;color:#558b2f;margin-left:auto">'+tg+'</span></div>'
-      +dongPhu+khMuon+'</div>';
+      +khoiMoiBao(o, gon)+dongPhu+khMuon+'</div>';
   }
   var max=gon?4:6, daHien=0;
   var nhom=function(d, so, tieuDe, mau, nen, k){
     if(!so) return '';
-    var L=ds.filter(function(x){ return x.d===d; }), con=Math.max(0, max-daHien), hien=L.slice(0, con); daHien+=hien.length;
+    /* 07/12/2026: mỗi nhóm có chỗ riêng — trước đây nhóm KHÔNG ĐƯỢC DÙNG chiếm hết 6 dòng, nhóm DÙNG CÓ ĐIỀU KIỆN bị ẩn */
+    var L=ds.filter(function(x){ return x.d===d; }), con=d==='khong'?(gon?3:5):(gon?2:3), hien=L.slice(0, con); daHien+=hien.length;
     var thua=so-hien.length;
     return '<div style="margin-top:7px">'
       +'<div onclick="event.stopPropagation();qltsTin(\''+k+'\')" title="Bấm để xem tất cả" style="cursor:pointer;display:inline-block;background:'+nen+';color:'+mau+';font-weight:800;font-size:'+(gon?'11.5px':'12px')+';letter-spacing:.3px;border-radius:5px;padding:2px 8px">'+tieuDe+' ('+so+')</div>'
@@ -64449,6 +64468,7 @@ function bangTinHTML(o, gon){
   return '<div onclick="qltsOpen(\'bang\')" style="cursor:pointer;background:'+(ng?'#fff5f5':'#fffbeb')+';border:1.5px solid '+(ng?'#ef9a9a':'#ffcc80')+';border-left:5px solid '+(ng?'#c62828':'#f9a825')+';border-radius:11px;padding:'+(gon?'8px 12px':'10px 14px')+';margin-bottom:'+(gon?'8px':'6px')+'">'
     +'<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span style="font-size:'+(gon?'13px':'14px')+';font-weight:800;color:#37474f">🛠 Bảng tin thiết bị</span><span style="font-size:11px;color:#8d6e63;margin-left:auto">'+o.tong+' thiết bị · '+tg+'</span></div>'
     +'<div style="font-size:'+(gon?'13px':'14.5px')+';color:#37474f;margin-top:4px;line-height:1.45">'+dau+'</div>'
+    +khoiMoiBao(o, gon)
     +nhom('khong', ng, '⛔ KHÔNG ĐƯỢC DÙNG', '#c62828', '#ffebee', 'ngung')
     +nhom('hanChe', hc, '⚠️ DÙNG CÓ ĐIỀU KIỆN – theo dõi sát', '#a15c00', '#fff3cd', 'hanChe')
     +dongPhu+khMuon
@@ -69750,9 +69770,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-07c';
+var LD_VER='2026-12-07d';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-07', nd:'Bảng tin thiết bị (Trang chủ): thêm mục "🆕 MỚI BÁO 24 GIỜ QUA" — mọi phiếu sự cố vừa báo đều hiện (kể cả máy vẫn dùng được / dùng có điều kiện); nhóm "DÙNG CÓ ĐIỀU KIỆN" luôn có chỗ hiện tên máy.'},
   {d:'2026-12-07', nd:'Bảng kiểm quy trình: thêm nút "📤 Tải file lên (Word / PDF)" trong "➕ Thêm bảng kiểm mới" / "✏️ Sửa" — đọc Word (.docx) / PDF có chữ, tự tách Phụ lục I, II và các bước của quy trình (mẫu QT.xx.ĐD), bước (*) thành ⭐, tự điền Tên, Văn bản nguồn, Thang chấm.'},
   {d:'2026-12-05', nd:'Thêm thẻ mới "📋 Bảng kiểm quy trình" (Trang chủ, sau thẻ Điểm danh): 16 bảng kiểm bệnh viện ban hành (1.1, 3.1, 3.2A–C, 3.3, 5.5, 7.1, 7.2, 8.1, 9.1, 11.2–11.6), đúng thang chấm từng bảng (Có / Không / KAD, Có / Không, Tốt / Chưa tốt / Không thực hiện, điểm 2 / 1 / 0), mục ⭐ trọng yếu tô màu cam; chấm theo 🔍 Giám sát hoặc ✍ Tự kiểm, tự tính % tuân thủ; tab Kết quả lọc tháng / bảng kiểm / tên, mục hay không đạt, xuất Excel; Quản lý thêm / sửa / ẩn bảng kiểm. Thẻ chạy riêng, dữ liệu riêng (bangKiem), không đổi các thẻ khác.'},
   {d:'2026-12-05', nd:'Điểm danh: lượt quét nhầm mã hôm trước được TỰ CHUYỂN sang danh sách hôm nay khi máy khoa / Quản lý mở Điểm danh (5 phút kiểm tra 1 lần) — nhân viên thấy danh sách hôm nay như mọi ngày; khung "🔁 Quét nhầm mã hôm trước" ai cũng xem được.'},
@@ -72596,7 +72617,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-07 10:40'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-07 15:00'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
