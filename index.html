@@ -1,6 +1,134 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
+<script>
+/* ══ TÊN FILE XUẤT RA THEO QUY TẮC CỦA ANH (07/12/2026) ══════════════════════════════
+   Tiếng Việt có dấu, dấu cách giữa các từ, không dùng _ hoặc - thay dấu cách, văn phong hành chính,
+   giữ nguyên số thứ tự / số hiệu và phần mở rộng. Áp dụng cho MỌI file app xuất (Word, Excel, PDF, RTF, ảnh, sao lưu).
+   Cách làm: 1 bộ đổi tên dùng chung tenFileVN(); tự gắn vào a.click() có thuộc tính download, bấm link tải,
+   XLSX.writeFile. Tên file người dùng tự tải lên (đính kèm, ảnh) KHÔNG bị đổi (chỉ đổi tên do app đặt).        */
+(function () {
+  if (window.tenFileVN) return;
+  var TU = {   // tên kỹ thuật → tiếng Việt (so khớp nguyên cụm trước, rồi từng đoạn)
+    'ThanhTich_TapThe': 'Thành tích tập thể', 'ThanhTich_CaNhan': 'Thành tích cá nhân', 'NCKH_SangKien': 'Nghiên cứu khoa học sáng kiến',
+    'BangPhep': 'Bảng theo dõi phép', 'KanbanGMHS': 'Bảng công việc Kanban Khoa Gây mê Hồi sức', 'Kanban_TheoTrangThai': 'Bảng công việc Kanban theo trạng thái',
+    'ToanBoUngDung': 'Toàn bộ ứng dụng', 'ChiTiet_BoPhan': 'Chi tiết theo bộ phận', 'TongHop_BoPhan': 'Tổng hợp theo bộ phận',
+    'TK_PhoiHopPhongBan': 'Thống kê phối hợp phòng ban', 'ThongKeGiaoNhan_TongHop': 'Thống kê giao nhận tổng hợp',
+    'NghiBu': 'Nghỉ bù', 'LichCongTac': 'Lịch công tác', 'NghiPhep': 'Nghỉ phép', 'KPI': 'KPI', 'SoTongHop': 'Sổ tổng hợp', 'Phieu': 'Phiếu',
+    'VanBan_Moi': 'Văn bản mới', 'VanBan': 'Văn bản', 'DanhSachVanBan': 'Danh sách văn bản', 'TheoDoiTienDo': 'Theo dõi tiến độ',
+    'ThongKeGioDieuDong': 'Thống kê giờ điều động', 'TheoDoi_DungCuSauMo': 'Theo dõi dụng cụ sau mổ', 'LichTruc': 'Lịch trực',
+    'TheoDoiXemLich': 'Theo dõi xem lịch trực', 'CNKT_TongHop': 'Tổng hợp cập nhật kiến thức', 'CNKT_HoSo': 'Hồ sơ cập nhật kiến thức',
+    'ThongKeTheoPhong_HoiSuc': 'Thống kê theo phòng Hồi sức', 'ThongKeTheoPhong_PhongMo': 'Thống kê theo phòng mổ',
+    'BienBan_BanGiao_HoiSuc': 'Biên bản bàn giao Hồi sức', 'BienBan_BanGiao': 'Biên bản bàn giao', 'BanGiao': 'Bàn giao', 'PhongHoiSuc': 'Phòng Hồi sức',
+    'DanhMuc_PhongHoiSuc': 'Danh mục Phòng Hồi sức', 'DanhMucChung_PhongMo': 'Danh mục chung phòng mổ', 'CauHinh': 'Cấu hình',
+    'DoiTruc': 'Đổi trực', 'BienBanBinhBenhAn': 'Biên bản bình bệnh án', 'DangKyPhuTrachBanGiao': 'Đăng ký phụ trách bàn giao',
+    'ThongKe_NguoiHuongDan': 'Thống kê người hướng dẫn', 'DanhSach_SVHV_ThucHanh_ND96': 'Danh sách sinh viên học viên thực hành theo Nghị định 96',
+    'DaLoc': 'đã lọc', 'SoDiBuong': 'Sổ đi buồng', 'DanhSachTheoDoi_PhepBV': 'Danh sách theo dõi phép bệnh viện', 'DanhSachNhanVien': 'Danh sách nhân viên',
+    'GhiChuBaoCao': 'Ghi chú báo cáo', 'BanGiaoHoLy': 'Bàn giao hộ lý', 'BaoCao_BanGiaoHoLy': 'Báo cáo bàn giao hộ lý', 'TheSuCo': 'Thẻ sự cố',
+    'KeHoach_BaoDuong_KiemDinh': 'Kế hoạch bảo dưỡng kiểm định', 'TongHop_KiemTraDauNgay': 'Tổng hợp kiểm tra đầu ngày',
+    'SoKiemTra_TruocSuDung': 'Sổ kiểm tra trước sử dụng', 'LyLich': 'Lý lịch thiết bị', 'ThongKe_KiemTraTruocSuDung': 'Thống kê kiểm tra trước sử dụng',
+    'DanhMucTaiSan': 'Danh mục tài sản', 'DanhMucTaiSan_CoAnh': 'Danh mục tài sản có ảnh', 'BaoCaoTaiSanHienHanh_TheoBoPhan': 'Báo cáo tài sản hiện hành theo bộ phận',
+    'BaoCao_ThietBi_SuCo': 'Báo cáo sự cố thiết bị', 'BaoCaoDowntime': 'Báo cáo thời gian ngừng thiết bị', 'ThongKe_TaiSan': 'Thống kê tài sản',
+    'ChuyenMuon_TaiSan': 'Chuyên môn tài sản', 'DanhSach_BaoCaoVeSinh': 'Danh sách báo cáo vệ sinh', 'BaoCaoVeSinh_Lavabo': 'Báo cáo vệ sinh lavabo',
+    'SoGhiChuKiemTra': 'Sổ ghi chú kiểm tra', 'ChecklistCongViec': 'Checklist công việc', 'BundleHoiSuc': 'Bundle Hồi sức', 'TheoDoi_QuyTrinh': 'Theo dõi quy trình',
+    'DiemDanh': 'Điểm danh', 'TongHop_DiemDanh': 'Tổng hợp điểm danh', 'GioLamViec': 'Giờ làm việc', 'BangChamCong': 'Bảng chấm công',
+    'DoiChieuLuatLaoDong': 'Đối chiếu Luật Lao động', 'ChienSiThiDua': 'Chiến sĩ thi đua', 'PhanLoaiVienChuc': 'Phân loại viên chức',
+    'DanhSach': 'danh sách', 'NoiDung': 'nội dung', 'VanBanDi': 'Văn bản đi', 'TongHop': 'Tổng hợp', 'ThongKe': 'Thống kê', 'BaoCao': 'Báo cáo',
+    'GMHS': 'Khoa Gây mê Hồi sức', 'KhoaGMHS': 'Khoa Gây mê Hồi sức', 'den': 'đến', 'backup': '§SAOLUU§', 'PhongMo': 'Phòng mổ', 'Moi': 'mới'
+  };
+  var KHOA = Object.keys(TU).sort(function (a, b) { return b.length - a.length; });
+  function p2(n) { return String(n).padStart(2, '0'); }
+  function hopLeNgay(y, m, d) { return y >= 2000 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= 31; }
+  function ngay(y, m, d) { return 'ngày ' + p2(d) + '.' + p2(m) + '.' + y; }
+  function doiNgay(t) {   // 1 đoạn là ngày / tháng → chữ
+    var m;
+    if ((m = /^(\d{4})(\d{2})(\d{2})$/.exec(t)) && hopLeNgay(+m[1], +m[2], +m[3])) return ngay(m[1], +m[2], +m[3]);
+    if ((m = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(t)) && hopLeNgay(+m[1], +m[2], +m[3])) return ngay(m[1], +m[2], +m[3]);
+    if ((m = /^(\d{1,2})-(\d{1,2})-(\d{4})$/.exec(t)) && hopLeNgay(+m[3], +m[2], +m[1])) return ngay(m[3], +m[2], +m[1]);
+    if ((m = /^(\d{4})-(\d{1,2})$/.exec(t)) && +m[2] >= 1 && +m[2] <= 12) return 'tháng ' + p2(m[2]) + ' năm ' + m[1];
+    if ((m = /^(\d{1,2})-(\d{4})$/.exec(t)) && +m[1] >= 1 && +m[1] <= 12) return 'tháng ' + p2(m[1]) + ' năm ' + m[2];
+    return null;
+  }
+  window.tenFileVN = function (ten) {
+    try {
+      ten = String(ten || '').trim(); if (!ten) return ten;
+      var m = /^(.*?)(\.[A-Za-z0-9]{2,5})$/.exec(ten), goc = m ? m[1] : ten, duoi = m ? m[2].toLowerCase() : '';
+      // tên do app đặt: có _ hoặc nhóm chữ kỹ thuật đã biết; tên người dùng tự đặt (đính kèm) → giữ nguyên
+      var coTu = KHOA.some(function (k) { return goc === k || goc.indexOf(k + '_') === 0 || goc.indexOf('_' + k) >= 0; });
+      var daVN = /[À-ỹ]/.test(goc) && !/_/.test(goc);
+      var anh = /^\.(jpe?g|png|gif|webp|heic|bmp)$/.test(duoi);
+      var coNgay = goc.split('_').some(function (t) { return !!doiNgay(t) || /^\d{6}$/.test(t); });
+      var tenApp = coTu || daVN || /^(GMHS|BV)-(NP|NB|DT)-/.test(goc) || (!anh && /_/.test(goc) && (/[À-ỹ]/.test(goc) || coNgay));
+      if (!tenApp) return ten;
+      // mã phiếu cũ
+      goc = goc.replace(/^GMHS-NP-/, 'Phiếu nghỉ phép Khoa Gây mê Hồi sức số ').replace(/^GMHS-NB-/, 'Phiếu nghỉ bù Khoa Gây mê Hồi sức số ')
+        .replace(/^GMHS-DT-/, 'Phiếu đổi trực Khoa Gây mê Hồi sức số ').replace(/^BV-NP-/, 'Phiếu nghỉ phép bệnh viện số ');
+      var doan = goc.split('_'), ra = [], saoLuu = false;
+      for (var i = 0; i < doan.length; i++) {
+        var t = doan[i]; if (!t) continue;
+        // ghép cụm dài nhất có trong từ điển (vd ThanhTich_TapThe)
+        var khop = null, buoc = 1;
+        for (var k = Math.min(doan.length, i + 5); k > i; k--) { var c = doan.slice(i, k).join('_'); if (TU[c] !== undefined) { khop = TU[c]; buoc = k - i; break; } }
+        if (khop !== null) { if (khop === '§SAOLUU§') saoLuu = true; else ra.push(khop); i += buoc - 1; continue; }
+        var nd = doiNgay(t);
+        if (nd) { ra.push(nd); continue; }
+        // năm + tháng tách 2 đoạn (2026_12) · khoảng năm (2024_2026)
+        if (/^\d{4}$/.test(t) && /^\d{1,2}$/.test(doan[i + 1] || '') && +doan[i + 1] >= 1 && +doan[i + 1] <= 12) { ra.push('tháng ' + p2(doan[i + 1]) + ' năm ' + t); i++; continue; }
+        if (/^\d{4}$/.test(t) && /^\d{4}$/.test(doan[i + 1] || '')) { ra.push('từ năm ' + t + ' đến năm ' + doan[i + 1]); i++; continue; }
+        // giờ xuất kiểu cũ _HHMMSS
+        if (/^\d{6}$/.test(t) && i === doan.length - 1 && +t.slice(0, 2) < 24 && +t.slice(2, 4) < 60) { var hn = new Date(); ra.push((/ngày \d\d\.\d\d\.\d{4}/.test(ra.join(' ')) ? '' : ngay(hn.getFullYear(), hn.getMonth() + 1, hn.getDate()) + ' ') + 'lúc ' + t.slice(0, 2) + ' giờ ' + t.slice(2, 4)); continue; }
+        // PhongMo201 → Phòng mổ 201
+        var pm = /^PhongMo(\d+)$/.exec(t); if (pm) { ra.push('Phòng mổ ' + pm[1]); continue; }
+        ra.push(t);
+      }
+      var s = ra.join(' ');
+      // khoảng ngày: "ngày A ngày B" / "ngày A đến ngày B" → "từ ngày A đến ngày B"
+      s = s.replace(/(^|\s)(ngày \d\d\.\d\d\.\d{4}) (?:đến )?(ngày \d\d\.\d\d\.\d{4})/, '$1từ $2 đến $3');
+      if (saoLuu) s = 'Sao lưu dữ liệu ' + s.charAt(0).toLowerCase() + s.slice(1);
+      s = s.replace(/(\d{1,2})-(\d{4})\b/g, function (x, a, b) { return +a >= 1 && +a <= 12 ? p2(a) + ' năm ' + b : x; })   // "tháng 12-2026"
+        .replace(/([0-9A-Za-zÀ-ỹ])\s*[-_]+\s*(?=[0-9A-Za-zÀ-ỹ])/g, '$1 ')        // gạch ngang / gạch dưới thay dấu cách
+        .replace(/[\\/:*?"<>|#&']+/g, ' ').replace(/\s+/g, ' ').trim();
+      s = s.replace(/\btháng tháng\b/g, 'tháng').replace(/\bKhoa Gây mê Hồi sức Khoa Gây mê Hồi sức\b/g, 'Khoa Gây mê Hồi sức');
+      if (s.length > 150) s = s.slice(0, 150).replace(/\s+\S*$/, '');
+      s = s.charAt(0).toUpperCase() + s.slice(1);
+      return (s || 'Tệp xuất') + duoi;
+    } catch (x) { return ten; }
+  };
+  // Văn bản đi / đến: "<Hình thức> số 93 năm 2026 GĐN GMHS <về việc …> ngày dd.mm.yyyy.rtf"
+  window.tenFileVB = function (v, duoi, moi) {
+    v = v || {}; var d = new Date();
+    var so = String(v.soVanBan || '').trim(), mm = /^(\d+)\s*\/\s*(\d{4})\s*\/\s*(.+)$/.exec(so);
+    if (mm) so = mm[1] + ' năm ' + mm[2] + ' ' + mm[3];
+    var ht = String(v.hinhThucVB || 'Văn bản').trim();
+    var vv = String(v.veViec || '').replace(/^\s*(v\/v|về việc)\s*/i, '').trim();
+    if (vv.length > 70) vv = vv.slice(0, 70).replace(/\s+\S*$/, '');
+    var s = ht + (so ? ' số ' + so : (moi ? ' mới' : '')) + (vv ? ' về việc ' + vv : '') + ' ngày ' + p2(d.getDate()) + '.' + p2(d.getMonth() + 1) + '.' + d.getFullYear();
+    s = s.replace(/[\\/:*?"<>|#&']+/g, ' ').replace(/([0-9A-Za-zÀ-ỹ])\s*[-_]+\s*(?=[0-9A-Za-zÀ-ỹ])/g, '$1 ').replace(/\s+/g, ' ').trim();
+    return s + (duoi ? '.' + duoi : '');
+  };
+  // Tự gắn vào mọi chỗ tải file
+  var goc = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    try { if (this.hasAttribute('download')) { var t = this.getAttribute('download'); if (t) this.setAttribute('download', window.tenFileVN(t)); } } catch (x) {}
+    return goc.apply(this, arguments);
+  };
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest && ev.target.closest('a[download]');
+    if (a) { var t = a.getAttribute('download'); if (t) a.setAttribute('download', window.tenFileVN(t)); }
+  }, true);
+  function boc(X) {
+    if (!X || X.__tenVN) return X; X.__tenVN = 1;
+    ['writeFile', 'writeFileXLSX'].forEach(function (f) {
+      if (typeof X[f] === 'function') { var g = X[f]; X[f] = function (wb, ten) { var a = Array.prototype.slice.call(arguments); if (typeof ten === 'string') a[1] = window.tenFileVN(ten); return g.apply(this, a); }; }
+    });
+    return X;
+  }
+  if (window.XLSX) boc(window.XLSX);
+  else { var _x; try { Object.defineProperty(window, 'XLSX', { configurable: true, get: function () { return _x; }, set: function (v) { _x = boc(v); } }); } catch (x) {} }
+})();
+
+</script>
+
 <meta charset="UTF-8">
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
   <meta http-equiv="Pragma" content="no-cache">
@@ -5168,7 +5296,7 @@ function downloadWordDoc(){
   var blob=new Blob(['\\ufeff'+docHtml],{type:'application/msword'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='${docFileName}';
+  a.download='${tenFileVN(docFileName)}';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 <\/script>
@@ -6579,7 +6707,7 @@ function downloadWordDoc(){
   var blob=new Blob(['\\ufeff'+docHtml],{type:'application/msword'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='${docFileName}';
+  a.download='${tenFileVN(docFileName)}';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 <\/script>
@@ -6875,7 +7003,7 @@ function downloadWordDoc(){
   var blob=new Blob(['\\ufeff'+docHtml],{type:'application/msword'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='${docFileName}';
+  a.download='${tenFileVN(docFileName)}';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 <\/script>
@@ -22995,7 +23123,7 @@ function buildPhieuNghiMht(loai, r){
 function xuatPhieuNghiWord(loai, r){
   try{
     const mht = buildPhieuNghiMht(loai, r);
-    const maPhieu = 'GMHS-'+(loai==='bu'?'NB':'NP')+'-'+r.id;
+    const maPhieu = tenFileVN('Phiếu '+(loai==='bu'?'nghỉ bù':'nghỉ phép')+' '+(r.hoTen||r.ten||r.nguoi||r.nhanVien||'')+' '+(r.tuNgay||r.ngayTao||'').toString().slice(0,10).split('-').reverse().join('.'));
     // KHÔNG thêm BOM (\ufeff) ở đây như trước — MHTML bắt buộc byte đầu tiên phải đúng là chuỗi
     // "MIME-Version:" để Word nhận diện đúng định dạng, thêm BOM vào sẽ làm hỏng việc này.
     const blob = new Blob([mht], {type:'application/msword'});
@@ -23192,7 +23320,7 @@ function dtBuildSlipHtml(r){
 function dtExportSlipWord(r){
   try{
     var html = dtBuildSlipHtml(r);
-    var maPhieu = 'GMHS-DT-'+r.id;
+    var maPhieu = tenFileVN('Phiếu đổi trực '+(r.hoTen||r.ten||r.nguoi||r.nhanVien||'')+' '+String(r.ngay||r.ngayTao||'').slice(0,10).split('-').reverse().join('.'));
     var blob = new Blob(['\ufeff', html], {type:'application/msword;charset=utf-8'});
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -24375,7 +24503,7 @@ function downloadWordDoc(){
   var blob=new Blob(['\\ufeff'+docHtml],{type:'application/msword'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='${docFileName}';
+  a.download='${tenFileVN(docFileName)}';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 var _pvZoom=100;
@@ -25840,7 +25968,7 @@ function downloadWordDoc(){
   var blob=new Blob(['\\ufeff'+docHtml],{type:'application/msword'});
   var a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='${docFileName}';
+  a.download='${tenFileVN(docFileName)}';
   document.body.appendChild(a);a.click();document.body.removeChild(a);
 }
 var _pvZoom=100;
@@ -30292,7 +30420,7 @@ table.kpi-tb th{background:#eef3fb;color:#0d3c78;font-weight:700;white-space:now
       'var pageHtml=document.querySelector(".page").outerHTML;'+
       'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
       'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
       'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
       '}'+
       (autoPrint ? 'var _printed=false;function _doAutoPrint(){if(_printed)return;_printed=true;window.print();}window.addEventListener("load",function(){setTimeout(_doAutoPrint,300);});' : '')+
@@ -30375,7 +30503,7 @@ table.kpi-tb th{background:#eef3fb;color:#0d3c78;font-weight:700;white-space:now
       'var pageHtml=document.querySelector(".page").outerHTML;'+
       'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
       'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
       'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
       '}'+
       (opts.autoPrint ? 'var _printed=false;function _doAutoPrint(){if(_printed)return;_printed=true;window.print();}window.addEventListener("load",function(){setTimeout(_doAutoPrint,300);});' : '')+
@@ -35570,7 +35698,7 @@ function exportRequestToWord(r){
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `Phieu_${(r.soPhieu||r.id).replace(/[\/\\:*?"<>|]/g,'-')}.doc`;
+  a.download = tenFileVB(Object.assign({}, r, {soVanBan: r.soVanBan||r.soPhieu||''}),'doc');
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
@@ -35694,7 +35822,7 @@ function taoFileExcelTrongDeSoan(){
   ws['!cols'] = [{wch:22},{wch:32},{wch:22},{wch:28}];
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Văn bản");
-  const filename = `VanBan_Moi_${(draftVB.hinhThucVB||"VanBan").replace(/[\/\\:*?"<>|]/g,'-')}${fileTimeSuffix()}.xlsx`;
+  const filename = tenFileVB(draftVB,'xlsx',1);
   XLSX.writeFile(wb, filename);
 }
 // ============================================================
@@ -35829,10 +35957,7 @@ function vbInPdfChon(){
 }
 function vbInPdfTenFile(){
   const so = vbFilter.soTongHopId ? soTongHopList.find(x=>x.id===vbFilter.soTongHopId) : null;
-  const goc = so ? (so.ten||"So") : "VanBanDi";
-  const ten = vbBoDau(goc).toUpperCase().replace(/[^A-Z0-9]+/g,"-").replace(/^-|-$/g,"") || "VanBanDi";
-  const d = todayISO().split("-");
-  return `${ten}_${d[2]}-${d[1]}-${d[0]}`;
+  return so ? String(so.ten||"Sổ văn bản").trim() : "Văn bản đi";
 }
 function vbInPdf(mode, chiPhieu){
   try{
@@ -35851,8 +35976,8 @@ function vbInPdf(mode, chiPhieu){
       vbFilter.trangThai ? `Trạng thái: ${vbFilter.trangThai}` : ""
     ].filter(Boolean).join(" · ");
     const tenFile = motPhieu
-      ? ((vbBoDau((list[0].hinhThucVB||"Giay de nghi")+" "+(list[0].soVanBan||"")).toUpperCase().replace(/[^A-Z0-9]+/g,"-").replace(/^-|-$/g,"")) || "PHIEU")
-      : (vbInPdfTenFile() + (mode==='danhsach' ? "_DanhSach" : "_NoiDung"));
+      ? tenFileVB(list[0],'')
+      : tenFileVN(vbInPdfTenFile() + (mode==='danhsach' ? " danh sách" : " nội dung") + "_" + todayISO());
     const toolbar = `<div class="vbpdf-bar vbpdf-no-print">
       <button onclick="window.print()">🖨 In / Lưu PDF</button>
       <span>${motPhieu?`Phiếu số ${esc(list[0].soVanBan||"")}`:`${list.length} phiếu`}${locInfo?" — "+esc(locInfo):""}<br>Trong hộp thoại in: <b>Máy in (Destination) → "Lưu dưới dạng PDF"</b> → <b>Lưu</b>. Nên bỏ tích "Đầu trang và chân trang" (Headers and footers).</span>
@@ -37203,7 +37328,7 @@ function taoFileWordTrongDeSoan(){
     nguoiLapLabel: draftVB.nguoiLapLabel, chucDanhKy: draftVB.chucDanhKy, ptv: draftVB.ptv,
     isBlank: true
   });
-  downloadRtf(`VanBan_Moi_${(draftVB.hinhThucVB||"VanBan").replace(/[\/\\:*?"<>|]/g,'-')}${fileTimeSuffix()}.rtf`, body);
+  downloadRtf(tenFileVB(draftVB,'rtf',1), body);
 }
 
 // 28/11/2026: XUẤT EXCEL (.xlsx THẬT, có kẻ khung / gộp ô / chữ đậm-nghiêng / Times New Roman / khổ giấy) cho 1 văn bản
@@ -37349,7 +37474,7 @@ function exportVanBanToExcel(v){
     ];
     const blob = vbXlsxZip(files);
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = 'VanBan_'+String(v.soVanBan||v.id||'moi').replace(/[\/\\:*?"<>|]/g,'-')+(typeof fileTimeSuffix==='function'?fileTimeSuffix():'')+'.xlsx';
+    a.download = tenFileVB(v,'xlsx');
     document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 1500);
     return {N:N, hang:hang.length, gop:gop.length, files:files};
   }catch(e){ console.error('exportVanBanToExcel', e); alert('Không xuất được Excel: '+e.message); }
@@ -37374,7 +37499,7 @@ function exportVanBanToWord(v){
       nguoiLapLabel: v.nguoiLapLabel, chucDanhKy: v.chucDanhKy, ptv: v.ptv,
       bodyRtf: bodyNoiDung, tomTat: v.tomTat||'', isBlank: false
     });
-    downloadRtf(`VanBan_${(v.soVanBan||v.id).replace(/[\/\\:*?"<>|]/g,'-')}${fileTimeSuffix()}.rtf`, body);
+    downloadRtf(tenFileVB(v,'rtf'), body);
     return;
   }
   // Chưa soạn gì trong app -> nếu có file đính kèm (đã soạn ngoài Word) thì xuất đúng file đó
@@ -37390,7 +37515,7 @@ function exportVanBanToWord(v){
     nguoiLapLabel: v.nguoiLapLabel, chucDanhKy: v.chucDanhKy, ptv: v.ptv,
     tomTat: v.tomTat||'', isBlank: false
   });
-  downloadRtf(`VanBan_${(v.soVanBan||v.id).replace(/[\/\\:*?"<>|]/g,'-')}${fileTimeSuffix()}.rtf`, body);
+  downloadRtf(tenFileVB(v,'rtf'), body);
 }
 function openNoiDungSoanModal(){
   const existing = document.getElementById('ddnlNoiDungOverlay');
@@ -50633,7 +50758,7 @@ window.dctdMoveStatus=function(id,st){
       'var pageHtml=document.querySelector(".page").outerHTML;'+
       'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
       'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
       'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
       '}'+
       (autoPrint ? 'var _printed=false;function _doAutoPrint(){if(_printed)return;_printed=true;window.print();}window.addEventListener("load",function(){setTimeout(_doAutoPrint,300);});' : '')+
@@ -50716,7 +50841,7 @@ window.dctdMoveStatus=function(id,st){
       'var pageHtml=document.querySelector(".page").outerHTML;'+
       'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
       'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+      'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
       'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
       '}'+
       (opts.autoPrint ? 'var _printed=false;function _doAutoPrint(){if(_printed)return;_printed=true;window.print();}window.addEventListener("load",function(){setTimeout(_doAutoPrint,300);});' : '')+
@@ -52588,7 +52713,7 @@ function bbbaExportWord(){
     'var pageHtml=document.querySelector(".page").outerHTML;'+
     'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
     'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-    'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+    'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
     'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
     '}'+
     '<\/script></body></html>';
@@ -52679,7 +52804,7 @@ function btdExportWord(){
     'var pageHtml=document.querySelector(".page").outerHTML;'+
     'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
     'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-    'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+    'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
     'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
     '}'+
     '<\/script></body></html>';
@@ -53241,7 +53366,7 @@ function dkpExportWord(){
     'var pageHtml=document.querySelector(".page").outerHTML;'+
     'var docHtml=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>'+docFileName+'</title>\'+styleTag+\'</head><body>\'+pageHtml+\'</body></html>\';'+
     'var blob=new Blob(["\\ufeff"+docHtml],{type:"application/msword"});'+
-    'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+docFileName+'";'+
+    'var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="'+tenFileVN(docFileName)+'";'+
     'document.body.appendChild(a);a.click();document.body.removeChild(a);'+
     '}'+
     '<\/script></body></html>';
@@ -60527,7 +60652,7 @@ function pbvExportPdf(id){
   var r = pbvRecords.find(function(x){ return String(x.id)===String(id); });
   if(!r) return;
   pbvGeneratePdfBlob(r).then(function(blob){
-    var maPhieu = 'BV-NP-'+r.id;
+    var maPhieu = tenFileVN('Phiếu nghỉ phép bệnh viện '+(r.hoTen||r.ten||r.nguoi||r.nhanVien||''));
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = maPhieu+'.pdf';
@@ -60542,7 +60667,7 @@ function pbvExportWord(id){
   if(!r) return;
   try{
     var mht = buildPhieuBVMht(r);
-    var maPhieu = 'BV-NP-'+r.id;
+    var maPhieu = tenFileVN('Phiếu nghỉ phép bệnh viện '+(r.hoTen||r.ten||r.nguoi||r.nhanVien||''));
     // KHÔNG thêm BOM (\ufeff) — MHTML bắt buộc byte đầu tiên phải đúng là chuỗi "MIME-Version:"
     // thì Word/các app đọc file mới nhận diện đúng định dạng, thêm BOM sẽ làm hỏng việc này.
     var blob = new Blob([mht], {type:'application/msword'});
@@ -63414,7 +63539,7 @@ window.bghlBaoCaoKy=function(ngay, laHomNay){
   w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+ten+'</title><style>'+css+'</style></head><body>'
     +'<div class="no-print"><button onclick="window.print()" style="padding:8px 16px;font-size:14px;font-weight:bold;background:#2e7d32;color:#fff;border:none;border-radius:6px;cursor:pointer">🖨 In</button> '
     +'<button onclick="taiWord()" style="padding:8px 16px;font-size:14px;font-weight:bold;background:#1565c0;color:#fff;border:none;border-radius:6px;cursor:pointer">💾 Tải Word (.doc)</button></div>'
-    +'<div id="nd">'+body+'</div><script>function taiWord(){var c=document.getElementById("nd").cloneNode(true);c.querySelectorAll("img").forEach(function(i){var s=document.createElement("i");s.textContent="(đã ký điện tử)";i.replaceWith(s);});var h=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>\'+document.querySelector("style").innerHTML+\'</style><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--></head><body><div class="Section1">\'+c.innerHTML+\'</div></body></html>\';var b=new Blob(["\\ufeff"+h],{type:"application/msword"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="'+ten+'.doc";document.body.appendChild(a);a.click();a.remove();}<\/script></body></html>');
+    +'<div id="nd">'+body+'</div><script>function taiWord(){var c=document.getElementById("nd").cloneNode(true);c.querySelectorAll("img").forEach(function(i){var s=document.createElement("i");s.textContent="(đã ký điện tử)";i.replaceWith(s);});var h=\'<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>\'+document.querySelector("style").innerHTML+\'</style><!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View></w:WordDocument></xml><![endif]--></head><body><div class="Section1">\'+c.innerHTML+\'</div></body></html>\';var b=new Blob(["\\ufeff"+h],{type:"application/msword"});var a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="'+tenFileVN(ten+'.doc')+'";document.body.appendChild(a);a.click();a.remove();}<\/script></body></html>');
   w.document.close();
 };
 
@@ -66045,7 +66170,7 @@ var CSS_BC='body{font-family:"Times New Roman",serif;font-size:12pt;color:#000}.
   +'table.bg{width:100%;border-collapse:collapse;margin-bottom:6pt}table.bg th{border:1px solid #000;background:#dbe5f1;padding:3pt 4pt;font-size:11pt;text-align:center;vertical-align:middle}table.bg td{border:1px solid #000;padding:3pt 4pt;font-size:11pt;vertical-align:top}'
   +'table.bg tr.so td{text-align:center;font-weight:bold;font-size:12.5pt}table.ct td{font-size:10.5pt}.gc{font-size:10.5pt;margin-top:8pt}'
   +'table.ky{width:100%;margin-top:14pt}table.ky td{width:33%;text-align:center;vertical-align:top;height:70pt}';
-function tenFileBC(B, duoi){ return 'BaoCao_ThietBi_SuCo_'+(BC.phong?safeKey(boDau(BC.phong))+'_':'')+fmtD(B.X.K.F).replace(/\//g,'-')+'_den_'+fmtD(B.X.K.T).replace(/\//g,'-')+'.'+duoi; }
+function tenFileBC(B, duoi){ return 'BaoCao_ThietBi_SuCo_'+(BC.phong?String(BC.phong)+'_':'')+fmtD(B.X.K.F).replace(/\//g,'-')+'_den_'+fmtD(B.X.K.T).replace(/\//g,'-')+'.'+duoi; }
 window.qltsXuatBC=function(kieu){
   docBC(); if(!Object.keys(BC.cot).length){ alert('Vui lòng chọn ít nhất 1 trạng thái.'); return; }
   var B=duLieuBC();
@@ -67322,7 +67447,7 @@ var CSS_INDM='body{font-family:"Times New Roman",serif;font-size:12pt;color:#000
   +'.bp{font-weight:bold;font-size:12.5pt;margin:10pt 0 4pt;border-left:5pt solid #0b3c5d;padding-left:5pt;page-break-after:avoid;break-after:avoid}table.bg{width:100%;border-collapse:collapse;margin-bottom:6pt}table.bg th{border:1px solid #000;background:#dbe5f1;padding:3pt;font-size:10.5pt}table.bg td{border:1px solid #000;padding:3pt 4pt;font-size:10.5pt;vertical-align:middle}'
   +'.nho{font-size:9.5pt;color:#333}table.luoi{width:100%;border-collapse:separate;border-spacing:6pt}td.o{width:50%;border:1.5pt solid #0b3c5d;padding:5pt;vertical-align:top}td.trong{border:none}table.th{width:100%;border-collapse:collapse}.ma{font-size:14pt;font-weight:bold;color:#0b3c5d}.ten{font-size:11pt;font-weight:bold;margin:2pt 0}'
   +'table.ky td{width:33%;text-align:center;vertical-align:top;height:70pt}tr{page-break-inside:avoid}';
-function tenFileDM(duoi){ if(BCTS_CTX) return 'BaoCaoTaiSanHienHanh_TheoBoPhan_'+fmtD(Date.now()).replace(/\//g,'-')+'.'+duoi; return 'DanhMucTaiSan_CoAnh_'+(S.loc.phong?safeKey(boDau(S.loc.phong))+'_':'')+fmtD(Date.now()).replace(/\//g,'-')+'.'+duoi; }
+function tenFileDM(duoi){ if(BCTS_CTX) return 'BaoCaoTaiSanHienHanh_TheoBoPhan_'+fmtD(Date.now()).replace(/\//g,'-')+'.'+duoi; return 'DanhMucTaiSan_CoAnh_'+(S.loc.phong?String(S.loc.phong)+'_':'')+fmtD(Date.now()).replace(/\//g,'-')+'.'+duoi; }
 window.qltsInDM=function(kieu, dsX){
   if(!dsX) BCTS_CTX=null; var ds=dsX||dsInDM(); if(!ds.length){ alert('Không có tài sản nào trong phạm vi đã chọn.'); return; }
   if(ds.length>250 && !confirm('In '+ds.length+' thiết bị kèm ảnh — file sẽ khá nặng. Tiếp tục?')) return;
@@ -69770,9 +69895,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-07d';
+var LD_VER='2026-12-07e';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-07', nd:'Tên file xuất ra (Word, Excel, PDF, RTF, ảnh, sao lưu) theo quy tắc: tiếng Việt có dấu, dấu cách giữa các từ, không dùng _ hoặc -; ngày ghi "ngày dd.mm.yyyy"; văn bản ghi "<Hình thức> số … về việc …".'},
   {d:'2026-12-07', nd:'Bảng tin thiết bị (Trang chủ): thêm mục "🆕 MỚI BÁO 24 GIỜ QUA" — mọi phiếu sự cố vừa báo đều hiện (kể cả máy vẫn dùng được / dùng có điều kiện); nhóm "DÙNG CÓ ĐIỀU KIỆN" luôn có chỗ hiện tên máy.'},
   {d:'2026-12-07', nd:'Bảng kiểm quy trình: thêm nút "📤 Tải file lên (Word / PDF)" trong "➕ Thêm bảng kiểm mới" / "✏️ Sửa" — đọc Word (.docx) / PDF có chữ, tự tách Phụ lục I, II và các bước của quy trình (mẫu QT.xx.ĐD), bước (*) thành ⭐, tự điền Tên, Văn bản nguồn, Thang chấm.'},
   {d:'2026-12-05', nd:'Thêm thẻ mới "📋 Bảng kiểm quy trình" (Trang chủ, sau thẻ Điểm danh): 16 bảng kiểm bệnh viện ban hành (1.1, 3.1, 3.2A–C, 3.3, 5.5, 7.1, 7.2, 8.1, 9.1, 11.2–11.6), đúng thang chấm từng bảng (Có / Không / KAD, Có / Không, Tốt / Chưa tốt / Không thực hiện, điểm 2 / 1 / 0), mục ⭐ trọng yếu tô màu cam; chấm theo 🔍 Giám sát hoặc ✍ Tự kiểm, tự tính % tuân thủ; tab Kết quả lọc tháng / bảng kiểm / tên, mục hay không đạt, xuất Excel; Quản lý thêm / sửa / ẩn bảng kiểm. Thẻ chạy riêng, dữ liệu riêng (bangKiem), không đổi các thẻ khác.'},
@@ -72617,7 +72743,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-07 15:00'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-07 20:30'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -74095,7 +74221,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     var a=[['DANH SÁCH ĐIỂM DANH — KHOA GÂY MÊ HỒI SỨC'],[loai(b.loai).t+': '+b.ten],['Ngày '+fNgay(b.ngay)+', '+b.bd+(b.kt?'–'+b.kt:'')+(b.gv?' · Người giảng/chủ trì: '+b.gv:'')],
       ['Dự kiến '+R0.tk.du+' · Có mặt '+R0.tk.co+' (trễ '+R0.tk.tre+') · Vắng '+R0.tk.vang+' · Miễn '+R0.tk.mien+' · Ngoài danh sách '+R0.tk.ngoai],[],tieuDe(b)].concat(dongXuat(id));
     var wb=XLSX.utils.book_new(), ws=XLSX.utils.aoa_to_sheet(a); ws['!cols']=[{wch:5},{wch:28},{wch:16},{wch:9},{wch:9},{wch:12},{wch:30},{wch:12}];
-    XLSX.utils.book_append_sheet(wb,ws,'Diem danh'); XLSX.writeFile(wb,'DiemDanh_'+b.ngay.replace(/-/g,'')+'_'+bd(b.ten).replace(/[^a-z0-9]+/g,'_').slice(0,30)+'.xlsx'); };
+    XLSX.utils.book_append_sheet(wb,ws,'Diem danh'); XLSX.writeFile(wb,'DiemDanh_'+b.ngay.replace(/-/g,'')+'_'+String(b.ten||'').replace(/[\\/:*?"<>|]+/g,' ').slice(0,40)+'.xlsx'); };
   window.ddIn=function(id){ var b=Object.assign({id:id},S.buoi[id]), R0=bangBuoi(id), td=tieuDe(b), w=window.open('','_blank'); if(!w){ alert('Trình duyệt chặn cửa sổ in — cho phép cửa sổ bật lên rồi thử lại.'); return; }
     var d=new Date(msTu(b.ngay,'00:00'));
     w.document.write('<html><head><meta charset="utf-8"><title>Danh sách điểm danh</title><style>body{font-family:"Times New Roman",serif;font-size:13pt;margin:18mm 15mm}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:4px 6px;font-size:12pt}th{font-weight:bold;text-align:center}.c{text-align:center}.hd{display:flex;justify-content:space-between;text-align:center}.ky{display:flex;justify-content:space-around;text-align:center;margin-top:24px}</style></head><body>'+
