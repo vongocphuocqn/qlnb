@@ -70173,9 +70173,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-15e';
+var LD_VER='2026-12-16a';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-16', nd:'Kanban → cửa sổ "Nội dung báo cáo" (Phóng to, cả Sửa báo cáo và Tạo báo cáo mới): thêm khung "🖼 Ảnh minh chứng" — Ctrl+V dán ảnh chụp màn hình / ảnh đã sao chép ngay trong ô soạn, kéo thả ảnh, 📎 Chọn ảnh, 📷 Chụp ảnh; xem trước, bấm ảnh để phóng to, ✕ bỏ ảnh; tối đa 4 ảnh / thẻ. Ảnh vào chung danh sách ảnh của thẻ nên hiện dưới nội dung thẻ và được kèm khi gửi phiếu / thông báo. Bấm Hủy → bỏ ảnh vừa thêm.'},
   {d:'2026-12-15', nd:'Checklist → 📄 Biên bản ngày: in kèm ẢNH MINH HỌA của ghi chú kiểm tra — ô ghi chú trong bảng ghi "📷 Ảnh 1–3, xem Phụ lục"; cuối biên bản (trước phần ký) có mục "III. PHỤ LỤC ẢNH MINH HỌA" xếp 2 cột, mỗi ảnh khung 8 × 6 cm, chú thích Ảnh số – nội dung kiểm tra – ghi chú – giờ, người ghi; dùng ảnh lớn. Ô tick "🖼 In kèm ảnh minh họa (Phụ lục)" trên thanh công cụ (mặc định bật, app nhớ lựa chọn). 💾 Tải Word cũng có ảnh; tên file Word đổi thành "Biên bản kiểm tra công việc ngày dd.mm.yyyy.doc".'},
   {d:'2026-12-15', nd:'Checklist công việc → Ghi chú kiểm tra ĐÃ LƯU: thêm nút "🖼 Thêm ảnh" (hoặc "🖼 n" khi đã có ảnh) cạnh nút 🗑 — mở hộp riêng: bấm vào khung rồi Ctrl+V dán ảnh, kéo thả, 📎 Chọn ảnh / 📷 Chụp ảnh; bấm ✕ trên ảnh để bỏ; 💾 Lưu ảnh. Bổ sung ảnh cho ghi chú cũ không cần xóa ghi chú, không ảnh hưởng điểm KPI đã ghi.'},
   {d:'2026-12-15', nd:'Checklist công việc → 📝 Ghi chú kiểm tra: thêm ẢNH MINH HỌA (tối đa 6 ảnh / ghi chú) — chụp màn hình hoặc sao chép ảnh rồi bấm Ctrl+V ngay trong ô ghi chú, kéo thả ảnh vào khung "🖼 Ảnh minh họa", hoặc bấm "📎 Chọn ảnh" / "📷 Chụp ảnh" (điện thoại); xem trước, bấm ✕ để bỏ. Ảnh tự thu nhỏ trước khi lưu; ghi chú hiện ảnh nhỏ, bấm vào ảnh để xem ảnh lớn / ⬇ Tải ảnh; xóa ghi chú thì xóa luôn ảnh.'},
@@ -73202,7 +73203,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-15 19:10'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-16 08:45'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -79912,6 +79913,98 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function quaHash(){ var key=laTep(location.hash); if(!key) return; try{ history.replaceState(null,'',location.href.split('#')[0]+'#trangchu'); }catch(x){}
     var thu=function(n){ if(typeof firebase==='undefined' || !firebase.apps || !firebase.apps.length){ if(n<40) setTimeout(function(){ thu(n+1); }, 500); return; } window.bkMoTep(key, null, true); }; thu(0); }
   if(document.readyState==='complete') setTimeout(quaHash, 1200); else window.addEventListener('load', function(){ setTimeout(quaHash, 1200); });
+})();
+</script>
+<script>
+/* ── 16/12/2026 08:45: CHÈN ẢNH MINH CHỨNG ngay trong cửa sổ "Nội dung báo cáo" (Phóng to) — cả form Sửa báo cáo và Tạo báo cáo mới.
+   Dùng CHUNG danh sách ảnh của thẻ (editPendingImgs / pendingImgs → c.imgs, tối đa 4 ảnh, 600px JPEG 0.6) nên ảnh hiện ở thẻ,
+   ở khung ảnh của form và được kèm khi gửi phiếu / thông báo như ảnh minh chứng sẵn có.
+   Cách chèn: Ctrl+V dán ảnh (chụp màn hình / sao chép ảnh) ngay trong ô soạn, kéo thả ảnh vào cửa sổ, 📎 Chọn ảnh, 📷 Chụp ảnh.
+   Bấm Hủy (hoặc bấm ra ngoài) → bỏ các ảnh vừa thêm / khôi phục ảnh vừa bỏ. ── */
+(function(){
+  var MAX=4;
+  var CF={
+    editContentFsModal:{ box:'editContentFsModalBox', ed:'editContentFsEd', lb:'e',
+      lay:function(){ return editPendingImgs; }, dat:function(a){ editPendingImgs=a; }, ve:function(){ try{ editRefreshPrev(); }catch(x){} },
+      mo:'openEditContentFs', luu:'saveEditContentFs', dong:'closeEditContentFs' },
+    newContentFsModal:{ box:'newContentFsModalBox', ed:'newContentFsEd', lb:'p',
+      lay:function(){ return pendingImgs; }, dat:function(a){ pendingImgs=a; }, ve:function(){ try{ refreshPrev(); }catch(x){} },
+      mo:'openNewContentFs', luu:'saveNewContentFs', dong:'closeNewContentFs' }
+  };
+  function bao(t,k){ try{ showAl(t,k||'warn'); }catch(x){ alert(t); } }
+  function laBin(b){ try{ return typeof liteIsBin==='function' && liteIsBin(b); }catch(x){ return false; } }
+  function nen(file, cb){
+    if(!file || !/^image\//.test(file.type||'')){ cb(null); return; }
+    var r=new FileReader();
+    r.onload=function(ev){ var img=new Image();
+      img.onload=function(){ var MD=600, w=img.naturalWidth||img.width, h=img.naturalHeight||img.height;
+        if(w>MD||h>MD){ if(w>h){ h=Math.round(h*MD/w); w=MD; } else { w=Math.round(w*MD/h); h=MD; } }
+        var cv=document.createElement('canvas'); cv.width=w; cv.height=h; var g=cv.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,w,h); g.drawImage(img,0,0,w,h);
+        try{ cb(cv.toDataURL('image/jpeg',0.6)); }catch(x){ cb(null); } };
+      img.onerror=function(){ cb(null); }; img.src=ev.target.result; };
+    r.onerror=function(){ cb(null); }; r.readAsDataURL(file);
+  }
+  function anhTu(list){ var a=[]; for(var i=0;i<(list?list.length:0);i++){ var f=list[i]; if(f && f.kind==='file') f=f.getAsFile(); if(f && /^image\//.test(f.type||'')) a.push(f); } return a; }
+  function them(m, files){
+    var c=CF[m]; if(!c || !files.length) return;
+    var con=MAX-c.lay().length;
+    if(con<=0){ bao('Thẻ đã đủ '+MAX+' ảnh minh chứng (giới hạn Firebase). Bấm ✕ bỏ bớt ảnh rồi chèn lại.'); return; }
+    if(files.length>con) bao('Chỉ chèn thêm được '+con+' ảnh (tối đa '+MAX+' ảnh / thẻ) — đã bỏ qua '+(files.length-con)+' ảnh.');
+    files.slice(0,con).forEach(function(f){ nen(f, function(u){ if(!u){ bao('Không đọc được 1 ảnh (định dạng không hỗ trợ).'); return; }
+      if(c.lay().length>=MAX) return; c.lay().push(u); c.ve(); ve(m); }); });
+  }
+  window.aeAnhBo=function(m,i){ var c=CF[m]; if(!c) return; c.lay().splice(i,1); c.ve(); ve(m); };
+  window.aeAnhChon=function(m,chup){ var k=document.querySelector('#'+m+' .aeAnhKhoi input['+(chup?'data-c':'data-f')+']'); if(k) k.click(); };
+  window.aeAnhXem=function(m,i){ var c=CF[m]; if(c) try{ openLbox(i,c.lb); }catch(x){} };
+  function ve(m){
+    var c=CF[m], k=document.querySelector('#'+m+' .aeAnhKhoi'); if(!c||!k) return;
+    var a=c.lay(), n=a.length;
+    k.querySelector('[data-dem]').textContent='('+n+'/'+MAX+')';
+    k.querySelector('[data-ds]').innerHTML=n?a.map(function(b,i){ return laBin(b)?'':'<div style="position:relative;width:86px;height:86px;flex-shrink:0">'
+      +'<img src="'+b+'" alt="Ảnh minh chứng '+(i+1)+'" title="Bấm để xem ảnh lớn" onclick="aeAnhXem(\''+m+'\','+i+')" style="width:86px;height:86px;object-fit:cover;border-radius:8px;border:1.5px solid #81c784;cursor:zoom-in;background:#fff">'
+      +'<span style="position:absolute;left:4px;bottom:4px;background:rgba(0,0,0,.6);color:#fff;font-size:10.5px;padding:0 5px;border-radius:6px">Ảnh '+(i+1)+'</span>'
+      +'<button type="button" title="Bỏ ảnh này" onclick="aeAnhBo(\''+m+'\','+i+')" style="position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#c62828;color:#fff;font-size:13px;line-height:22px;padding:0;cursor:pointer">✕</button></div>'; }).join('')
+      :'<span style="color:#8098bb;font-size:12px">Chưa có ảnh. Chụp màn hình / sao chép ảnh rồi bấm <b>Ctrl+V</b> ngay trong ô soạn ở trên, hoặc kéo thả ảnh vào đây.</span>';
+    k.querySelectorAll('button[data-them]').forEach(function(b){ b.disabled=n>=MAX; b.style.opacity=n>=MAX?'.5':''; });
+  }
+  function dung(m){
+    var c=CF[m], box=document.getElementById(c.box); if(!box || box.querySelector('.aeAnhKhoi')) return;
+    var fg=box.querySelector('.fg'); if(!fg) return;
+    var k=document.createElement('div'); k.className='aeAnhKhoi';
+    k.style.cssText='margin:-4px 0 12px;padding:8px 10px;border:1.5px dashed #a5d6a7;border-radius:10px;background:#f6fbf6';
+    var nut='background:#fff;border:1.5px solid #a5d6a7;color:#2e7d32;font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:8px;cursor:pointer';
+    k.innerHTML='<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
+      +'<b style="color:#2e7d32;font-size:13.5px;margin-right:2px">🖼 Ảnh minh chứng <span data-dem>(0/'+MAX+')</span></b>'
+      +'<button type="button" data-them onclick="aeAnhChon(\''+m+'\',0)" style="'+nut+'">📎 Chọn ảnh</button>'
+      +'<button type="button" data-them onclick="aeAnhChon(\''+m+'\',1)" style="'+nut+'">📷 Chụp ảnh</button>'
+      +'<span style="color:#6b7f99;font-size:11.5px">Ctrl+V dán ảnh · kéo thả · tối đa '+MAX+' ảnh · ảnh hiện dưới nội dung thẻ và kèm khi gửi thông báo</span></div>'
+      +'<div data-ds style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;padding-top:4px"></div>'
+      +'<input type="file" data-f accept="image/*" multiple style="display:none">'
+      +'<input type="file" data-c accept="image/*" capture="environment" style="display:none">';
+    fg.parentNode.insertBefore(k, fg.nextSibling);
+    k.querySelectorAll('input[type=file]').forEach(function(ip){ ip.onchange=function(){ them(m, anhTu(ip.files)); ip.value=''; }; });
+    // Kéo thả ảnh vào bất cứ đâu trong cửa sổ (kể cả ô soạn) → thêm vào ảnh minh chứng, không chèn ảnh vào chữ
+    box.addEventListener('dragover', function(ev){ var t=ev.dataTransfer; if(t && Array.prototype.indexOf.call(t.types||[],'Files')>-1){ ev.preventDefault(); k.style.background='#e8f5e9'; } }, true);
+    box.addEventListener('dragleave', function(){ k.style.background='#f6fbf6'; }, true);
+    box.addEventListener('drop', function(ev){ var fs=anhTu(ev.dataTransfer && ev.dataTransfer.files); k.style.background='#f6fbf6'; if(!fs.length) return; ev.preventDefault(); ev.stopPropagation(); them(m, fs); }, true);
+  }
+  // Dán ảnh: chỉ nhận khi bộ nhớ tạm có ẢNH mà KHÔNG có chữ (chép chữ kèm ảnh từ Word/Excel vẫn dán chữ như cũ)
+  document.addEventListener('paste', function(ev){
+    var m=null; for(var id in CF){ var md=document.getElementById(id); if(md && md.classList.contains('on') && md.contains(ev.target)) { m=id; break; } }
+    if(!m) return; var cd=ev.clipboardData||window.clipboardData; if(!cd) return;
+    var fs=anhTu(cd.items && cd.items.length ? cd.items : cd.files); if(!fs.length) return;
+    if(String(cd.getData('text/plain')||'').trim()) return;
+    ev.preventDefault(); ev.stopPropagation(); them(m, fs);
+  }, true);
+  // Gắn vào mở / lưu / hủy của 2 cửa sổ Phóng to
+  Object.keys(CF).forEach(function(m){
+    var c=CF[m], goc={mo:window[c.mo], luu:window[c.luu], dong:window[c.dong]}, chup=null, daLuu=false;
+    if(typeof goc.mo!=='function' || typeof goc.luu!=='function' || typeof goc.dong!=='function') return;
+    window[c.mo]=function(){ var r=goc.mo.apply(this, arguments); try{ dung(m); chup=c.lay().slice(); daLuu=false; ve(m); }catch(x){} return r; };
+    window[c.luu]=function(){ daLuu=true; return goc.luu.apply(this, arguments); };
+    window[c.dong]=function(){ var r=goc.dong.apply(this, arguments);
+      try{ if(!daLuu && chup){ c.dat(chup.slice()); c.ve(); } }catch(x){} chup=null; daLuu=false; return r; };
+  });
 })();
 </script>
 </body>
