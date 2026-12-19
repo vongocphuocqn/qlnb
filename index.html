@@ -70179,6 +70179,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-19b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: mỗi quyết định ĐÍNH KÈM ĐƯỢC NHIỀU FILE (chọn nhiều file một lúc, thêm dần, gỡ từng file); danh sách quyết định hiện nút mở từng file.'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: dán danh sách xong được đính kèm file scan quyết định; lưu được quyết định chỉ có file (làm hồ sơ, chưa có kết quả của khoa); dán danh sách chỉ có dòng Chi bộ vẫn đọc được.'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: thêm "✍️ Nhập tay" (năm cũ không có file hoặc file scan: nhập số, ngày, năm, xếp loại Chi bộ, kết quả từng đảng viên, ghi chú, đính kèm file); "✏️ Sửa" mở lại toàn bộ quyết định để sửa số, ngày, năm, kết quả từng người, thêm / bỏ người, bổ sung file.'},
   {d:'2026-12-19', nd:'Lưu FILE QUYẾT ĐỊNH trong app ở cả 4 thẻ Chiến sĩ thi đua, Giấy khen, Phân loại viên chức, Phân loại Chi bộ – Đảng viên: nâng giới hạn từ 6 MB lên 30 MB (file lớn tự chia phần khi lưu, ghép lại khi mở); Phân loại viên chức nhập Excel nhiều năm cũng lưu file gốc cho từng năm. Bấm "📄 File" để mở lại.'},
@@ -73217,7 +73218,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-19 19:15'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-19 19:50'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -77198,7 +77199,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function khoangNam(){ var ns=cacNam(), lo=ns.length?ns[0]:NAM_NAY-3, hi=ns.length?ns[ns.length-1]:NAM_NAY; var tu=S.tuNam||Math.max(lo, hi-5), den=S.denNam||hi; if(tu>den){ var t=tu; tu=den; den=t; } var a=[]; for(var y=tu;y<=den;y++) a.push(y); return a; }
   function chuoiXS(rec, den){ var c=0; for(var y=den;;y--){ if(rec[y] && rec[y].m==='xs') c++; else break; } return c; }
   function dem(B, ds, y){ var c={}, tong=0; ds.forEach(function(n){ var x=B[n][y]; if(x&&x.m){ c[x.m]=(c[x.m]||0)+1; tong++; } }); c.tong=tong; c.xl=(c.xs||0)+(c.tot||0)+(c.ht||0)+(c.kht||0); return c; }
-  function chipDem(c){ return THU_TU.filter(function(m){ return c[m]; }).map(function(m){ return badge(m)+'<b style="margin-right:4px">'+c[m]+'</b>'; }).join('')+(c.xl?'<span style="color:#2e7d32;font-size:12px">(XS '+Math.round((c.xs||0)*100/c.xl)+'%)</span>':''); }
+  function chipDem(c){ return THU_TU.filter(function(m){ return c[m]; }).map(function(m){ return badge(m)+'<b style="margin-right:4px">'+c[m]+'</b>'; }).join('')+(c.xl && c.xl>(c.xs||0)?'<span style="color:#2e7d32;font-size:12px">(XS '+Math.round((c.xs||0)*100/c.xl)+'%)</span>':(c.xs?'<span style="color:#90a4ae;font-size:12px" title="Quyết định chỉ có danh sách hoàn thành xuất sắc — chưa tính được tỷ lệ">(chỉ có DS XS)</span>':'')); }
   var TABS=[['bang','📊 Đảng viên theo năm'],['chibo','🏛 Chi bộ qua các năm'],['nhap','📥 Nhập quyết định']];
   function ve(){ var tb=document.getElementById('pldvTabs'), bd=document.getElementById('pldvBody'); if(!tb||!bd) return;
     document.getElementById('pldvQLNhan').textContent=laQL()?'👑 Đang ở chế độ Quản lý':'👁 Chế độ xem';
@@ -77234,9 +77235,9 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function veChiBo(){ var B=bangNguoi(), ns=cacNam().slice().reverse(), all=Object.keys(B);
     if(!ns.length) return '<div class="pd-the">Chưa có dữ liệu.</div>';
     return '<div class="pd-the"><div style="font-size:16px;font-weight:900;color:#7b0000;margin-bottom:6px">🏛 Chi bộ khoa Gây mê hồi sức qua các năm</div><div style="overflow:auto"><table><tr><th>Năm</th><th>Xếp loại Chi bộ</th><th>Số, ngày quyết định</th><th>Cơ quan</th><th>Số đảng viên</th><th>XS</th><th>Tốt</th><th>HT</th><th>KHT</th><th>&lt;6T</th><th>Tỷ lệ XS</th></tr>'+
-      ns.map(function(y){ var cb=S.chiBo[y]||{}, q=cb.qd&&S.qd[cb.qd], c=dem(B, all, y); if(!q){ var id=Object.keys(S.qd).filter(function(k){ return String(S.qd[k].nam)===String(y); })[0]; q=id&&S.qd[id]; }
-        return '<tr><td style="font-weight:800">'+y+'</td><td>'+(cb.m?badge(cb.m)+'<div style="font-size:12px">'+e(MUC[cb.m].t)+'</div>':'<span style="color:#b0bec5">chưa có</span>')+'</td><td>'+e(txQD(q))+'</td><td style="font-size:12.5px">'+e(q&&q.coQuan||'')+'</td>'+
-          '<td style="font-weight:800">'+(c.tong||'')+'</td>'+THU_TU.map(function(m){ return '<td>'+(c[m]||'')+'</td>'; }).join('')+'<td style="color:#2e7d32;font-weight:800">'+(c.xl?Math.round((c.xs||0)*100/c.xl)+'%':'')+'</td></tr>'; }).join('')+'</table></div></div>'+veDsQD(); }
+      ns.map(function(y){ var cb=S.chiBo[y]||{}, q=cb.qd&&S.qd[cb.qd], c=dem(B, all, y), dsq=(q?[q]:[]).concat(Object.keys(S.qd).filter(function(k){ return String(S.qd[k].nam)===String(y) && k!==cb.qd; }).map(function(k){ return S.qd[k]; }));
+        return '<tr><td style="font-weight:800">'+y+'</td><td>'+(cb.m?badge(cb.m)+'<div style="font-size:12px">'+e(MUC[cb.m].t)+'</div>':'<span style="color:#b0bec5">chưa có</span>')+'</td><td>'+dsq.map(function(x){ return e(txQD(x)); }).join('<br>')+'</td><td style="font-size:12.5px">'+e(dsq[0]&&dsq[0].coQuan||'')+'</td>'+
+          '<td style="font-weight:800">'+(c.tong||'')+'</td>'+THU_TU.map(function(m){ return '<td>'+(c[m]||'')+'</td>'; }).join('')+'<td style="color:#2e7d32;font-weight:800">'+(c.xl && c.xl>(c.xs||0)?Math.round((c.xs||0)*100/c.xl)+'%':(c.xs?'<span style="color:#90a4ae;font-weight:400;font-size:12px" title="Quyết định chỉ có danh sách hoàn thành xuất sắc — chưa tính được tỷ lệ">chỉ có DS XS</span>':''))+'</td></tr>'; }).join('')+'</table></div></div>'+veDsQD(); }
   /* ── Đọc quyết định ── */
   function docPdf(file){ if(typeof pdfjsLib==='undefined') return Promise.reject(new Error('Chưa tải được thư viện đọc PDF (cần mạng).'));
     return file.arrayBuffer().then(function(buf){ return pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise; }).then(function(pdf){ var ps=[];
@@ -77297,13 +77298,13 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
         '<div><label class="l">Năm đánh giá *</label><input type="number" value="'+(N.nam||'')+'" oninput="pldvGT(\'nam\',this.value)" style="width:100%;'+vang(N.nam)+'"></div>'+
         '<div><label class="l">Cơ quan ban hành</label><input value="'+e(N.coQuan)+'" oninput="pldvGT(\'coQuan\',this.value)" style="width:100%"></div>'+
         '<div><label class="l">Xếp loại Chi bộ khoa</label><select onchange="pldvGT(\'cbM\',this.value)" style="width:100%;'+vang(N.cbM)+'">'+opM(N.cbM)+'</select></div>'+
-        ((N.tay||N.id||!N.tenFile)?'<div style="grid-column:1/-1"><label class="l">'+(N.coFileCu?'Thay file quyết định (đang có: '+e(N.tenFileCu||'file')+')':'File quyết định (không bắt buộc, ≤ 30 MB — lưu trong app)')+'</label><input type="file" accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png" onchange="pldvFileTay(this)">'+(N.fileData?' <span style="color:#2e7d32;font-size:12.5px">✔ '+e(N.tenFile)+'</span>':'')+'</div>':'')+'</div>'+
+        veTep(N)+'</div>'+
         '<div style="overflow:auto;max-height:55vh;margin-top:8px"><table><tr><th><input type="checkbox" '+(N.ds.length&&chon===N.ds.length?'checked':'')+' onchange="pldvChonHet(this.checked)"></th><th>'+(N.tay||N.id?'TT':'Stt trong QĐ')+'</th><th style="min-width:170px">Họ và tên</th><th style="min-width:220px">Kết quả</th><th>Ghi chú</th></tr>'+
         (N.ds.length?N.ds.map(function(x,i){ return '<tr'+(x.ngoai?' style="background:#fff3e0"':'')+'><td><input type="checkbox" '+(x.chon?'checked':'')+' onchange="pldvChon('+i+',this.checked)"></td><td>'+(x.stt||(i+1))+'</td><td class="t" style="font-weight:700">'+e(x.ten)+(x.ngoai?'<div style="font-size:11.5px;color:#e65100;font-weight:400">Chưa có trong danh sách nhân viên khoa</div>':'')+'</td>'+
           '<td><select onchange="pldvM('+i+',this.value)" style="width:100%;'+(x.m||!x.chon?'':'background:#fff59d')+'">'+opM(x.m)+'</select></td><td class="t"><input value="'+e(x.gc||'')+'" oninput="pldvGC('+i+',this.value)" style="width:100%;min-width:120px;font-size:12.5px;padding:4px 6px"></td></tr>'; }).join(''):'<tr><td colspan="5" style="color:#78909c">Chưa có ai — thêm ở ô bên dưới.</td></tr>')+'</table></div>'+
         '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><select id="pldvThemNV" style="max-width:260px"><option value="">— Thêm nhân viên khoa —</option>'+conLai.map(function(n){ return '<option>'+e(n)+'</option>'; }).join('')+'</select>'+
         '<span style="font-size:12.5px;color:#78909c">hoặc gõ tên</span><input id="pldvThemTen" placeholder="Họ và tên đảng viên" style="width:220px"><button class="pd-btn" style="padding:5px 10px" onclick="pldvThem()">＋ Thêm</button></div>'+
-        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="pd-btn on" onclick="pldvLuu()" '+(chon||N.cbM||N.id||N.fileData?'':'disabled')+'>💾 '+(N.id?'Lưu thay đổi':'Lưu kết quả '+chon+' đảng viên'+(N.cbM?' + Chi bộ':''))+'</button><button class="pd-btn" onclick="pldvBo()">✕ '+(N.id?'Hủy sửa':'Bỏ')+'</button></div></div>';
+        '<div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center"><button class="pd-btn on" onclick="pldvLuu()" '+(chon||N.cbM||N.id||(N.files&&N.files.length)?'':'disabled')+'>💾 '+(N.id?'Lưu thay đổi':'Lưu kết quả '+chon+' đảng viên'+(N.cbM?' + Chi bộ':''))+'</button><button class="pd-btn" onclick="pldvBo()">✕ '+(N.id?'Hủy sửa':'Bỏ')+'</button></div></div>';
     }
     return h+veDsQD(); }
   function veDsQD(){ var a=Object.keys(S.qd||{}).map(function(k){ return Object.assign({id:k}, S.qd[k]); }).sort(function(x,y){ return (y.nam||0)-(x.nam||0) || (y.t||0)-(x.t||0); });
@@ -77311,22 +77312,35 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
     return '<div class="pd-the"><div style="font-size:15px;font-weight:900;color:#7b0000;margin-bottom:6px">📚 Quyết định đã lưu ('+a.length+')</div><div style="overflow:auto"><table><tr><th>Năm</th><th>Số quyết định</th><th>Ngày</th><th>Cơ quan</th><th>Số đảng viên</th><th>Xem</th>'+(ql?'<th></th>':'')+'</tr>'+
       a.map(function(q){ var soDV=Object.keys(S.kq[q.nam]||{}).filter(function(k){ var x=S.kq[q.nam][k]; return x&&x.qd===q.id; }).length;
         return '<tr><td>'+(q.nam||'')+'</td><td style="font-weight:800'+(/^\d/.test(q.so||'')?'':';color:#e65100')+'">'+e(q.so||'(chưa có số)')+'</td><td'+(q.ngay?'':' style="color:#e65100"')+'>'+e(q.ngay||'(chưa có)')+'</td><td style="font-size:12.5px">'+e(q.coQuan||'')+(q.tay?'<div style="font-size:11.5px;color:#78909c">nhập tay</div>':'')+'</td><td>'+soDV+'</td>'+
-        '<td>'+(q.coFile?'<button class="pd-btn" style="padding:4px 9px" onclick="pldvXemQD(\''+q.id+'\')">📄 File</button>':'<span style="font-size:12px;color:#b0bec5">chưa có file</span>')+'</td>'+
+        '<td style="max-width:320px">'+(function(){ var t=dsTep(q); if(!t.length) return '<span style="font-size:12px;color:#b0bec5">chưa có file</span>'; return t.map(function(x,i){ var nh=t.length>1?(x.ten.length>24?x.ten.slice(0,22)+'…':x.ten):'File'; return '<button class="pd-btn" style="padding:3px 8px;margin:2px;font-size:12.5px" title="'+e(x.ten)+'" onclick="pldvXemQD(\''+q.id+'\',\''+x.k+'\')">📄 '+e(nh)+'</button>'; }).join(''); })()+'</td>'+
         (ql?'<td style="white-space:nowrap"><button class="pd-btn" style="padding:4px 9px;color:#1565c0" onclick="pldvSuaQD(\''+q.id+'\')" title="Sửa số, ngày, năm, xếp loại Chi bộ, kết quả từng người, bổ sung file">✏️ Sửa</button> <button class="pd-btn" style="padding:4px 9px;color:#c62828" onclick="pldvXoaQD(\''+q.id+'\')" title="Xóa quyết định và kết quả đã nhập từ quyết định này">🗑</button></td>':'')+'</tr>'; }).join('')+'</table></div></div>'; }
+  /* ── NHIỀU FILE ĐÍNH KÈM (19/12/2026): q.tep = {k:{ten,t}}; k 'goc' = file cũ ở qdFile/<id>, còn lại ở qdFiles/<id>/<k> ── */
+  function dsTep(q){ if(!q) return []; if(q.tep && typeof q.tep==='object') return Object.keys(q.tep).map(function(k){ return {k:k, ten:(q.tep[k]&&q.tep[k].ten)||'file', t:(q.tep[k]&&q.tep[k].t)||0}; }).sort(function(a,b){ return a.t-b.t; });
+    return q.coFile?[{k:'goc', ten:q.tenFile||'file'}]:[]; }
+  function veTep(N){ var cu=(N.tepCu||[]), moi=(N.files||[]), dem=cu.filter(function(x){ return !x.xoa; }).length+moi.length;
+    return '<div style="grid-column:1/-1"><label class="l">File đính kèm ('+dem+') — chọn được nhiều file một lúc, ≤ 30 MB mỗi file, lưu trong app</label>'+
+      '<div style="display:flex;flex-direction:column;gap:3px;margin-bottom:5px">'+
+      cu.map(function(x,i){ return '<div style="font-size:13px;'+(x.xoa?'text-decoration:line-through;color:#b0bec5':'color:#37474f')+'">📄 '+e(x.ten)+' <span style="color:#78909c">(đã lưu)</span> <button class="pd-btn" style="padding:1px 8px;font-size:12px" onclick="pldvTepCu('+i+')">'+(x.xoa?'↩ Giữ lại':'✕ Gỡ')+'</button></div>'; }).join('')+
+      moi.map(function(x,i){ return '<div style="font-size:13px;color:#2e7d32">✔ '+e(x.ten)+' <span style="color:#78909c">(mới — lưu khi bấm 💾)</span> <button class="pd-btn" style="padding:1px 8px;font-size:12px" onclick="pldvTepMoi('+i+')">✕ Bỏ</button></div>'; }).join('')+'</div>'+
+      '<input type="file" multiple accept=".pdf,.doc,.docx,.xlsx,.xls,.jpg,.jpeg,.png" onchange="pldvFileTay(this)"></div>'; }
   function cuonForm(){ setTimeout(function(){ var x=document.getElementById('pldvForm'); if(x) x.scrollIntoView({behavior:'smooth',block:'start'}); },60); }
-  function moN(R, tenFile, fileData){ S.N={so:R.so, ngay:R.ngay, nam:R.nam||'', coQuan:R.coQuan||'Đảng ủy BVĐK Trung tâm', cbM:R.chiBo?R.chiBo.m:'', cbKq:R.chiBo?R.chiBo.kq:'', ds:khopDV(R), tong:R.tong, tenFile:tenFile||'', fileData:fileData||''}; S.dang=false; ve(); cuonForm();
+  function moN(R, tenFile, fileData){ S.N={so:R.so, ngay:R.ngay, nam:R.nam||'', coQuan:R.coQuan||'Đảng ủy BVĐK Trung tâm', cbM:R.chiBo?R.chiBo.m:'', cbKq:R.chiBo?R.chiBo.kq:'', ds:khopDV(R), tong:R.tong, tenFile:tenFile||'', files:fileData?[{ten:tenFile, data:fileData}]:[]}; S.dang=false; ve(); cuonForm();
     if(tenFile && !R.dv.length && !R.chiBo) alert('Không tìm thấy đảng viên nào ghi Chi bộ "Khoa Gây mê hồi sức" trong file. Nếu file là ảnh scan, anh bấm "✍️ Nhập tay" hoặc dán danh sách.'); }
   /* Đảng viên đã biết (mọi năm) — gợi ý khi nhập tay */
   function dvDaBiet(){ var B=bangNguoi(); return Object.keys(B).sort(function(a,b){ return a.localeCompare(b,'vi'); }); }
   window.pldvNhapTay=function(){ if(!dangNhapQL()) return; var nv=dsNV().map(boDau);
-    S.N={tay:true, so:'', ngay:'', nam:NAM_NAY, coQuan:'Đảng ủy BVĐK Trung tâm', cbM:'', ds:dvDaBiet().map(function(n){ return {ten:n, m:'', kq:'', gc:'', chon:false, ngoai:nv.indexOf(boDau(n))<0}; }), tong:0, tenFile:'', fileData:''}; ve(); cuonForm(); };
+    S.N={tay:true, so:'', ngay:'', nam:NAM_NAY, coQuan:'Đảng ủy BVĐK Trung tâm', cbM:'', ds:dvDaBiet().map(function(n){ return {ten:n, m:'', kq:'', gc:'', chon:false, ngoai:nv.indexOf(boDau(n))<0}; }), tong:0, tenFile:'', files:[]}; ve(); cuonForm(); };
   window.pldvDocFile=function(inp){ var f=inp.files&&inp.files[0]; if(!f) return; S.dang=true; S.N=null; ve();
     (/\.xlsx?$/i.test(f.name)?docExcel(f):docPdf(f)).then(function(D){ var R=phanTich(D, f.name);
       if(f.size>QD_FILE_MAX){ alert('File lớn hơn 30 MB nên không lưu kèm.'); moN(R, f.name, ''); return; }
       var rd=new FileReader(); rd.onload=function(){ moN(R, f.name, rd.result); }; rd.onerror=function(){ moN(R, f.name, ''); }; rd.readAsDataURL(f);
     }, function(er){ S.dang=false; ve(); alert('Không đọc được file: '+((er&&er.message)||er)); }); };
-  window.pldvFileTay=function(inp){ var N=S.N, f=inp.files&&inp.files[0]; if(!N||!f) return; if(qdFileQuaLon(f)){ inp.value=''; return; }
-    var rd=new FileReader(); rd.onload=function(){ N.fileData=rd.result; N.tenFile=f.name; ve(); }; rd.readAsDataURL(f); };
+  window.pldvFileTay=function(inp){ var N=S.N; if(!N||!inp.files||!inp.files.length) return; N.files=N.files||[];
+    var ds=[].slice.call(inp.files).filter(function(f){ return !qdFileQuaLon(f); });
+    Promise.all(ds.map(function(f){ return new Promise(function(ok){ var rd=new FileReader(); rd.onload=function(){ ok({ten:f.name, data:rd.result}); }; rd.onerror=function(){ ok(null); }; rd.readAsDataURL(f); }); }))
+      .then(function(a){ a.filter(Boolean).forEach(function(x){ if(!N.files.some(function(y){ return y.ten===x.ten && y.data.length===x.data.length; })) N.files.push(x); }); ve(); }); };
+  window.pldvTepMoi=function(i){ if(S.N&&S.N.files){ S.N.files.splice(i,1); ve(); } };
+  window.pldvTepCu=function(i){ var x=S.N&&S.N.tepCu&&S.N.tepCu[i]; if(x){ x.xoa=!x.xoa; ve(); } };
   window.pldvDocDan=function(){ var t=(document.getElementById('pldvDan')||{}).value||''; if(!t.trim()){ alert('Chưa dán nội dung.'); return; }
     var dong=t.split(/\n/).map(function(l){ return l.replace(/\t/g,' ').replace(/\s+/g,' ').trim(); }).filter(Boolean); moN(phanTich({chu:t, dong:dong}, ''), '', ''); };
   window.pldvGT=function(k,v){ if(S.N){ S.N[k]=v; if(k==='cbM') ve(); } };
@@ -77343,7 +77357,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
     var ngay=String(N.ngay||'').trim(); if(ngay && !/^\d{1,2}\/\d{1,2}\/\d{4}$/.test(ngay)){ alert('Ngày quyết định cần dạng dd/mm/yyyy.'); return; }
     var chon=N.ds.filter(function(x){ return x.chon && x.m; }), thieuM=N.ds.filter(function(x){ return x.chon && !x.m; }).length;
     if(thieuM){ alert(thieuM+' người được tick chưa có kết quả — anh chọn kết quả hoặc bỏ tick.'); return; }
-    if(!chon.length && !N.cbM && !N.id && !N.fileData){ alert('Chưa có kết quả nào để lưu (hoặc đính kèm file quyết định để lưu làm hồ sơ).'); return; }
+    if(!chon.length && !N.cbM && !N.id && !(N.files&&N.files.length)){ alert('Chưa có kết quả nào để lưu (hoặc đính kèm file quyết định để lưu làm hồ sơ).'); return; }
     var so=String(N.so||'').trim(), id=N.id;
     if(!id && so) id=Object.keys(S.qd||{}).filter(function(k){ var q=S.qd[k]; return q && +q.nam===nam && boDau(q.so)===boDau(so); })[0]||null;
     var namCu=N.id?+N.namCu:nam, bo=[];
@@ -77359,21 +77373,23 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
     var conLai=Object.keys(S.kq[nam]||{}).filter(function(k){ var x=S.kq[nam][k]; return x&&x.qd===id && bo.indexOf(k)<0 && !chon.some(function(c){ return khoa(c.ten)===k; }); }).length;
     var meta={nam:nam, so:so, ngay:ngay, coQuan:String(N.coQuan||'').trim(), soDV:chon.length+(namCu===nam?conLai:0), tSua:t};
     if(!q0.t) meta.t=t; if(N.tay && !q0.t) meta.tay=true;
-    if(N.fileData){ meta.coFile=true; meta.tenFile=N.tenFile||'file'; } else if(!q0.t){ meta.coFile=false; meta.tenFile=''; }
+    var tep={}, moiK=[]; (N.tepCu||dsTep(q0)).forEach(function(x){ if(x.xoa){ if(x.k==='goc') up['qdFile/'+id]=null; else up['qdFiles/'+id+'/'+x.k]=null; } else tep[x.k]={ten:x.ten, t:x.t||t}; });
+    (N.files||[]).forEach(function(x,i){ var k=d.ref('phanLoaiDV/qdFiles/'+id).push().key; tep[k]={ten:x.ten, t:t+i+1}; moiK.push({k:k, f:x}); });
+    var dsT=Object.keys(tep); meta.tep=dsT.length?tep:null; meta.coFile=dsT.length>0; meta.tenFile=dsT.length?tep[dsT[0]].ten:'';
     Object.keys(meta).forEach(function(k){ up['qd/'+id+'/'+k]=meta[k]; });
-    d.ref('phanLoaiDV').update(up).then(function(){ return N.fileData?qdFileLuu(d.ref('phanLoaiDV/qdFile/'+id), N.tenFile, N.fileData):null; }).then(function(){ alert('✅ Đã lưu kết quả năm '+nam+(N.fileData?' và lưu file quyết định trong app':'')+'.'); S.N=null; S.tab='bang'; S.tuNam=null; S.denNam=null; napDuLieu(true); }, function(er){ alert('Lỗi lưu: '+((er&&er.message)||er)); }); };
+    d.ref('phanLoaiDV').update(up).then(function(){ var p=Promise.resolve(); moiK.forEach(function(x){ p=p.then(function(){ return qdFileLuu(d.ref('phanLoaiDV/qdFiles/'+id+'/'+x.k), x.f.ten, x.f.data); }); }); return p; }).then(function(){ alert('✅ Đã lưu kết quả năm '+nam+(moiK.length?' và lưu '+moiK.length+' file trong app':'')+'.'); S.N=null; S.tab='bang'; S.tuNam=null; S.denNam=null; napDuLieu(true); }, function(er){ alert('Lỗi lưu: '+((er&&er.message)||er)); }); };
   /* ✏️ Sửa: mở lại quyết định cùng toàn bộ kết quả đã nhập */
   window.pldvSuaQD=function(id){ if(!dangNhapQL()) return; var q=S.qd[id]; if(!q) return; var nv=dsNV().map(boDau), v=S.kq[q.nam]||{}, cb=S.chiBo[q.nam];
     var ds=Object.keys(v).filter(function(k){ return v[k]&&v[k].qd===id; }).map(function(k){ var x=v[k]; return {ten:x.ten||k, m:x.m||'', kq:x.kq||'', gc:x.gc||'', chon:true, ngoai:nv.indexOf(boDau(x.ten||k))<0}; }).sort(function(a,b){ return a.ten.localeCompare(b.ten,'vi'); });
-    S.N={id:id, namCu:q.nam, soCu:q.so, so:q.so||'', ngay:q.ngay||'', nam:q.nam, coQuan:q.coQuan||'', cbM:(cb&&cb.qd===id)?cb.m:'', ds:ds, tong:0, tenFile:'', fileData:'', coFileCu:!!q.coFile, tenFileCu:q.tenFile||''};
+    S.N={id:id, namCu:q.nam, soCu:q.so, so:q.so||'', ngay:q.ngay||'', nam:q.nam, coQuan:q.coQuan||'', cbM:(cb&&cb.qd===id)?cb.m:'', ds:ds, tong:0, tenFile:'', files:[], tepCu:dsTep(q)};
     S.tab='nhap'; ve(); cuonForm(); };
   window.pldvXoaQD=function(id){ if(!dangNhapQL()) return; var q=S.qd[id], d=db0(); if(!q||!d) return;
     if(!confirm('Xóa quyết định '+(q.so||'(chưa có số)')+' năm '+q.nam+' và các kết quả đã nhập từ quyết định này? Không hoàn tác được.')) return;
-    var up={}; up['qd/'+id]=null; up['qdFile/'+id]=null; var v=S.kq[q.nam]||{}; Object.keys(v).forEach(function(k){ if(v[k]&&v[k].qd===id) up['kq/'+q.nam+'/'+k]=null; });
+    var up={}; up['qd/'+id]=null; up['qdFile/'+id]=null; up['qdFiles/'+id]=null; var v=S.kq[q.nam]||{}; Object.keys(v).forEach(function(k){ if(v[k]&&v[k].qd===id) up['kq/'+q.nam+'/'+k]=null; });
     if(S.chiBo[q.nam]&&S.chiBo[q.nam].qd===id) up['chiBo/'+q.nam]=null;
     d.ref('phanLoaiDV').update(up).then(function(){ if(S.N&&S.N.id===id) S.N=null; napDuLieu(true); }, function(er){ alert('Lỗi xóa: '+((er&&er.message)||er)); }); };
-  window.pldvXemQD=function(id){ var d=db0(); if(!d) return; var w=window.open('','_blank'); if(w) w.document.write('<p style="font-family:sans-serif">Đang mở quyết định…</p>');
-    d.ref('phanLoaiDV/qdFile/'+id).once('value').then(function(s){ var v=s.val(), dat=qdFileGhep(v); if(!dat){ if(w) w.close(); alert('Không có file lưu kèm.'); return; }
+  window.pldvXemQD=function(id,k){ var d=db0(); if(!d) return; var w=window.open('','_blank'); if(w) w.document.write('<p style="font-family:sans-serif">Đang mở quyết định…</p>');
+    d.ref(!k||k==='goc'?'phanLoaiDV/qdFile/'+id:'phanLoaiDV/qdFiles/'+id+'/'+k).once('value').then(function(s){ var v=s.val(), dat=qdFileGhep(v); if(!dat){ if(w) w.close(); alert('Không có file lưu kèm.'); return; }
       try{ var p=dat.split(','), mime=(p[0].match(/data:([^;]+)/)||[])[1]||'application/pdf', bin=atob(p[1]), u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
         var url=URL.createObjectURL(new Blob([u],{type:mime})); if(w) w.location.href=url; else window.open(url,'_blank'); }catch(x){ if(w) w.close(); alert('Không mở được file: '+x.message); } }); };
   window.pldvExcel=function(){ if(typeof XLSX==='undefined'){ alert('Chưa tải được thư viện Excel.'); return; } var B=bangNguoi(), nam=khoangNam(), ds=locNguoi(B).sort(function(a,b){ return a.localeCompare(b,'vi'); }), den=nam[nam.length-1];
