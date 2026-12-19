@@ -70179,6 +70179,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-19b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-19', nd:'🧰 Bảng tin dụng cụ sau mổ (Trang chủ): thêm tên nhân viên thiếu ở từng phiếu — "👤 Người làm thiếu" (nếu phiếu đã ghi), chưa xác định thì "👥 Ê-kíp liên quan".'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: mỗi quyết định ĐÍNH KÈM ĐƯỢC NHIỀU FILE (chọn nhiều file một lúc, thêm dần, gỡ từng file); danh sách quyết định hiện nút mở từng file.'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: dán danh sách xong được đính kèm file scan quyết định; lưu được quyết định chỉ có file (làm hồ sơ, chưa có kết quả của khoa); dán danh sách chỉ có dòng Chi bộ vẫn đọc được.'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: thêm "✍️ Nhập tay" (năm cũ không có file hoặc file scan: nhập số, ngày, năm, xếp loại Chi bộ, kết quả từng đảng viên, ghi chú, đính kèm file); "✏️ Sửa" mở lại toàn bộ quyết định để sửa số, ngày, năm, kết quả từng người, thêm / bỏ người, bổ sung file.'},
@@ -73218,7 +73219,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-19 19:50'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-19 22:00'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -74159,7 +74160,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
 </script>
 
 <!-- ══ 09/12/2026 — 🧰 BẢNG TIN DỤNG CỤ SAU MỔ trên TRANG CHỦ (mọi người cùng thấy, dưới Bảng tin thiết bị). Module RIÊNG tiền tố dctdTin*, CHỈ ĐỌC nhánh dctdRecords.
-     Hiện phiếu thiếu / thất lạc chưa hoàn tất (Chưa xử lý + Đang xử lý): bộ dụng cụ, món thiếu, trạng thái, người phụ trách, người phát hiện (09/12 19:30), số ngày tồn. KHÔNG hiện tên ê-kíp / người chịu trách nhiệm. ══ -->
+     Hiện phiếu thiếu / thất lạc chưa hoàn tất (Chưa xử lý + Đang xử lý): bộ dụng cụ, món thiếu, trạng thái, người phụ trách, người phát hiện (09/12 19:30), số ngày tồn. 19/12/2026: theo yêu cầu anh Phước, hiện TÊN NHÂN VIÊN THIẾU — "Người làm thiếu" (r.lostPersons); chưa xác định thì hiện "Ê-kíp liên quan" (r.persons). ══ -->
 <script>
 (function(){
   var DS=null, MO=false;
@@ -74176,6 +74177,11 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
     if(tb && tb.parentNode) tb.parentNode.insertBefore(box, tb.nextSibling); else ref.parentNode.insertBefore(box, ref.nextSibling);
     return box; }
   function giuThuTu(){ var box=document.getElementById('dctdTinHome'), tb=document.getElementById('qltsTinHome'); if(box && tb && tb.nextSibling!==box && tb.parentNode===box.parentNode) tb.parentNode.insertBefore(box, tb.nextSibling); }
+  /* Tên nhân viên thiếu (19/12/2026): người làm thiếu nếu đã ghi; chưa xác định → ê-kíp liên quan */
+  function mangTen(x){ if(!x) return []; return (Array.isArray(x)?x:Object.keys(x).map(function(k){ return x[k]; })).map(function(t){ return typeof t==='string'?t:(t&&(t.name||t.ten))||''; }).filter(Boolean); }
+  function tenNV(r){ var lam=mangTen(r.lostPersons), ek=mangTen(r.persons), a=lam.length?lam:ek; if(!a.length) return '';
+    var hien=a.slice(0,4).map(function(t){ return '<b>'+e(t)+'</b>'; }).join(', ')+(a.length>4?' … (+'+(a.length-4)+')':'');
+    return '<div style="font-size:12.5px;color:'+(lam.length?'#ad1457':'#6d4c41')+'">'+(lam.length?'👤 Người làm thiếu: ':'👥 Ê-kíp liên quan: ')+hien+'</div>'; }
   function ve(){ if(!DS) return; var box=hop(); if(!box) return; giuThuTu();
     var mo=DS.filter(function(r){ return r && (r.status==='todo' || r.status==='doing'); }).map(function(r){ r._n=soNgay(r); return r; }).sort(function(a,b){ return b._n-a._n; });
     var moTho=function(){ return 'openStaffAuthModalUser(\'dctd\')'; };
@@ -74192,7 +74198,7 @@ html.dd-z1 #ddChieu>div:first-child,html.dd-z2 #ddChieu>div:first-child{zoom:1}
       +mo.slice(0,max).map(function(r){ var it=r.items||[], ten=it.slice(0,3).map(function(i){ return e(i.name)+((+i.qty||1)>1?' ×'+(+i.qty):''); }).join(', ')+(it.length>3?' … (+'+(it.length-3)+' món)':''),
           ph=r.status==='doing'?(r.phanCong&&r.phanCong.nguoiPhuTrach?r.phanCong.nguoiPhuTrach:''):'', c=mauN(r._n);
         return '<div style="display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;font-size:13.5px;padding:4px 0 4px 10px;border-left:3px solid '+(r.status==='todo'?'#c62828':'#1565c0')+';margin-top:5px">'
-          +'<span style="flex:1 1 220px;min-width:0"><b style="color:#263238">'+e(gonTen(r.setName))+'</b>'+(r.dept?' <span style="color:#607d8b">· '+e(r.dept)+'</span>':'')+'<div style="font-size:12.5px;color:#5d4037">thiếu: '+ten+'</div></span>'
+          +'<span style="flex:1 1 220px;min-width:0"><b style="color:#263238">'+e(gonTen(r.setName))+'</b>'+(r.dept?' <span style="color:#607d8b">· '+e(r.dept)+'</span>':'')+'<div style="font-size:12.5px;color:#5d4037">thiếu: '+ten+'</div>'+tenNV(r)+'</span>'
           +'<span style="font-size:12.5px;white-space:normal">'+(r.status==='todo'?'<span style="color:#c62828;font-weight:800">Chưa xử lý</span>':'<span style="color:#1565c0;font-weight:800">Đang xử lý</span>'+(ph?'<span style="color:#4527a0"> · 👤 <b>'+e(ph)+'</b></span>':''))
           +'<span style="color:#455a64"> · phát hiện <b>'+fN(r.date)+'</b>'+((r.discoverer||r.createdBy)?' bởi <span style="color:#4527a0">🔍 <b>'+e(r.discoverer||r.createdBy)+'</b></span>':'')+'</span><span style="color:'+c+';font-weight:'+(r._n>=7?'800':'400')+'"> · '+(r._n?r._n+' ngày':'hôm nay')+'</span></span></div>'; }).join('')
       +(mo.length>5?'<div onclick="event.stopPropagation();dctdTinMo()" style="font-size:12px;color:#1565c0;padding-left:13px;margin-top:3px;cursor:pointer;text-decoration:underline dotted">'+(MO?'▲ Thu gọn':'+ '+(mo.length-5)+' phiếu khác — bấm để xem hết')+'</div>':'')
