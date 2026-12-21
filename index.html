@@ -23338,6 +23338,77 @@ function dtExportSlipWord(r){
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
   }catch(err){ alert('Có lỗi khi xuất Word: '+err.message); }
 }
+/* ══ 21/12/2026 — CHẶN PHIẾU NGHỈ TRÙNG NGÀY (Nghỉ bù × Nghỉ phép × Công tác) ══
+   Một người, một ngày đã có phiếu Chờ duyệt / Đã duyệt thì không cho gửi thêm phiếu nghỉ cho ngày đó.
+   Ngoại lệ không tính trùng: nghỉ bù Ca ngày + Ca đêm cùng ngày; nghỉ phép buổi sáng + buổi chiều cùng ngày.
+   Phiếu Từ chối không tính. Khi sửa phiếu thì bỏ qua chính phiếu đang sửa. */
+function ntChuan(t){ return String(t||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase(); }
+function ntConHieuLuc(st){ return st!=='denied' && st!=='cancelled' && st!=='huy'; }
+function ntCong(d,n){ var a=d.split('-'), x=new Date(+a[0],+a[1]-1,+a[2]+n); return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'); }
+function ntNgayCuaNP(r){ var ds=[], k=r.dateFrom, den=r.dateTo||r.dateFrom, n=0; if(!k) return ds; while(k<=den && n<400){ ds.push(k); k=ntCong(k,1); n++; } return ds; }
+function ntLayDs(node, mang){
+  if(mang && mang.length) return Promise.resolve(mang);
+  try{ return liteRef(node).once('value').then(function(sn){ var v=sn.val(); return v?Object.values(v):[]; }).catch(function(){ return []; }); }
+  catch(e){ return Promise.resolve([]); }
+}
+/* moi: [{date, nb:'ngay'|'ca-ngay'|'ca-dem'} hoặc {date, np:true, half:'sang'|'chieu'|''}] */
+function ntKhongTrung(a,b){
+  if(a.nb && b.nb && a.nb!=='ngay' && b.nb!=='ngay' && a.nb!==b.nb) return true;
+  if(a.np && b.np && a.half && b.half && a.half!==b.half) return true;
+  return false;
+}
+function ntTimTrung(person, moi, boQua){
+  var P=ntChuan(person);
+  return Promise.all([ntLayDs('nghiBu', typeof nbRecords!=='undefined'?nbRecords:null), ntLayDs('nghiPhep', typeof npRecords!=='undefined'?npRecords:null)]).then(function(kq){
+    var cu=[];
+    (kq[0]||[]).forEach(function(r){ if(!r||ntChuan(r.person)!==P||!ntConHieuLuc(r.status)) return; if(boQua&&boQua.nb&&String(r.id)===String(boQua.nb)) return;
+      var en=(r.entries&&r.entries.length)?r.entries:(r.date?[{date:r.date,shift:r.shift}]:[]);
+      en.forEach(function(e){ if(e.date) cu.push({date:e.date, nb:e.shift||r.shift||'ngay', loai:'Nghỉ bù', st:r.status}); }); });
+    (kq[1]||[]).forEach(function(r){ if(!r||ntChuan(r.person)!==P||!ntConHieuLuc(r.status)) return; if(boQua&&boQua.np&&String(r.id)===String(boQua.np)) return;
+      var ds=ntNgayCuaNP(r), half=(r.dateFrom===r.dateTo&&r.half)?r.half:'';
+      ds.forEach(function(d){ cu.push({date:d, np:true, half:half, loai:(r.type==='cong-tac'?'Công tác':'Nghỉ phép'), st:r.status}); }); });
+    var trung=[], daBao={};
+    moi.forEach(function(m,i){
+      cu.forEach(function(c){ if(c.date===m.date && !ntKhongTrung(m,c)){ var k=m.date+'|'+c.loai+'|'+c.st; if(!daBao[k]){ daBao[k]=1; trung.push(fmtD(m.date)+' — đã có phiếu '+c.loai+' ('+(c.st==='approved'?'đã duyệt':'chờ duyệt')+')'); } } });
+      moi.forEach(function(m2,j){ if(j>i && m2.date===m.date && !ntKhongTrung(m,m2)){ var k='f|'+m.date; if(!daBao[k]){ daBao[k]=1; trung.push(fmtD(m.date)+' — nhập 2 lần trong cùng phiếu này'); } } });
+    });
+    return trung;
+  });
+}
+function ntBaoTrung(person, trung){
+  alert('⛔ KHÔNG THỂ GỬI PHIẾU — TRÙNG NGÀY NGHỈ\n\n'+person+':\n• '+trung.join('\n• ')+
+    '\n\nMỗi ngày chỉ được có 1 phiếu nghỉ. Vui lòng bỏ ngày trùng, hoặc Sửa / Hủy phiếu cũ rồi gửi lại.');
+}
+var _ntDangKT=false;
+function nbSubmitForm(){
+  if(_ntDangKT) return;
+  var person=nbGetFormPersonName();
+  var en=nbGetRows().filter(function(e){ return e.date; });
+  if(!person||!en.length) return nbSubmitFormGoc();
+  var rowsEl=document.getElementById('nbRows'), editId=(rowsEl&&rowsEl.dataset&&rowsEl.dataset.editId)||'';
+  _ntDangKT=true;
+  ntTimTrung(person, en.map(function(e){ return {date:e.date, nb:e.shift||'ngay'}; }), {nb:editId}).then(function(trung){
+    _ntDangKT=false;
+    if(trung.length){ ntBaoTrung(person, trung); if(typeof nbShowAl==='function') nbShowAl('Trùng ngày nghỉ — phiếu chưa được gửi','err'); return; }
+    nbSubmitFormGoc();
+  }, function(){ _ntDangKT=false; nbSubmitFormGoc(); });
+}
+function npSubmitForm(){
+  if(_ntDangKT) return;
+  var isA=npCurrentUser&&npCurrentUser.role==='admin';
+  var person=isA?(document.getElementById('npPersonVal').value||document.getElementById('npPersonSearch').value||'').trim():(npCurrentUser?npCurrentUser.name:'');
+  var fr=document.getElementById('npFormFrom').value, to=document.getElementById('npFormTo').value||fr;
+  if(!person||!fr||to<fr) return npSubmitFormGoc();
+  var halfEl=document.getElementById('npFormHalf'), half=(halfEl&&fr===to)?halfEl.value:'';
+  var editId=document.getElementById('npFormFrom').dataset.editId||'';
+  var moi=ntNgayCuaNP({dateFrom:fr,dateTo:to}).map(function(d){ return {date:d, np:true, half:half}; });
+  _ntDangKT=true;
+  ntTimTrung(person, moi, {np:editId}).then(function(trung){
+    _ntDangKT=false;
+    if(trung.length){ ntBaoTrung(person, trung); if(typeof npShowAl==='function') npShowAl('Trùng ngày nghỉ — phiếu chưa được gửi','err'); return; }
+    npSubmitFormGoc();
+  }, function(){ _ntDangKT=false; npSubmitFormGoc(); });
+}
 /* ══ 21/12/2026 — NGHỈ BÙ: BẤM Ô "ĐÃ NGHỈ/ĐÃ XIN (THÁNG)" → XEM TỪNG NGÀY ══ */
 function nbXemNgayThang(person, monthStr){
   if(!person||!monthStr) return;
@@ -23352,6 +23423,8 @@ function nbXemNgayThang(person, monthStr){
   });
   ds.sort(function(a,b){ return a.date.localeCompare(b.date)||String(a.r.createdAt||'').localeCompare(String(b.r.createdAt||'')); });
   var isA=nbCurrentUser&&nbCurrentUser.role==='admin';
+  var demNgay={}; ds.forEach(function(x){ if((x.r.status||'pending')!=='denied') demNgay[x.date]=(demNgay[x.date]||0)+1; });
+  var coTrung=Object.keys(demNgay).some(function(k){ return demNgay[k]>1; });
   var daNghi=0, daXin=0, luyKe=0, vuotTu=-1;
   var dong=ds.map(function(x,i){
     var st=x.r.status||'pending', tinh=(st!=='denied');
@@ -23362,7 +23435,7 @@ function nbXemNgayThang(person, monthStr){
     if(isA&&st==='pending') nut='<button class="nb-btn nb-btn-sm nb-btn-ok" onclick="nbDongNgayThang();openNbApprove(\''+String(x.r.id)+'\')"><i class="ti ti-clipboard-check"></i> Duyệt</button>';
     return '<tr style="'+(vuot?'background:#ffebee':(tinh?'':'opacity:.55'))+'">'
       +'<td style="text-align:center;color:#999">'+(i+1)+'</td>'
-      +'<td><b>'+fmtD(x.date)+'</b> <span style="color:#888;font-size:11px">'+tenThu[dt.getDay()]+'</span></td>'
+      +'<td><b>'+fmtD(x.date)+'</b> <span style="color:#888;font-size:11px">'+tenThu[dt.getDay()]+'</span>'+(tinh&&demNgay[x.date]>1?'<div style="font-size:10.5px;font-weight:700;color:#6a1b9a">⧉ trùng ngày</div>':'')+'</td>'
       +'<td>'+(caLbl[x.shift]||esc(x.shift||'—'))+'</td>'
       +'<td style="text-align:center;font-weight:700">'+(tinh?nbFmtSo(x.hs):'<span style="color:#aaa;font-weight:400">không tính</span>')+'</td>'
       +'<td style="text-align:center;font-weight:700;color:'+(vuot?'#c62828':'#1b5e20')+'">'+(tinh?nbFmtSo(luyKe):'')+(vuot?'<div style="font-size:10px">⚠ vượt</div>':'')+'</td>'
@@ -23379,6 +23452,7 @@ function nbXemNgayThang(person, monthStr){
     +'<div style="padding:6px 12px;border-radius:10px;background:#e8f5e9;color:#1b5e20"><b>'+nbFmtSo(daNghi)+'</b> ngày đã nghỉ (đã duyệt)</div>'
     +'<div style="padding:6px 12px;border-radius:10px;background:'+(vuotTong?'#ffebee;color:#c62828':'#e3f2fd;color:#0d47a1')+'"><b>'+nbFmtSo(daXin)+'</b> ngày đã xin (đã duyệt + chờ duyệt)</div>'
     +'<div style="padding:6px 12px;border-radius:10px;background:#f5f5f5;color:#455a64">Hạn mức <b>'+NB_MONTHLY_LIMIT+'</b> ngày/tháng'+(vuotTong?' — <b style="color:#c62828">vượt '+nbFmtSo(daXin-NB_MONTHLY_LIMIT)+'</b>':'')+'</div></div>'
+    +(coTrung?'<div style="margin-bottom:8px;padding:7px 12px;border-radius:10px;background:#f3e5f5;color:#6a1b9a;font-size:13px">⧉ Có ngày bị đăng ký <b>trùng</b> (nhiều phiếu cùng một ngày) — nên Từ chối các phiếu trùng. Từ bản này app không cho gửi phiếu trùng ngày nữa.</div>':'')
     +(ds.length?'<div style="overflow:auto;max-height:60vh"><table class="nb-tbl" style="width:100%;font-size:13px"><thead><tr><th>#</th><th>Ngày</th><th>Ca</th><th>Tính</th><th>Lũy kế</th><th>Trạng thái</th><th>Lập phiếu</th><th>Lý do</th><th></th></tr></thead><tbody>'+dong+'</tbody></table></div>'
       :'<div style="color:#999;padding:16px;text-align:center">Không có ngày nghỉ bù nào trong tháng này.</div>')
     +'<div style="margin-top:8px;font-size:11.5px;color:#78909c">Cách tính: mỗi lần nghỉ bù (Cả ngày, Ca ngày hay Ca đêm) = 1 ngày. Phiếu Từ chối không tính. Dòng nền đỏ là ngày làm lũy kế vượt hạn mức (tính theo thứ tự ngày).</div>';
@@ -23411,7 +23485,7 @@ function npXuatWord(id){
   if(!r){ alert('Không tìm thấy phiếu.'); return; }
   xuatPhieuNghiWord('phep', r);
 }
-function nbSubmitForm(){
+function nbSubmitFormGoc(){
   const isA=nbCurrentUser&&nbCurrentUser.role==='admin';
   const person=isA
     ? (document.getElementById('nbPersonVal').value||document.getElementById('nbPersonSearch').value||'').trim()
@@ -25168,7 +25242,7 @@ function switchNpTab(n){
 }
 
 /* ── Submit ── */
-function npSubmitForm(){
+function npSubmitFormGoc(){
   const isA=npCurrentUser&&npCurrentUser.role==='admin';
   const person=isA?(document.getElementById('npPersonVal').value||document.getElementById('npPersonSearch').value||'').trim():(npCurrentUser?npCurrentUser.name:'');
   const fr=document.getElementById('npFormFrom').value;
@@ -70236,6 +70310,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-19b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-21', nd:'⛔ Nghỉ bù / Nghỉ phép / Công tác: CHẶN PHIẾU TRÙNG NGÀY — một người, một ngày đã có phiếu Chờ duyệt hoặc Đã duyệt thì không gửi được phiếu nghỉ khác cho ngày đó (trừ nghỉ bù Ca ngày + Ca đêm, nghỉ phép buổi sáng + buổi chiều); hộp xem từng ngày đánh dấu "⧉ trùng ngày" với phiếu cũ.'},
   {d:'2026-12-21', nd:'🔄 Nghỉ bù: bấm vào ô "Đã nghỉ/Đã xin (tháng)" (cột trong Danh sách phiếu) để xem TỪNG NGÀY nghỉ bù trong tháng của người đó — ca, trạng thái, lũy kế, ngày bắt đầu vượt hạn mức, Quản lý bấm Duyệt ngay; mỗi lần nghỉ bù tính 1 ngày.'},
   {d:'2026-12-19', nd:'🧰 Bảng tin dụng cụ sau mổ (Trang chủ): thêm tên nhân viên thiếu ở từng phiếu — "👤 Người làm thiếu" (nếu phiếu đã ghi), chưa xác định thì "👥 Ê-kíp liên quan".'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: mỗi quyết định ĐÍNH KÈM ĐƯỢC NHIỀU FILE (chọn nhiều file một lúc, thêm dần, gỡ từng file); danh sách quyết định hiện nút mở từng file.'},
@@ -73277,7 +73352,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-21 17:30'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-21 18:00'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
