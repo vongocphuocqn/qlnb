@@ -22633,6 +22633,10 @@ function nbGetRows(){
 
 /* ── GIỚI HẠN NGHỈ BÙ: tối đa 2 ngày/tháng — từ ngày thứ 3 trở đi phải cảnh báo ── */
 var NB_MONTHLY_LIMIT = 2; // số ngày nghỉ bù tối đa/tháng trước khi cảnh báo
+/* 21/12/2026: quy đổi ca → ngày khi tính hạn mức tháng. Theo quy định khoa: mỗi lần nghỉ bù (Cả ngày, Ca ngày, Ca đêm) = 1 ngày. */
+var NB_HE_SO_CA = {'ngay':1, 'ca-ngay':1, 'ca-dem':1};
+function nbHeSoCa(shift){ var v=NB_HE_SO_CA[shift]; return (typeof v==='number')?v:1; }
+function nbFmtSo(n){ n=Math.round((+n||0)*100)/100; return String(n).replace('.',','); }
 function nbGetFormPersonName(){
   var isA=nbCurrentUser&&nbCurrentUser.role==='admin';
   return isA
@@ -22649,9 +22653,9 @@ function nbCountDaysInMonth(person, monthStr, excludeId, extraEntries){
     if(excludeId && String(r.id)===String(excludeId)) return;
     if(r.status==='denied') return; // phiếu bị từ chối không tính vào hạn mức
     var entries = (r.entries && r.entries.length) ? r.entries : (r.date?[{date:r.date}]:[]);
-    entries.forEach(function(e){ if(e.date && e.date.slice(0,7)===monthStr) count++; });
+    entries.forEach(function(e){ if(e.date && e.date.slice(0,7)===monthStr) count+=nbHeSoCa(e.shift||r.shift); });
   });
-  (extraEntries||[]).forEach(function(e){ if(e.date && e.date.slice(0,7)===monthStr) count++; });
+  (extraEntries||[]).forEach(function(e){ if(e.date && e.date.slice(0,7)===monthStr) count+=nbHeSoCa(e.shift); });
   return count;
 }
 // Trả về mảng cảnh báo (text) cho các tháng có số ngày (đã có + đang nhập) >= NB_MONTHLY_LIMIT+1 (từ ngày thứ 3)
@@ -22663,11 +22667,11 @@ function nbBuildMonthLimitMessages(person, excludeId){
   var months = [...new Set(entries.map(function(e){return e.date.slice(0,7);}))];
   months.forEach(function(m){
     var existed = nbCountDaysInMonth(person, m, excludeId, null); // số ngày đã có (chưa tính ngày đang nhập)
-    var thisMonthNew = entries.filter(function(e){return e.date.slice(0,7)===m;}).length;
+    var thisMonthNew = entries.filter(function(e){return e.date.slice(0,7)===m;}).reduce(function(t,e){return t+nbHeSoCa(e.shift);},0);
     var total = existed + thisMonthNew;
     if(total > NB_MONTHLY_LIMIT){
       var monthLbl = m.split('-')[1]+'/'+m.split('-')[0];
-      msgs.push('⚠ '+person+' đã/sẽ có <b>'+total+'</b> ngày nghỉ bù trong tháng '+monthLbl+
+      msgs.push('⚠ '+person+' đã/sẽ có <b>'+nbFmtSo(total)+'</b> ngày nghỉ bù trong tháng '+monthLbl+
         ' — vượt quá quy định tối đa <b>'+NB_MONTHLY_LIMIT+' ngày/tháng</b> (từ ngày thứ '+(NB_MONTHLY_LIMIT+1)+' trở đi).');
     }
   });
@@ -22710,7 +22714,7 @@ function nbCountDaysInMonthApproved(person, monthStr, excludeId){
     if(excludeId && String(r.id)===String(excludeId)) return;
     if(r.status!=='approved') return; // chỉ tính phiếu đã duyệt = đã nghỉ thực tế
     var entries = (r.entries && r.entries.length) ? r.entries : (r.date?[{date:r.date}]:[]);
-    entries.forEach(function(e){ if(e.date && e.date.slice(0,7)===monthStr) count++; });
+    entries.forEach(function(e){ if(e.date && e.date.slice(0,7)===monthStr) count+=nbHeSoCa(e.shift||r.shift); });
   });
   return count;
 }
@@ -22742,7 +22746,7 @@ function nbUpdatePersonLeaveStat(){
   var monthCount=nbCountDaysInMonth(person, monthStr, editId, null);
   var yearCount=nbCountDaysInYear(person, yearStr, editId);
   el.style.display='block';
-  el.innerHTML='<i class="ti ti-calendar-stats"></i> '+esc(person)+' đã nghỉ bù <b>'+monthCount+'</b> ngày trong tháng '+
+  el.innerHTML='<i class="ti ti-calendar-stats"></i> '+esc(person)+' đã nghỉ bù <b>'+nbFmtSo(monthCount)+'</b> ngày trong tháng '+
     monthStr.split('-')[1]+'/'+monthStr.split('-')[0]+' · <b>'+yearCount+'</b> ngày trong năm '+yearStr;
 }
 window.nbCheckMonthlyLimit = function(){
@@ -23334,6 +23338,59 @@ function dtExportSlipWord(r){
     setTimeout(function(){ URL.revokeObjectURL(a.href); }, 10000);
   }catch(err){ alert('Có lỗi khi xuất Word: '+err.message); }
 }
+/* ══ 21/12/2026 — NGHỈ BÙ: BẤM Ô "ĐÃ NGHỈ/ĐÃ XIN (THÁNG)" → XEM TỪNG NGÀY ══ */
+function nbXemNgayThang(person, monthStr){
+  if(!person||!monthStr) return;
+  var tenThu=['CN','T2','T3','T4','T5','T6','T7'];
+  var caLbl={'ngay':'☀️ Cả ngày','ca-ngay':'🌤 Ca ngày (07h–19h)','ca-dem':'🌙 Ca đêm (19h–06h59)'};
+  var ttLbl={approved:['Đã duyệt','#1b5e20','#e8f5e9'],pending:['Chờ duyệt','#e65100','#fff3e0'],denied:['Từ chối','#880e4f','#fce4ec']};
+  var ds=[];
+  (nbRecords||[]).forEach(function(r){
+    if(!r||r.person!==person) return;
+    var en=(r.entries&&r.entries.length)?r.entries:(r.date?[{date:r.date,shift:r.shift}]:[]);
+    en.forEach(function(e){ if(e.date&&e.date.slice(0,7)===monthStr) ds.push({r:r,date:e.date,shift:e.shift||r.shift||'',hs:nbHeSoCa(e.shift||r.shift)}); });
+  });
+  ds.sort(function(a,b){ return a.date.localeCompare(b.date)||String(a.r.createdAt||'').localeCompare(String(b.r.createdAt||'')); });
+  var isA=nbCurrentUser&&nbCurrentUser.role==='admin';
+  var daNghi=0, daXin=0, luyKe=0, vuotTu=-1;
+  var dong=ds.map(function(x,i){
+    var st=x.r.status||'pending', tinh=(st!=='denied');
+    if(tinh){ daXin+=x.hs; luyKe+=x.hs; if(st==='approved') daNghi+=x.hs; }
+    var vuot=tinh&&luyKe>NB_MONTHLY_LIMIT; if(vuot&&vuotTu<0) vuotTu=i;
+    var p=x.date.split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]), tl=ttLbl[st]||[st,'#555','#eee'];
+    var nut='';
+    if(isA&&st==='pending') nut='<button class="nb-btn nb-btn-sm nb-btn-ok" onclick="nbDongNgayThang();openNbApprove(\''+String(x.r.id)+'\')"><i class="ti ti-clipboard-check"></i> Duyệt</button>';
+    return '<tr style="'+(vuot?'background:#ffebee':(tinh?'':'opacity:.55'))+'">'
+      +'<td style="text-align:center;color:#999">'+(i+1)+'</td>'
+      +'<td><b>'+fmtD(x.date)+'</b> <span style="color:#888;font-size:11px">'+tenThu[dt.getDay()]+'</span></td>'
+      +'<td>'+(caLbl[x.shift]||esc(x.shift||'—'))+'</td>'
+      +'<td style="text-align:center;font-weight:700">'+(tinh?nbFmtSo(x.hs):'<span style="color:#aaa;font-weight:400">không tính</span>')+'</td>'
+      +'<td style="text-align:center;font-weight:700;color:'+(vuot?'#c62828':'#1b5e20')+'">'+(tinh?nbFmtSo(luyKe):'')+(vuot?'<div style="font-size:10px">⚠ vượt</div>':'')+'</td>'
+      +'<td><span style="display:inline-block;padding:2px 8px;border-radius:8px;font-size:11.5px;font-weight:700;color:'+tl[1]+';background:'+tl[2]+'">'+tl[0]+'</span></td>'
+      +'<td style="font-size:11.5px;color:#555">'+(x.r.createdAt?fmtDT(x.r.createdAt):'')+'</td>'
+      +'<td style="font-size:12px">'+esc(x.r.reason||'')+'</td>'
+      +'<td>'+nut+'</td></tr>';
+  }).join('');
+  var m=monthStr.split('-'), vuotTong=daXin>NB_MONTHLY_LIMIT;
+  var h='<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">'
+    +'<div style="font-size:17px;font-weight:800;color:#0d47a1">📅 Nghỉ bù tháng '+m[1]+'/'+m[0]+' — '+esc(person)+'</div>'
+    +'<button class="nb-btn nb-btn-sm nb-btn-sec" onclick="nbDongNgayThang()">✕ Đóng</button></div>'
+    +'<div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;font-size:13px">'
+    +'<div style="padding:6px 12px;border-radius:10px;background:#e8f5e9;color:#1b5e20"><b>'+nbFmtSo(daNghi)+'</b> ngày đã nghỉ (đã duyệt)</div>'
+    +'<div style="padding:6px 12px;border-radius:10px;background:'+(vuotTong?'#ffebee;color:#c62828':'#e3f2fd;color:#0d47a1')+'"><b>'+nbFmtSo(daXin)+'</b> ngày đã xin (đã duyệt + chờ duyệt)</div>'
+    +'<div style="padding:6px 12px;border-radius:10px;background:#f5f5f5;color:#455a64">Hạn mức <b>'+NB_MONTHLY_LIMIT+'</b> ngày/tháng'+(vuotTong?' — <b style="color:#c62828">vượt '+nbFmtSo(daXin-NB_MONTHLY_LIMIT)+'</b>':'')+'</div></div>'
+    +(ds.length?'<div style="overflow:auto;max-height:60vh"><table class="nb-tbl" style="width:100%;font-size:13px"><thead><tr><th>#</th><th>Ngày</th><th>Ca</th><th>Tính</th><th>Lũy kế</th><th>Trạng thái</th><th>Lập phiếu</th><th>Lý do</th><th></th></tr></thead><tbody>'+dong+'</tbody></table></div>'
+      :'<div style="color:#999;padding:16px;text-align:center">Không có ngày nghỉ bù nào trong tháng này.</div>')
+    +'<div style="margin-top:8px;font-size:11.5px;color:#78909c">Cách tính: mỗi lần nghỉ bù (Cả ngày, Ca ngày hay Ca đêm) = 1 ngày. Phiếu Từ chối không tính. Dòng nền đỏ là ngày làm lũy kế vượt hạn mức (tính theo thứ tự ngày).</div>';
+  var bg=document.getElementById('nbNgayThangBg');
+  if(!bg){ bg=document.createElement('div'); bg.id='nbNgayThangBg';
+    bg.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:700;display:flex;align-items:flex-start;justify-content:center;padding:4vh 10px;overflow:auto';
+    bg.onclick=function(ev){ if(ev.target===bg) nbDongNgayThang(); };
+    document.body.appendChild(bg); }
+  bg.innerHTML='<div style="background:#fff;border-radius:14px;padding:16px 18px;max-width:1000px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.25)">'+h+'</div>';
+  bg.style.display='flex';
+}
+function nbDongNgayThang(){ var bg=document.getElementById('nbNgayThangBg'); if(bg) bg.style.display='none'; }
 function nbXemPhieu(id){
   var r = nbRecords.find(function(x){return String(x.id)===String(id);});
   if(!r){ alert('Không tìm thấy phiếu.'); return; }
@@ -23526,8 +23583,8 @@ function nbRenderMyList(){
       var monthDaXin=nbCountDaysInMonth(r.person, monthStatStr, null, null);
       var yearDaNghi=nbCountDaysInYearApproved(r.person, yearStatStr, null);
       var yearDaXin=nbCountDaysInYear(r.person, yearStatStr, null);
-      var leaveStatCell='<span style="font-weight:700;color:'+(monthDaXin>NB_MONTHLY_LIMIT?'#c62828':'#1b5e20')+'">'+monthDaNghi+'/'+monthDaXin+'</span>'
-        +' <span style="color:#999;font-size:10.5px">ngày · tháng '+monthStatStr.split('-')[1]+'</span><br>'
+      var leaveStatCell='<span data-p="'+esc(r.person).replace(/"/g,'&quot;')+'" data-m="'+monthStatStr+'" onclick="nbXemNgayThang(this.dataset.p,this.dataset.m)" title="Bấm để xem từng ngày" style="cursor:pointer;border-bottom:1px dashed #90a4ae"><span style="font-weight:700;color:'+(monthDaXin>NB_MONTHLY_LIMIT?'#c62828':'#1b5e20')+'">'+nbFmtSo(monthDaNghi)+'/'+nbFmtSo(monthDaXin)+'</span>'
+        +' <span style="color:#999;font-size:10.5px">ngày · tháng '+monthStatStr.split('-')[1]+' 🔍</span></span><br>'
         +'<span style="font-weight:700;color:#0d47a1">'+yearDaNghi+'/'+yearDaXin+'</span>'
         +' <span style="color:#999;font-size:10.5px">ngày · năm '+yearStatStr+'</span>';
       return '<tr>'
@@ -23715,9 +23772,9 @@ function nbRenderList(){
       var monthDaXinRow=nbCountDaysInMonth(r.person, monthStrRow, null, null); // đã duyệt + chờ duyệt (không tính từ chối)
       var monthLblRow='T'+monthStrRow.split('-')[1];
       var overLimitRow=monthDaXinRow>NB_MONTHLY_LIMIT;
-      monthCellHtml='<span style="font-weight:700;'+(overLimitRow?'color:#c62828':'color:#1b5e20')+'" title="'+esc(r.person)+': đã nghỉ (đã duyệt) '+monthDaNghiRow+' / đã xin (đã duyệt + chờ duyệt, không tính từ chối) '+monthDaXinRow+' ngày trong tháng '+monthStrRow.split('-')[1]+'/'+monthStrRow.split('-')[0]+'">'
-        +monthDaNghiRow+'/'+monthDaXinRow+'</span> <span style="font-size:10px;color:#999">('+monthLblRow+')</span>'
-        +(overLimitRow?'<div style="font-size:10px;color:#c62828;font-weight:600">⚠ Vượt hạn mức</div>':'');
+      monthCellHtml='<span class="nb-ngay-link" data-p="'+esc(r.person).replace(/"/g,'&quot;')+'" data-m="'+monthStrRow+'" onclick="nbXemNgayThang(this.dataset.p,this.dataset.m)" title="Bấm để xem từng ngày nghỉ bù tháng '+monthStrRow.split('-')[1]+' của '+esc(r.person).replace(/"/g,'&quot;')+'" style="cursor:pointer;display:inline-block;border-bottom:1px dashed #90a4ae">'
+        +'<span style="font-weight:700;'+(overLimitRow?'color:#c62828':'color:#1b5e20')+'">'+nbFmtSo(monthDaNghiRow)+'/'+nbFmtSo(monthDaXinRow)+'</span> <span style="font-size:10px;color:#999">('+monthLblRow+') 🔍</span>'
+        +(overLimitRow?'<div style="font-size:10px;color:#c62828;font-weight:600">⚠ Vượt hạn mức</div>':'')+'</span>';
     }
     return '<tr>'
       +'<td style="color:#aaa;text-align:center">'+(i+1)+'</td>'
@@ -70179,6 +70236,7 @@ window.bcvsLuuCfg=function(){
 var LD_VER='2026-12-19b';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-21', nd:'🔄 Nghỉ bù: bấm vào ô "Đã nghỉ/Đã xin (tháng)" (cột trong Danh sách phiếu) để xem TỪNG NGÀY nghỉ bù trong tháng của người đó — ca, trạng thái, lũy kế, ngày bắt đầu vượt hạn mức, Quản lý bấm Duyệt ngay; mỗi lần nghỉ bù tính 1 ngày.'},
   {d:'2026-12-19', nd:'🧰 Bảng tin dụng cụ sau mổ (Trang chủ): thêm tên nhân viên thiếu ở từng phiếu — "👤 Người làm thiếu" (nếu phiếu đã ghi), chưa xác định thì "👥 Ê-kíp liên quan".'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: mỗi quyết định ĐÍNH KÈM ĐƯỢC NHIỀU FILE (chọn nhiều file một lúc, thêm dần, gỡ từng file); danh sách quyết định hiện nút mở từng file.'},
   {d:'2026-12-19', nd:'⭐ Phân loại Chi bộ – Đảng viên: dán danh sách xong được đính kèm file scan quyết định; lưu được quyết định chỉ có file (làm hồ sơ, chưa có kết quả của khoa); dán danh sách chỉ có dòng Chi bộ vẫn đọc được.'},
@@ -73219,7 +73277,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-19 22:00'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-21 17:30'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
