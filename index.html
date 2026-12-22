@@ -70308,10 +70308,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-22b';
+var LD_VER='2026-12-22c';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
-  {d:'2026-12-22', nd:'Thống kê luân chuyển nhân sự → Nhân viên → Danh sách tick tạm: tự tick theo lịch của tháng đang chọn ở đầu trang, ghi rõ người đi học, thai sản, nhắc tên trong lịch chưa khớp danh mục.'},
+  {d:'2026-12-22', nd:'Thống kê luân chuyển nhân sự → Nhân viên → Danh sách tick tạm: tự tick theo lịch của tháng đang chọn ở đầu trang, ghi rõ người đi học, thai sản, nhắc tên trong lịch chưa khớp danh mục; nhiệm vụ kiêm (Vô trùng, giám sát vệ sinh, DSA + P.303) ghi riêng, không tính là 2 vị trí; có dải nhắc khi lịch vừa đọc chưa bấm Lưu tháng hoặc Lịch chính ở thẻ Lịch trực khoa chưa đưa vào thống kê; sửa lỗi tên trùng giữa hai nhóm (NHI) bị gán nhầm người.'},
   {d:'2026-12-22', nd:'Thêm thẻ mới "🔁 Thống kê luân chuyển nhân sự" (nhóm Trực & nhân lực, cạnh thẻ Lịch trực khoa): thống kê vị trí làm việc theo tháng, năm; dự thảo luân chuyển; xem lại lịch trực chính thức; Quản lý lấy thẳng Lịch chính đã tải ở thẻ Lịch trực khoa để thống kê, không phải tải lần hai.'},
   {d:'2026-12-21', nd:'⛔ Nghỉ bù / Nghỉ phép / Công tác: CHẶN PHIẾU TRÙNG NGÀY — một người, một ngày đã có phiếu Chờ duyệt hoặc Đã duyệt thì không gửi được phiếu nghỉ khác cho ngày đó (trừ nghỉ bù Ca ngày + Ca đêm, nghỉ phép buổi sáng + buổi chiều); hộp xem từng ngày đánh dấu "⧉ trùng ngày" với phiếu cũ.'},
   {d:'2026-12-21', nd:'🔄 Nghỉ bù: bấm vào ô "Đã nghỉ/Đã xin (tháng)" (cột trong Danh sách phiếu) để xem TỪNG NGÀY nghỉ bù trong tháng của người đó — ca, trạng thái, lũy kế, ngày bắt đầu vượt hạn mức, Quản lý bấm Duyệt ngay; mỗi lần nghỉ bù tính 1 ngày.'},
@@ -73355,7 +73355,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-22 11:24'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-22 15:39'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -81665,6 +81665,8 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
 #tklcScreen .tk-vai{font-size:12.5px;font-weight:700;background:rgba(0,0,0,.22);border-radius:99px;padding:4px 10px;white-space:nowrap}
 #tklcScreen .tk-bao{flex:none;display:none;background:#e3f2fd;color:#0d47a1;padding:6px 12px;font-weight:600;font-size:13.5px}
 #tklcScreen .tk-bao.loi{background:#ffebee;color:#b71c1c}
+#tklcScreen .tk-nhac{flex:none;display:none;background:#fff3cd;color:#7a3b00;border-bottom:2px solid #ffb300;padding:7px 12px;font-size:14px}
+#tklcScreen .tk-nhac button{border:0;background:#c62828;color:#fff;border-radius:8px;padding:5px 11px;font:inherit;font-weight:700;cursor:pointer;margin-left:6px}
 #tklcScreen iframe{flex:1;width:100%;min-height:0;border:0;background:#fff}
 .tklc-nen{position:fixed;inset:0;z-index:9995;background:rgba(5,25,60,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:6vh 10px}
 .tklc-hop{background:#fff;color:#263238;border-radius:12px;max-width:820px;width:100%;padding:16px 18px;box-sizing:border-box;box-shadow:0 10px 40px rgba(0,0,0,.35);font-size:14px}
@@ -81693,10 +81695,17 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   window.__tklcHost={ ref:R, laQL:laQL, ten:ten, canQuyen:canQuyen, taiLai:function(){ dungKhung(); }, bao:bao,
     dangGhi:function(n){ S.dangGhi=Math.max(0,S.dangGhi+n); veVai(); },
     ghiXong:function(){ R('_meta').set({at:Date.now(), may:MAY, ai:ten()}).catch(function(){}); },
-    sanSang:function(){ veLichHuy(); },
+    sanSang:function(){ veLichHuy(); }, nhap:function(x){ if(S.nhap && !x) setTimeout(veLichHuy, 1500); S.nhap=x; veNhac(); },
     hoatDong:function(){ var n=Date.now(); if(n-S.tHD<20000) return; S.tHD=n; try{ if(typeof adminSessionReset==='function') adminSessionReset(); }catch(x){} } };
 
   function bao(m, k){ var b=$i('tklcBao'); if(!b) return; b.textContent=m; b.className='tk-bao'+(k==='loi'?' loi':''); b.style.display='block'; clearTimeout(S.henBao); if(k!=='loi' && k!=='giu') S.henBao=setTimeout(function(){ b.style.display='none'; }, 6000); }
+  /* Dải nhắc: file lịch mới đọc chưa bấm Lưu tháng / Lịch chính ở thẻ Lịch trực khoa chưa đưa vào thống kê */
+  function veNhac(){ var n=$i('tklcNhac'); if(!n) return; var c=laQL()&&S.cho||[];
+    if(S.nhap) n.innerHTML='⚠️ Lịch '+e(S.nhap)+' mới được đọc, <b>CHƯA cộng vào các bảng thống kê</b>. Rà tên tô màu rồi bấm nút xanh <b>Lưu tháng</b>. <button onclick="tklcDenLuu()">👉 Đến chỗ lưu</button>';
+    else if(c.length) n.innerHTML='📅 Lịch chính tháng <b>'+c.map(function(x){ return e(x.m.slice(5)+'/'+x.m.slice(0,4)); }).join(', ')+'</b> đã tải ở thẻ Lịch trực khoa nhưng <b>chưa đưa vào thống kê</b> (hoặc mới hơn bản đã thống kê). <button onclick="tklcLich()">👉 Đưa vào thống kê</button>';
+    else n.innerHTML='';
+    n.style.display=S.nhap||c.length?'block':'none'; }
+  window.tklcDenLuu=function(){ var k=trong(); if(k && k.denLuu) k.denLuu(); };
   function veVai(){ var v=$i('tklcVai'), q=$i('tklcNutQL'), l=$i('tklcNutLich'); if(!v) return; var ql=laQL();
     v.textContent=S.dangGhi?'⏳ Đang lưu…':ql?'👑 Quản lý':S.vaiKhung?'⏰ Hết phiên Quản lý':'👁 Chỉ xem';
     q.style.display=ql?'none':''; l.style.display=ql?'':'none'; }
@@ -81717,7 +81726,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
 
   /* ── Dựng khung cách ly ── */
   function dungKhung(){ var sc=$i('tklcScreen'); if(S.khung) S.khung.remove();
-    S.vaiKhung=laQL(); S.meta=Date.now(); S.dangGhi=0;
+    S.vaiKhung=laQL(); S.meta=Date.now(); S.dangGhi=0; S.nhap=''; S.cho=[]; veNhac();
     var f=document.createElement('iframe'); f.id='tklcKhung'; f.title='Ứng dụng thống kê luân chuyển nhân sự'; f.setAttribute('allow','fullscreen; clipboard-write'); f.setAttribute('allowfullscreen','');
     f.srcdoc=$i('tklcSrc').textContent.split('⟦LT⟧').join('<');
     sc.appendChild(f); S.khung=f; veVai(); }
@@ -81725,7 +81734,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
     bao('🔄 Số liệu vừa được '+(v.ai||'máy khác')+' cập nhật lúc '+gio(v.at)+'. Anh/chị bấm 🔄 Tải lại để xem bản mới'+(S.vaiKhung?' trước khi sửa tiếp.':'.'), 'giu'); }, function(er){ console.warn('[tklc] _meta', er&&er.code||er); }); }
 
   window.tklcOpen=function(){ var sc=$i('tklcScreen');
-    if(!$i('tklcVai')) sc.innerHTML='<div class="tk-top"><button class="tk-nut" onclick="tklcClose()">← Trang chủ</button><div class="tk-ten">Thống kê luân chuyển nhân sự</div><span class="tk-vai" id="tklcVai"></span><button class="tk-nut chinh" id="tklcNutLich" onclick="tklcLich()">📅 Lịch đã tải ở thẻ Lịch trực khoa</button><button class="tk-nut" id="tklcNutQL" onclick="tklcQL()">🔑 Quản lý</button><button class="tk-nut" onclick="tklcTaiLai()" title="Đọc lại số liệu mới nhất">🔄 Tải lại</button></div><div class="tk-bao" id="tklcBao" role="status"></div>';
+    if(!$i('tklcVai')) sc.innerHTML='<div class="tk-top"><button class="tk-nut" onclick="tklcClose()">← Trang chủ</button><div class="tk-ten">Thống kê luân chuyển nhân sự</div><span class="tk-vai" id="tklcVai"></span><button class="tk-nut chinh" id="tklcNutLich" onclick="tklcLich()">📅 Lịch đã tải ở thẻ Lịch trực khoa</button><button class="tk-nut" id="tklcNutQL" onclick="tklcQL()">🔑 Quản lý</button><button class="tk-nut" onclick="tklcTaiLai()" title="Đọc lại số liệu mới nhất">🔄 Tải lại</button></div><div class="tk-bao" id="tklcBao" role="status"></div><div class="tk-nhac" id="tklcNhac"></div>';
     ['homeScreen','appScreen'].forEach(function(x){ var el=$i(x); if(el) el.style.display='none'; });
     sc.style.display='flex'; document.body.style.overflow='hidden'; S.mo=true;
     try{ history.replaceState(null,'',location.pathname+location.search+'#luanchuyen'); }catch(x){}
@@ -81744,7 +81753,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function tinhTrang(x){ var k=trong(), M=k && k.thang().get(+x.m.replace('-','')); if(!x.xl) return ['khac','Không phải Excel, không đọc được'];
     if(!x.moi) return ['cu','Bản cũ hơn của tháng này']; if(!M || M.status!=='chinh_thuc') return ['chua','Chưa đưa vào thống kê'];
     if(M.at && x.t && x.t>M.at) return ['moi','⚠ Lịch chính tải lên sau bản đã thống kê ('+gio(M.at)+')']; return ['co','✅ Đã có trong thống kê'+(M.at?' ('+gio(M.at)+')':'')]; }
-  function veLichHuy(){ if(!laQL()) return; docLich().then(function(ds){ S.lich=ds; var n=ds.filter(function(x){ return /^(chua|moi)$/.test(tinhTrang(x)[0]); }).length, l=$i('tklcNutLich'); if(l) l.textContent='📅 Lịch đã tải ở thẻ Lịch trực khoa'+(n?' ('+n+' cần cập nhật)':''); }).catch(function(){}); }
+  function veLichHuy(){ if(!laQL()) return; docLich().then(function(ds){ S.lich=ds; S.cho=ds.filter(function(x){ return /^(chua|moi)$/.test(tinhTrang(x)[0]); }); veNhac(); var n=S.cho.length, l=$i('tklcNutLich'); if(l) l.textContent='📅 Lịch đã tải ở thẻ Lịch trực khoa'+(n?' ('+n+' cần cập nhật)':''); }).catch(function(){}); }
   window.tklcLich=function(){ if(!laQL()){ window.tklcQL(); return; } if(!(trong()||{}).sanSang){ bao('Ứng dụng thống kê đang tải, Anh thử lại sau vài giây.'); return; }
     var n=document.createElement('div'); n.className='tklc-nen'; n.id='tklcLichHop'; n.onclick=function(ev){ if(ev.target===n) n.remove(); };
     n.innerHTML='<div class="tklc-hop"><h3>📅 Lịch chính đã tải ở thẻ Lịch trực khoa</h3><div>Bấm "Đưa vào thống kê": app đọc file, Anh rà tên chưa khớp rồi bấm lưu như khi tải lịch từ máy. File ở thẻ Lịch trực khoa giữ nguyên.</div><div class="cuon" id="tklcLichDs">Đang đọc danh sách…</div><div style="text-align:right;margin-top:12px"><button onclick="document.getElementById(\'tklcLichHop\').remove()">Đóng</button></div></div>';
@@ -82233,7 +82242,8 @@ function matchName(raw, deptPref, staff, alias) {
   raw = String(raw ?? '').replace(/[.:,;]+$/, '').trim();
   const t = tight(raw);
   if (!t) return { pid: null, cands: [] };
-  const ak = alias[(deptPref || '*') + '|' + t] || alias['*|' + t];
+  let ak = alias[(deptPref || '*') + '|' + t]; // tên đã nhớ chung mọi nhóm không được đè người cùng tên trong đúng nhóm của cột
+  if (!ak && !(deptPref && staff.some(p => p.active !== false && p.dept === deptPref && tight(p.short) === t))) ak = alias['*|' + t];
   if (ak && staff.some(p => p.id === ak)) return { pid: ak, cands: [ak], via: 'alias' };
   const act = staff.filter(p => p.active !== false);
   const na = x => noAcc(x).replace(/[\s.]/g, '');
@@ -84061,6 +84071,7 @@ function render() {
   if (typeof foldApply === 'function') foldApply();
   if (S.find) findApply();
   fixSticky();
+  try { window.parent.__tklcHost.nhap(S.draft?.kind === 'sched' ? (S.draft.ym ? ymLabel(S.draft.ym) : 'vừa chọn') : ''); } catch (e) { }
   if (keep) { v.querySelectorAll('.tbl-wrap,.scroll').forEach((e, i) => { const k = keep.w[i]; if (k) { e.scrollLeft = k[0]; e.scrollTop = k[1]; } }); scrollTo(keep.x, keep.y); }
   if (location.hash.slice(1) !== S.view) history.replaceState(null, '', '#' + S.view);
 }
@@ -86270,21 +86281,28 @@ function nvPhanMap(ym) {
   vangAdd(m, ym);
   return { m, pend, src: 'dự thảo luân chuyển đã đồng ý' + (lc ? ' + Lập lịch tháng' : '') + ' + khai báo TS/HC' };
 }
+/* Nhiệm vụ kiêm: lịch ghi 1 người ở 2 chỗ nhưng là 1 phân công (tổ Vô trùng đứng thêm 1 phòng mổ; DSA + P.303; giám sát vệ sinh). Chỉ dùng cho bảng đối chiếu, không đổi số liệu thống kê */
+function nvTach(v) {
+  if (!v || v.length < 2) return { c: v || [], k: [] };
+  const k = v.filter(x => /^(PHÒNG VÔ TRÙNG|GIÁM SÁT VỆ SINH)$/.test(x) || (x === 'PHÒNG DSA' && v.includes('PHÒNG 303'))), c = v.filter(x => !k.includes(x));
+  return c.length ? { c, k } : { c: k.slice(0, 1), k: k.slice(1) };
+}
+const nvGhi = (v, bs) => { const { c, k } = nvTach(v), t = x => bs && x === 'ĐD HS LÀM NGÀY' ? 'BS LÀM NGÀY' : x; return c.map(t).join(' · ') + (k.length ? ' (kiêm ' + k.map(t).join(', ') + ')' : ''); };
 function vNvPhan(ymA) {
   const { m, src, pend } = nvPhanMap(ymA), q = noAcc(S.sel.nvq || ''), f = S.sel.nvpf || '';
-  const all = S.staff.filter(p => p.active !== false && !['HV'].includes(p.dept)), cnt = id => (m.get(id) || []).length;
+  const all = S.staff.filter(p => p.active !== false && !['HV'].includes(p.dept)), cnt = id => nvTach(m.get(id)).c.length, nk = all.filter(p => nvTach(m.get(p.id)).k.length).length;
   const n0 = all.filter(p => !cnt(p.id)).length, n2 = all.filter(p => cnt(p.id) >= 2).length, n1 = all.length - n0;
   const ms = [...new Set([...S.months.keys(), ...[...rotDupMap().keys()].map(k => +k.split('|')[0]), ymA, ymAdd(Math.max(...S.months.keys(), ymA), 1)])].filter(y => y > 0 && isFinite(y)).sort((a, b) => a - b);
   const Mx = S.months.get(ymA), lyDo = id => !cnt(id) && Mx?.st?.[id] || '', n0v = all.filter(p => lyDo(p.id)).length, uTen = [...new Set((Mx?.u || []).map(x => x.raw))];
   let h = `<div class="bar nvp-bar"><label class="inline small">Tháng <select data-ch="nvtAuto">${ms.map(y => `<option value="${y}" ${y === ymA ? 'selected' : ''}>${ymLabel(y)}${S.months.get(y)?.status === 'chinh_thuc' ? ' (chính thức)' : S.months.has(y) ? ' (dự kiến)' : ' (dự thảo)'}</option>`).join('')}</select></label>
-  <span class="small">Nguồn: <b>${src}</b>${pend ? ` · <span style="color:#667">${pend} vị trí dự thảo chưa đồng ý (chưa tính)</span>` : ''} · Đã phân <b>${n1}</b>/${all.length} · <span style="color:#b42318">Chưa phân <b>${n0}</b></span>${n0v ? ` (${n0v} đi học, nghỉ, thai sản; còn <b>${n0 - n0v}</b> người cần rà)` : ''} · <span style="color:#b45309">Từ 2 vị trí <b>${n2}</b></span></span><span class="sp"></span>
-  ${[['', 'Tất cả'], ['0', 'Chưa phân'], ['2', 'Từ 2 vị trí']].map(([v, t]) => `<button class="${f === v ? 'pri' : 'ghost'} mini" data-act="nvp-f" data-k="${v}">${t}</button>`).join('')}<button class="pri mini" data-act="nvp-xl" data-k="${ymA}">Xuất Excel</button></div>${uTen.length ? `<p class="note warn nvu">Lịch tháng này còn <b>${Mx.u.length}</b> chỗ ghi tên chưa khớp danh mục (${esc(uTen.slice(0, 8).join(', '))}${uTen.length > 8 ? '…' : ''}) nên chưa tick được. Anh chọn đúng người ở <b>Dữ liệu và danh mục → Tên chưa rõ</b> rồi đối chiếu lại.</p>` : ''}<div class="nvds">`;
+  <span class="small">Nguồn: <b>${src}</b>${pend ? ` · <span style="color:#667">${pend} vị trí dự thảo chưa đồng ý (chưa tính)</span>` : ''} · Đã phân <b>${n1}</b>/${all.length} · <span style="color:#b42318">Chưa phân <b>${n0}</b></span>${n0v ? ` (${n0v} đi học, nghỉ, thai sản; còn <b>${n0 - n0v}</b> người cần rà)` : ''} · <span style="color:#b45309">Từ 2 vị trí <b>${n2}</b></span> · Kiêm nhiệm <b>${nk}</b></span><span class="sp"></span>
+  ${[['', 'Tất cả'], ['0', 'Chưa phân'], ['2', 'Từ 2 vị trí'], ['k', 'Kiêm nhiệm']].map(([v, t]) => `<button class="${f === v ? 'pri' : 'ghost'} mini" data-act="nvp-f" data-k="${v}">${t}</button>`).join('')}<button class="pri mini" data-act="nvp-xl" data-k="${ymA}">Xuất Excel</button></div>${uTen.length ? `<p class="note warn nvu">Lịch tháng này còn <b>${Mx.u.length}</b> chỗ ghi tên chưa khớp danh mục (${esc(uTen.slice(0, 8).join(', '))}${uTen.length > 8 ? '…' : ''}) nên chưa tick được. Anh chọn đúng người ở <b>Dữ liệu và danh mục → Tên chưa rõ</b> rồi đối chiếu lại.</p>` : ''}<div class="nvds">`;
   for (const d of DEPT_KEYS) {
     const G = all.filter(p => p.dept === d).sort(byDeptName); if (!G.length) continue;
-    const L = G.filter(p => (!q || noAcc(p.full + ' ' + p.short).includes(q)) && (!f || (f === '0' ? !cnt(p.id) : cnt(p.id) >= 2)));
+    const L = G.filter(p => (!q || noAcc(p.full + ' ' + p.short).includes(q)) && (!f || (f === '0' ? !cnt(p.id) : f === 'k' ? nvTach(m.get(p.id)).k.length : cnt(p.id) >= 2)));
     if (!L.length) continue;
     h += `<div class="card nvg"><h3>${esc(DEPTS[d] || d)} <span class="small muted">(${G.filter(p => cnt(p.id)).length}/${G.length} đã phân${G.some(p => cnt(p.id) >= 2) ? `, <span style="color:#b45309">${G.filter(p => cnt(p.id) >= 2).length} từ 2 vị trí</span>` : ''})</span></h3>`
-      + L.map((p, i) => { const v = m.get(p.id) || [], c = v.length; return `<label class="nvr${c >= 2 ? ' p2' : c ? ' tk' : ' p0'}" title="${esc(v.join(', ') || 'Chưa phân vị trí')}"><span class="ck${c ? ' on' : ''}" role="img" aria-label="${c ? 'Đã phân' : 'Chưa phân'}">${c ? '✓' : ''}</span><span class="num">${i + 1}</span><span class="nm"><b>${esc(p.short)}</b> <span class="small muted">${esc(p.full)}</span><br><span class="small vt">${c ? esc(v.join(' · ')) : lyDo(p.id) ? 'Không phân: ' + esc(lyDo(p.id)) : 'Chưa phân'}</span></span>${c >= 2 ? `<span class="p2n">${c} vị trí</span>` : ''}</label>`; }).join('') + '</div>';
+      + L.map((p, i) => { const v = m.get(p.id) || [], c = cnt(p.id); return `<label class="nvr${c >= 2 ? ' p2' : c ? ' tk' : ' p0'}" title="${esc(v.join(', ') || 'Chưa phân vị trí')}"><span class="ck${c ? ' on' : ''}" role="img" aria-label="${c ? 'Đã phân' : 'Chưa phân'}">${c ? '✓' : ''}</span><span class="num">${i + 1}</span><span class="nm"><b>${esc(p.short)}</b> <span class="small muted">${esc(p.full)}</span><br><span class="small vt">${c ? esc(nvGhi(v, p.dept === 'BS')) : lyDo(p.id) ? 'Không phân: ' + esc(lyDo(p.id)) : 'Chưa phân'}</span></span>${c >= 2 ? `<span class="p2n">${c} vị trí</span>` : ''}</label>`; }).join('') + '</div>';
   }
   return h + '</div><style>' + NVDS_CSS + '.ck{flex:none;width:20px;height:20px;border:2px solid #98a2b3;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;line-height:1;color:#fff;background:#fff}.ck.on{background:#0a7d32;border-color:#0a7d32}.nvr.p2 .ck.on{background:#d97706;border-color:#d97706}.nvr.p0 .vt{color:#b42318;font-style:italic}.nvr.p2{background:#fff4e0}.nvr.p2 b{color:#b45309}.p2n{background:#b45309;color:#fff;border-radius:10px;padding:0 7px;font-size:11px;white-space:nowrap}.nvr .vt{color:#3b4a6b}</style>';
 }
@@ -86294,9 +86312,9 @@ async function xlNvPhan(ym) {
   const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('PHÂN VỊ TRÍ', { pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
   const F = (x = {}) => ({ name: 'Times New Roman', size: 12, ...x }), Bd = { style: 'thin', color: { argb: 'FF808080' } }, border = { top: Bd, left: Bd, bottom: Bd, right: Bd };
   ws.mergeCells(1, 1, 1, 6); Object.assign(ws.getCell(1, 1), { value: 'RÀ SOÁT PHÂN VỊ TRÍ NHÂN VIÊN ' + ymLabel(ym), font: F({ bold: true, size: 14 }), alignment: { horizontal: 'center' } });
-  ws.mergeCells(2, 1, 2, 6); Object.assign(ws.getCell(2, 1), { value: `Khoa Gây mê Hồi sức · nguồn: ${src} · chưa phân ${all.filter(p => !m.get(p.id)).length} · từ 2 vị trí ${all.filter(p => (m.get(p.id) || []).length >= 2).length}`, font: F({ italic: true, size: 11 }), alignment: { horizontal: 'center' } });
+  ws.mergeCells(2, 1, 2, 6); Object.assign(ws.getCell(2, 1), { value: `Khoa Gây mê Hồi sức · nguồn: ${src} · chưa phân ${all.filter(p => !m.get(p.id)).length} · từ 2 vị trí ${all.filter(p => nvTach(m.get(p.id)).c.length >= 2).length}`, font: F({ italic: true, size: 11 }), alignment: { horizontal: 'center' } });
   ['STT', 'Họ và tên', 'Tên gọi', 'Nhóm', 'Vị trí đã phân', 'Ghi chú'].forEach((v, i) => Object.assign(ws.getCell(4, i + 1), { value: v, font: F({ bold: true }), border, alignment: { horizontal: 'center' }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD9E1F2' } } }));
-  all.forEach((p, i) => { const v = m.get(p.id) || [], note = !v.length ? (S.months.get(ym)?.st?.[p.id] || 'Chưa phân') : v.length >= 2 ? v.length + ' vị trí' : ''; [i + 1, p.full, p.short, DEPTS[p.dept] || p.dept, v.join('; '), note].forEach((x, c) => Object.assign(ws.getCell(5 + i, c + 1), { value: x, font: F(c === 5 && note ? { bold: true, color: { argb: v.length ? 'FFB45309' : 'FFB42318' } } : {}), border, alignment: { horizontal: c === 0 ? 'center' : 'left', wrapText: true, vertical: 'top' } })); });
+  all.forEach((p, i) => { const v = m.get(p.id) || [], note = !v.length ? (S.months.get(ym)?.st?.[p.id] || 'Chưa phân') : nvTach(v).c.length >= 2 ? nvTach(v).c.length + ' vị trí' : nvTach(v).k.length ? 'Kiêm nhiệm' : ''; [i + 1, p.full, p.short, DEPTS[p.dept] || p.dept, nvGhi(v, p.dept === 'BS'), note].forEach((x, c) => Object.assign(ws.getCell(5 + i, c + 1), { value: x, font: F(c === 5 && note ? { bold: true, color: { argb: v.length ? 'FFB45309' : 'FFB42318' } } : {}), border, alignment: { horizontal: c === 0 ? 'center' : 'left', wrapText: true, vertical: 'top' } })); });
   [6, 28, 12, 14, 40, 14].forEach((w, i) => ws.getColumn(i + 1).width = w);
   pvOpen(wb, `Rà soát phân vị trí nhân viên ${ymLabel(ym).replace('/', ' ')}.xlsx`);
 }
@@ -86306,7 +86324,7 @@ function vNvTick() {
   const n = S.staff.filter(p => p.active !== false && ids[p.id]).length;
   const auto = (S.sel.nvtMode ?? 'phan') === 'phan', ymA = (S.sel.nvtAutoY === S.ym && +S.sel.nvtAuto) || S.ym;
   const sw = `<div class="bar"><span class="small">Chế độ:</span><button class="${auto ? 'ghost' : 'pri'} mini" data-act="nvt-mode" data-k="">Tick tạm (tự tick tay)</button><button class="${auto ? 'pri' : 'ghost'} mini" data-act="nvt-mode" data-k="phan">Tự tick theo vị trí đã phân trong tháng</button>${auto ? `<input type="search" data-ch="nvq" placeholder="Tìm tên" value="${esc(S.sel.nvq || '')}" style="max-width:200px">` : ''}</div>`;
-  if (auto) return sw + '<p class="small muted">Hệ thống tự tick người đã có vị trí trong tháng đang chọn. Dòng <b style="color:#b42318">Chưa phân</b> là người còn trống; dòng màu cam là người đang có <b>từ 2 vị trí</b> trở lên để Anh rà lại.</p>' + vNvPhan(ymA);
+  if (auto) return sw + '<p class="small muted">Hệ thống tự tick người đã có vị trí trong tháng đang chọn. Dòng <b style="color:#b42318">Chưa phân</b> là người còn trống; dòng màu cam là người đang có <b>từ 2 vị trí</b> trở lên để Anh rà lại. Vô trùng, giám sát vệ sinh, DSA đi cùng P.303 được ghi là <b>kiêm</b>, không tính thêm vị trí.</p>' + vNvPhan(ymA);
   let h = sw + `<p class="small muted">Danh sách tick nhanh để đánh dấu tạm (ví dụ: người đi học, đi công tác, tham gia đợt trực, đã nộp hồ sơ…). <b>Tick ở đây không đổi trạng thái nhân viên</b> và không ảnh hưởng vòng xoay hay lịch. App tự lưu; bấm <b>Bỏ tick hết</b> để dùng lại cho việc khác. Chỉ hiện nhân viên đang làm.</p>
   <div class="bar"><label class="inline small">Mục đích <input type="text" data-ch="nvtnote" value="${esc(T.note || '')}" placeholder="VD: Danh sách đi tập huấn T01/2027" style="width:300px" ${adm ? '' : 'disabled'}></label>
   <input type="search" data-ch="nvq" placeholder="Tìm tên" value="${esc(S.sel.nvq || '')}" style="max-width:200px">
@@ -86758,6 +86776,7 @@ V.addEventListener('drop', e => { const d = e.target.closest('#drop'); if (d) { 
   const off = ymsSorted().find(y => S.months.get(y).status === 'chinh_thuc');
   S.ym = off || ymsSorted()[0] || null;
   S.ready = true; clearTimeout(slow); render();
+  window.__tklc.denLuu = () => { S.view = 'du-lieu'; S.sel.dsub = 'nap'; render(); scrollTo(0, 0); };
   window.__tklc.sanSang = true; window.parent.__tklcHost.sanSang(); // bản tích hợp: không tự nạp dữ liệu mẫu
 })();
 }
