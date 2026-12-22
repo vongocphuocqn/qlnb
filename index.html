@@ -70308,9 +70308,12 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-22e';
+var LD_VER='2026-12-22h';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-22', nd:'Thống kê luân chuyển: thêm thẻ Sửa tên chuẩn (sửa thẳng tên trong lịch đã tải lên, tính lại thống kê ngay). Thống kê luân chuyển: thêm thẻ Rà soát liền kề (bảng các tháng cạnh nhau, sửa chỗ app đọc sai theo lịch gốc, bấm ô trống để bổ sung); phân biệt đúng người trùng tên (Mỹ, Sang A và Sang B, Diễm A và Diễm B).'},
+  {d:'2026-12-22', nd:'Thống kê luân chuyển: người đứng trước trong vòng xoay mà bị vượt lượt được xếp dự thảo trước, không phải chờ hết vòng.'},
+  {d:'2026-12-22', nd:'Lịch trực chính thức: giữ đúng phông chữ, đậm, viền, căn lề, khổ in của file .xls gốc khi xem và khi xuất Excel; tháng đã lưu trước đây bấm Lấy định dạng từ file gốc để bổ sung.'},
   {d:'2026-12-22', nd:'Thống kê luân chuyển nhân sự: thêm thẻ con Trực Tết, tải một file có nhiều năm, bảng đánh dấu X theo từng năm, thống kê ai trực Giao thừa, Mồng 1, gợi ý thứ tự phân Tết năm tới, xuất Excel.'},
   {d:'2026-12-22', nd:'Thống kê luân chuyển nhân sự → Nhân viên → Danh sách tick tạm: tự tick theo lịch của tháng đang chọn ở đầu trang, ghi rõ người đi học, thai sản, nhắc tên trong lịch chưa khớp danh mục; nhiệm vụ kiêm (Vô trùng, giám sát vệ sinh, DSA + P.303) ghi riêng, không tính là 2 vị trí; có dải nhắc khi lịch vừa đọc chưa bấm Lưu tháng hoặc Lịch chính ở thẻ Lịch trực khoa chưa đưa vào thống kê; sửa lỗi tên trùng giữa hai nhóm (NHI) bị gán nhầm người.'},
   {d:'2026-12-22', nd:'Thêm thẻ mới "🔁 Thống kê luân chuyển nhân sự" (nhóm Trực & nhân lực, cạnh thẻ Lịch trực khoa): thống kê vị trí làm việc theo tháng, năm; dự thảo luân chuyển; xem lại lịch trực chính thức; Quản lý lấy thẳng Lịch chính đã tải ở thẻ Lịch trực khoa để thống kê, không phải tải lần hai.'},
@@ -73356,7 +73359,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-22 19:13'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-22 23:55'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -81986,6 +81989,8 @@ p.clamp.open{display:block}
   </div>
   <nav id="tabs" role="tablist">
    <button role="tab" data-v="tong-quan" aria-selected="true">Tổng quan tháng</button>
+   <button role="tab" data-v="ra-soat" data-adm>Rà soát liền kề</button>
+   <button role="tab" data-v="ten-chuan" data-adm>Sửa tên chuẩn</button>
    <button role="tab" data-v="thong-ke">Thống kê</button>
    <button role="tab" data-v="td-phong">Theo dõi phòng</button>
    <button role="tab" data-v="du-thao">Dự thảo luân chuyển</button>
@@ -82247,6 +82252,8 @@ function matchName(raw, deptPref, staff, alias) {
   let ak = alias[(deptPref || '*') + '|' + t]; // tên đã nhớ chung mọi nhóm không được đè người cùng tên trong đúng nhóm của cột
   if (!ak && !(deptPref && staff.some(p => p.active !== false && p.dept === deptPref && tight(p.short) === t))) ak = alias['*|' + t];
   if (ak && staff.some(p => p.id === ak)) return { pid: ak, cands: [ak], via: 'alias' };
+  const duoi = !(typeof window !== 'undefined' && window.__mnCu) && deptPref && /[^\s][\s.]*[B-D]$/.test(U(raw)) ? staff.filter(p => p.dept === deptPref) : null; // SANG B, DIỄM B: không khớp nhầm sang SANG, DIỄM
+  if (duoi) { const x = duoi.filter(p => tight(p.short) === t); if (x.length === 1) return { pid: x[0].id, cands: [x[0].id] }; if (!x.length && duoi.some(p => tight(p.short) === t.slice(0, -1))) return { pid: null, cands: [] }; }
   const act = staff.filter(p => p.active !== false);
   const na = x => noAcc(x).replace(/[\s.]/g, '');
   const exact = [p => tight(p.short) === t, p => tight(p.full) === t, p => na(p.short) === na(raw)];
@@ -82382,13 +82389,15 @@ function headerPos(h) {
 /* Một ô dạng "NGA (HS1: TÍN). TS: DIỄM; DUYÊN. ỐM: X" hoặc "HC/HS4: NGA; HỒ SƠ: HỒNG" */
 function parseKV(v, def, items, statuses, src) {
   const text = String(v ?? '').replace(/\([^)]*:[^)]*\)/g, ' ').replace(/\s+(TS|ỐM|THAI SẢN|HỌC|PHÉP)\s*:/g, '. $1:');
-  for (const seg of text.split(/\.\s+|\.$|;(?=[^;:]*:)/)) {
+  const cu = typeof window !== 'undefined' && window.__mnCu; // cu: cách đọc cũ, chỉ dùng để so
+  for (const seg of text.split(cu ? /\.\s+|\.$|;(?=[^;:]*:)/ : /\.\s+|\.$|;(?=[^;:.]*:)/)) {
     if (!seg.trim()) continue;
     const m = seg.match(/^\s*([^:]{1,40}):(.*)$/);
     const h = m ? headerPos(m[1]) : def, names = m ? m[2] : seg;
     for (const tk of cleanTokens(names)) {
       if (tk.hv) continue;
-      if (h.status) statuses.push({ raw: tk.raw, status: h.status, dept: h.dept || null });
+      const nh = !cu && U(names).match(new RegExp('(?:^|[\\s;,])(GM|DC|HS|HL|BS)\\s+' + tk.raw.replace(/^HS\s+/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[\\s;,.(])'));
+      if (h.status) statuses.push({ raw: nh ? tk.raw.replace(/^HS\s+/, '') : tk.raw, status: h.status, dept: nh ? nh[1] : h.dept || null });
       else items.push({ pos: h.pos, dept: h.dept, raw: tk.raw, src });
     }
   }
@@ -84255,11 +84264,11 @@ function fixSticky() { // dòng tiêu đề thứ 2 và các cột cố định 
 function render() {
   renderHead();
   if (!S.ready) return;
-  if (!S.admin && ['de-xuat', 'quan-tri', 'du-lieu', 'lap-lich'].includes(S.view)) S.view = 'tong-quan';
+  if (!S.admin && ['de-xuat', 'quan-tri', 'du-lieu', 'lap-lich', 'ra-soat', 'ten-chuan'].includes(S.view)) S.view = 'tong-quan';
   const v = $('#view');
   const rk = S.view + '|' + (S.sel.tds || '') + '|' + (S.sel.lct || ''), same = render.k === rk; render.k = rk;
   const keep = same ? { y: scrollY, x: scrollX, w: [...v.querySelectorAll('.tbl-wrap,.scroll')].map(e => [e.scrollLeft, e.scrollTop]) } : null; // giữ chỗ đang xem khi vẽ lại cùng giao diện
-  const fn = { 'truc-tet': vTet, 'bao-cao': vReports, 'tong-quan': vOverview, 'thong-ke': vStats, 'nhan-vien': vPerson, 'de-xuat': vPropose, 'quan-tri': vAdmin, 'du-lieu': vData, 'td-phong': vTD, 'lap-lich': vLich, 'du-thao': () => S.months.size ? upBanner() + `<section><h2>${dtMonths().M.length === 1 ? 'Dự thảo tháng ' + ymLabel(dtMonths().M[0]) + ' · phân vị trí luân chuyển' : 'Dự thảo luân chuyển các vị trí'}</h2>${vDuThao()}</section>` : emptyState(), 'lich-ct': vLichCT, 'tk-phong': () => S.months.size ? `<section><h2>Thống kê luân chuyển các phòng</h2><p class="small muted">Chỉ xem, không sửa: số liệu lấy từ các tháng chính thức. Muốn sửa phân công tháng tới, Anh vào thẻ <b>Dự thảo luân chuyển</b>.</p></section>${vPyAll()}` : emptyState() }[S.view];
+  const fn = { 'ra-soat': vRaSoat, 'ten-chuan': vTenChuan, 'truc-tet': vTet, 'bao-cao': vReports, 'tong-quan': vOverview, 'thong-ke': vStats, 'nhan-vien': vPerson, 'de-xuat': vPropose, 'quan-tri': vAdmin, 'du-lieu': vData, 'td-phong': vTD, 'lap-lich': vLich, 'du-thao': () => S.months.size ? upBanner() + `<section><h2>${dtMonths().M.length === 1 ? 'Dự thảo tháng ' + ymLabel(dtMonths().M[0]) + ' · phân vị trí luân chuyển' : 'Dự thảo luân chuyển các vị trí'}</h2>${vDuThao()}</section>` : emptyState(), 'lich-ct': vLichCT, 'tk-phong': () => S.months.size ? `<section><h2>Thống kê luân chuyển các phòng</h2><p class="small muted">Chỉ xem, không sửa: số liệu lấy từ các tháng chính thức. Muốn sửa phân công tháng tới, Anh vào thẻ <b>Dự thảo luân chuyển</b>.</p></section>${vPyAll()}` : emptyState() }[S.view];
   v.innerHTML = (S.db ? '' : '<p class="note warn">Không kết nối được kho dữ liệu của app. Anh vẫn nạp file và xem thống kê được, nhưng dữ liệu không được lưu lại.</p>') + fn();
   subtabMark(v);
   if (typeof foldApply === 'function') foldApply();
@@ -85313,6 +85322,328 @@ function findApply() {
   $('#findX').addEventListener('click', () => { q.value = ''; S.find = ''; findApply(); fixSticky(); q.focus(); });
 }
 
+/* ---------- Trùng tên GM (MỸ A / MỸ B): cột Hồi tĩnh chỉ ghi "MỸ" thì phải là người kia khi Duy Mỹ đã có vị trí chính khác ---------- */
+const TT_POS = 'PHÒNG HỒI TĨNH', TT_G = 'MỸ', TT_A = 'MỸ A', TT_B = 'MỸ B';
+function ttTachTen(t1, t2) { // đổi "MỸ" ở cột GM Hồi tĩnh thành "MỸ B" trước khi khớp tên
+  const g = tight(TT_G), b = tight(TT_B), colP = new Map((t1?.cols || []).filter(c => c.dept === 'GM').map(c => [c.c, c.pos]));
+  const s1 = (t1?.shifts || []).filter(s => colP.has(s.col)).map(s => ({ o: s, t: tight(s.raw), pos: colP.get(s.col) }));
+  const s2 = (t2?.items || []).filter(x => x.dept === 'GM' || (!x.dept && x.pos === TT_POS)).map(x => ({ o: x, t: tight(x.raw), pos: x.pos }));
+  const all = [...s1, ...s2], ht = all.filter(x => x.pos === TT_POS && x.t === g); if (!ht.length) return false;
+  if (all.some(x => x.pos === TT_POS && x.t === tight(TT_A))) return false;
+  const vang = [...(t1?.notes || []), ...(t2?.statuses || [])].some(x => tight(x.raw) === b);
+  const bHT = all.some(x => x.pos === TT_POS && x.t === b), bKhac = all.some(x => x.pos !== TT_POS && x.t === b);
+  const aKhac = s1.filter(x => x.pos !== TT_POS && x.t === g).length >= 5 || s2.some(x => x.pos !== TT_POS && x.t === g);
+  if (!(bHT || (aKhac && !bKhac && !vang))) return false;
+  for (const x of ht) x.o.raw = TT_B;
+  return true;
+}
+const ttId = sh => S.staff.find(p => p.dept === 'GM' && p.short === sh)?.id;
+
+/* ---------- Bổ sung bộ đọc lịch: người trùng tên, người ghi trong ngoặc, làm ngày, đi học ---------- */
+const BD_CAP = [['GM', 'MỸ', 'MỸ B'], ['BS', 'THỦY', 'THỦY B']];
+function bdDoc(t1, t2, rows1, rows2) {
+  try { ttTachTen(t1, t2); } catch (e) { }
+  const colI = new Map((t1?.cols || []).map(c => [c.c, c])), ca = (dept, raw) => (t1?.shifts || []).filter(s => colI.get(s.col)?.dept === dept && tight(s.raw) === tight(raw));
+  for (const x of ca('HL', 'MỸ B')) x.raw = 'MỸ'; // khoa chỉ có một hộ lý tên Mỹ
+  for (const x of t2?.items || []) if (!x.dept && x.pos === TT_POS && (t1?.shifts || []).some(s => colI.get(s.col)?.dept === 'GM' && colI.get(s.col)?.pos === TT_POS && tight(s.raw) === tight(x.raw))) x.dept = 'GM'; // cùng người đã ghi ở TRỰC 1
+  // Điều dưỡng trưởng ghi NG. PHƯỚC; tháng đó chỗ khác ghi PHƯỚC là H.PHƯỚC
+  if ((t2?.items || []).some(x => /^NG\.? ?PHƯỚC$/.test(U(x.raw)))) { for (const s of ca('DC', 'PHƯỚC')) s.raw = 'H.PHƯỚC'; for (const x of t2.items) if (x.dept === 'DC' && U(x.raw) === 'PHƯỚC') x.raw = 'H.PHƯỚC'; }
+  // cùng một tên chung đứng ở 2 cột của cùng vị trí: cột sau là người B
+  for (const [dept, g, b] of BD_CAP) {
+    if (ca(dept, b).length) continue;
+    const by = new Map(); for (const s of ca(dept, g)) { const c = colI.get(s.col); if (!by.has(c.pos)) by.set(c.pos, new Map()); const m = by.get(c.pos); if (!m.has(s.col)) m.set(s.col, []); m.get(s.col).push(s); }
+    for (const m of by.values()) { const k = [...m].filter(x => x[1].length >= 5).sort((x, y) => x[0] - y[0]); if (k.length === 2) for (const s of k[1][1]) s.raw = b; }
+  }
+  const o1 = (rows1 || []).flat().filter(Boolean).map(U), it = t2?.items || [], stt = t2?.statuses || [];
+  for (const x of it) if (x.src === 'Học' && x.pos === 'ĐD HS LÀM NGÀY' && S.staff.some(p => p.dept === 'BS' && tight(p.short) === tight(x.raw))) { x.pos = 'BS LÀM NGÀY'; x.dept = 'BS'; }
+  if (t1) {
+    if (o1.some(t => /C\.BẢO/.test(t))) for (let i = t1.notes.length - 1; i >= 0; i--) if (U(t1.notes[i].raw) === 'C') t1.notes.splice(i, 1); // C.BẢO bị cắt ở dấu chấm
+    const co = r => t1.notes.some(x => tight(x.raw) === tight(r)) || stt.some(x => tight(x.raw) === tight(r)), ten = s => s.replace(/\(.*$/, '').split(/\.(?=\s|$)|[;,]|\s-\s/).map(x => x.trim()).filter(x => x && x.length < 14);
+    for (const t of o1) {
+      let m;
+      if ((m = t.match(/LÀM NGÀY\s*:\s*BS\s+(.+)$/))) for (const n of ten(m[1])) if (!it.some(x => x.pos === 'BS LÀM NGÀY' && tight(x.raw) === tight(n)) && t2) it.push({ pos: 'BS LÀM NGÀY', dept: 'BS', raw: n, src: 'TRỰC 1 · làm ngày' });
+      if ((m = t.match(/BS HỌC\s*:\s*(.*?)(THAI SẢN|$)/))) for (const n of ten(m[1])) if (!co(n) && !(n === 'CHÍ BẢO' && co('C.BẢO')) && !it.some(x => x.pos === 'BS LÀM NGÀY' && tight(x.raw) === tight(n))) t1.notes.push({ raw: n === 'CHÍ BẢO' ? 'C.BẢO' : n, status: 'Đi học', dept: 'BS' });
+      if ((m = t.match(/THAI SẢN\s*:\s*(.+)$/))) for (const n of ten(m[1])) if (!co(n)) t1.notes.push({ raw: n, status: 'Thai sản', dept: null });
+    }
+    // "Đi học" nhưng tháng đó trực đủ: là người trùng tên, hoặc ghi chú cũ chưa xóa
+    const loc = L => { for (let i = L.length - 1; i >= 0; i--) { const x = L[i]; if (x.status !== 'Đi học' || ca('BS', x.raw).length < 5) continue; const kia = { 'BẢO': 'C.BẢO', 'THỦY': 'THỦY B' }[U(x.raw)]; if (kia && !['C.BẢO', 'C. BẢO', 'CHÍ BẢO', 'THỦY B'].some(z => tight(z).slice(-3) === tight(kia).slice(-3) && ca('BS', z).length >= 5)) x.raw = kia; else L.splice(i, 1); } };
+    loc(t1.notes); loc(stt);
+  }
+  // "VY làm ngày" ở cột Hồi tĩnh: ghi trạng thái Làm ngày, không tính một tháng Hồi tĩnh
+  if (t2 && rows2) { const hr = rows2.findIndex(r => r.filter(c => /^P\.?\s*\d{3}/.test(U(c))).length >= 3), cot = hr < 0 ? -1 : rows2[hr].findIndex(c => /T[ĨỈ]NH|^HT\b/.test(U(c)));
+    if (cot >= 0) for (let i = hr + 1; i < Math.min(rows2.length, hr + 8); i++) { const m = U(rows2[i][cot]).match(/^([A-ZĐÀ-Ỹ. ]{2,10}?)\s+LÀM NGÀY/); if (m && !stt.some(x => tight(x.raw) === tight(m[1])) && !it.some(x => x.dept === 'GM' && tight(x.raw) === tight(m[1])) && !ca('GM', m[1]).length) stt.push({ raw: m[1], status: 'Làm ngày', dept: 'GM' }); } }
+  // "NGA (HS1: TUYỀN. HS2: THẢO)": người trong ngoặc làm ngày ở cọc, chỉ thêm khi tháng đó chưa có vị trí nào
+  if (t2 && rows2) for (const r of rows2) for (const c of r) {
+    const m = U(c).match(/\(([^)]*HS\s*\d\s*:[^)]*)\)/); if (!m) continue;
+    for (const z of m[1].matchAll(/HS\s*\d\s*:\s*([^.;:)]+)/g)) { const n = z[1].trim(); if (n && !ca('HS', n).length && !it.some(x => (x.dept === 'HS' || !x.dept) && tight(x.raw) === tight(n)) && !stt.some(x => tight(x.raw) === tight(n)) && !(t1?.notes || []).some(x => tight(x.raw) === tight(n))) it.push({ pos: 'ĐD HS LÀM NGÀY', dept: 'HS', raw: n, src: 'TRỰC 2 · làm ngày cọc' }); }
+  }
+}
+
+/* ---------- Rà soát liền kề: đối chiếu số liệu đã lưu với lịch gốc, bảng các tháng cạnh nhau, sửa từng ô ---------- */
+const RS_N = 36, RS_STT = ['Thai sản', 'Đi học', 'Ốm', 'Nghỉ phép', 'Làm ngày'];
+const rsNgan = p => ({ 'KIỂM SOÁT DỤNG CỤ': 'KSDC', 'PHÒNG VÔ TRÙNG': 'V.trùng', 'PHÒNG HỒI TĨNH': 'Hồi tĩnh', 'PHÒNG TIỀN MÊ': 'Tiền mê', 'GIÁM SÁT VỆ SINH': 'GS vệ sinh', 'ĐD HS LÀM NGÀY': 'HS ngày', 'BS LÀM NGÀY': 'BS ngày', 'NHẬN THUỐC': 'Nhận thuốc', 'HL HỒI SỨC': 'Hồi sức', 'NGOẠI CẢNH': 'Ngoại cảnh', 'BS TRỰC': 'Trực' })[p] || p.replace(/^PHÒNG |^CỌC |^HL /, '').replace(/^TẦNG/, 'Tầng').replace(/^TRỰC/, 'Trực');
+const rsCD = (id, p) => /^CỌC HS/.test(p) || (S.rot?._cd || []).some(x => x.id === id && x.pos === p); // cọc hồi sức và người làm cố định: không báo quá hạn
+const rsKiem = p => /VÔ TRÙNG|GIÁM SÁT/.test(p);
+const rsRows = M => { if (!M?.d) return null; const R = []; for (const [r, k, v] of M.d) { while (R.length < r) R.push([]); R[r - 1][k - 1] = v && v.rt ? v.rt.map(x => x[0]).join('') : v; } for (const r of R) for (let i = 0; i < r.length; i++) if (r[i] === undefined) r[i] = null; return R; };
+const rsThang = () => ymsSorted().filter(y => S.months.get(y).status !== 'du_kien').sort((a, b) => a - b);
+function rsDoc(ym, moi) { // đọc lại lịch gốc bằng bộ đọc cũ hoặc mới
+  const R = S.rawC[ym]; if (!R || R === 'loading') return null;
+  window.__mnCu = !moi; try { // bản đọc cũ dùng cách đọc, khớp tên cũ để so
+  const a = rsRows(R.t1), b = rsRows(R.t2), t1 = a && isTruc1(a) ? parseTruc1(a) : null, t2 = b && isTruc2(b) ? parseTruc2(b) : null; if (!t1 && !t2) return null;
+  if (moi) bdDoc(t1, t2, a, b);
+  return finalizeMonth(assembleMonth({ t1, t2, staff: S.staff, alias: S.alias }), t1, S.staff, S.alias, S.months.get(ym).hol || []); } finally { window.__mnCu = false; }
+}
+function rsLech(ym) { // chỗ bộ đọc mới khác bộ đọc cũ mà số liệu đã lưu còn giữ theo bộ đọc cũ
+  const M = S.months.get(ym), C = rsDoc(ym, 0), N = rsDoc(ym, 1); if (!C || !N) return [];
+  const tay = M.tay || {}, K = L => new Set(L.map(x => x.join('|'))), c = K(C.a), n = K(N.a), m = K(M.a), out = new Map();
+  const g = id => { if (!out.has(id)) out.set(id, { ym, id, bo: [], them: [] }); return out.get(id); };
+  for (const k of c) if (!n.has(k) && m.has(k)) { const [id, p] = k.split('|'); if (!tay[id]) g(id).bo.push(p); }
+  for (const k of n) if (!c.has(k) && !m.has(k)) { const [id, p] = k.split('|'); if (!tay[id]) g(id).them.push(p); }
+  for (const id of new Set([...Object.keys(C.st || {}), ...Object.keys(N.st || {})])) { if (tay[id]) continue; const x = C.st?.[id], y = N.st?.[id], z = M.st?.[id]; if (x !== y && z !== y && (z === x || !z)) { const q = g(id); q.st0 = z || ''; q.st1 = y || ''; } }
+  for (const id of Object.keys(N.sh || {})) { if (tay[id] || id[0] === '?') continue; const x = JSON.stringify(C.sh?.[id]?.by || {}), y = JSON.stringify(N.sh[id].by), z = JSON.stringify(M.sh?.[id]?.by || {}); if (x !== y && z !== y) { const q = g(id); q.sh = N.sh[id]; } }
+  for (const id of Object.keys(C.sh || {})) if (!tay[id] && id[0] !== '?' && !N.sh?.[id] && M.sh?.[id]) g(id).sh = null;
+  const uk = u => `${u.dept || ''}|${tight(u.raw)}|${u.pos || u.status}`, cu = new Set([...(C.u || []), ...(M.u || [])].map(uk)), us = (N.u || []).filter(u => !cu.has(uk(u)));
+  const L = [...out.values()]; for (const q of L) { const x = us.filter(u => u.pos && u.dept === P(q.id).dept && /[B-D]$/.test(tight(u.raw)) && tight(u.raw).replace(/[B-D]$/, '') === tight(P(q.id).short)); if (x.length) q.u = x; }
+  return L;
+}
+async function rsTai() {
+  const Y = rsThang().slice(-RS_N); S.rs = { tai: 1, L: [], thieu: [] };
+  for (let j = 0; j < Y.length; j += 6) await Promise.all(Y.slice(j, j + 6).map(async y => { try { await rawLoad(y); for (let i = 0; i < 80 && S.rawC[y] === 'loading'; i++) await new Promise(r => setTimeout(r, 100)); } catch (e) { } }));
+  rsTinh(); if (S.view === 'ra-soat') render();
+}
+function rsTinh() {
+  const Y = rsThang().slice(-RS_N), L = [], thieu = [];
+  for (const y of Y) { if (!S.rawC[y] || S.rawC[y] === 'loading') { thieu.push(y); continue; } try { L.push(...rsLech(y)); } catch (e) { thieu.push(y); } }
+  S.rs = { L, thieu };
+}
+const rsVt = p => p.map(rsNgan).join(' + ');
+const rsMoTa = q => { const a = []; if (q.bo.length && q.them.length) a.push(`${rsVt(q.bo)} → ${rsVt(q.them)}`); else if (q.bo.length) a.push('bỏ ' + rsVt(q.bo)); else if (q.them.length) a.push('thêm ' + rsVt(q.them)); if ('st1' in q) a.push(q.st1 ? `ghi ${q.st1}` : `bỏ ${q.st0}`); if (q.u) a.push(`${[...new Set(q.u.map(u => rsNgan(u.pos)))].join(', ')} là của ${q.u[0].raw} (chưa có trong danh sách nhân viên)`); if (!a.length && 'sh' in q) a.push(`đếm lại ca trực${q.sh ? ': ' + Object.entries(q.sh.by).map(([p, v]) => rsNgan(p) + ' ' + v).join(', ') : ''}`); return a.join('; '); };
+async function rsSua() {
+  const L = S.rs?.L || []; if (!L.length) return;
+  const A = ttId(TT_A), key = TT_POS + '|GM';
+  if (!(await ask(`Sửa ${L.length} chỗ ở ${new Set(L.map(x => x.ym)).size} tháng theo đúng lịch gốc? Các số liệu khác giữ nguyên.`))) return;
+  let n = 0;
+  for (const ym of [...new Set(L.map(x => x.ym))]) {
+    const M = structuredClone(S.months.get(ym)); M.st = M.st || {}; M.sh = M.sh || {};
+    for (const q of L.filter(x => x.ym === ym)) {
+      M.a = M.a.filter(x => !(x[0] === q.id && q.bo.includes(x[1]))); for (const p of q.them) if (!M.a.some(x => x[0] === q.id && x[1] === p)) M.a.push([q.id, p]);
+      if (q.u) { M.u = [...(M.u || []), ...q.u]; for (const u of q.u) { const k = unKey(u.dept, u.raw), v = rsDoc(ym, 1)?.sh?.[k]; if (v) M.sh[k] = v; } }
+      if ('st1' in q) { if (q.st1) M.st[q.id] = q.st1; else delete M.st[q.id]; }
+      if ('sh' in q) { if (q.sh) M.sh[q.id] = q.sh; else delete M.sh[q.id]; }
+    }
+    if (await saveMonth(M)) n++; else { toast('Chưa lưu được, Anh thử lại.'); break; }
+  }
+  if (A && S.rot?.[key]?.ds?.some(x => x.id === A) && L.some(q => q.id === A && q.bo.includes(TT_POS)) && ![...S.months.values()].some(M => M.status !== 'du_kien' && M.a.some(x => x[0] === A && x[1] === TT_POS))) { S.rot[key].ds = S.rot[key].ds.filter(x => x.id !== A); if (await saveRot()) S.rotSaved = structuredClone(S.rot); }
+  rsTinh(); toast(`Đã sửa ${n} tháng.`); render();
+}
+/* Dữ liệu bảng */
+function rsBang() {
+  const all = rsThang(), n = S.sel.rsn || 6, Y = all.slice(-n), last = Y[Y.length - 1], nx = effNow(), thr = S.sel.tdt ?? 5, dsel = S.sel.rsd || 'GM';
+  const MK = new Map(); for (const y of all) { const m = new Map(); for (const k of tdMarks(S.months.get(y), thr)) { const i = k.lastIndexOf('|'), id = k.slice(0, i); if (!m.has(id)) m.set(id, []); m.get(id).push(k.slice(i + 1)); } MK.set(y, m); }
+  const dau = new Map(); for (const y of all) for (const id of MK.get(y).keys()) if (!dau.has(id)) dau.set(id, y);
+  const run = (id, p, y) => { let c = 0; for (let z = y; MK.get(z)?.get(id)?.includes(p); z = ymAdd(z, -1)) c++; return c; };
+  const du = new Map(); for (const k of Object.keys(S.rotSaved || {})) { if (k[0] === '_' || !k.includes('|')) continue; try { for (const id of rotDraftFor(k, nx)) { if (!du.has(id)) du.set(id, []); du.get(id).push(rkSplit(k)[0]); } } catch (e) { } }
+  const R = [], T = { trong: 0, qua: 0, hai: 0, dd: 0 };
+  for (const p of S.staff.filter(p => p.active !== false && (dsel === 'all' || p.dept === dsel)).sort(byDeptName)) {
+    const o = Y.map(y => { // từng ô tháng
+      const M = S.months.get(y), ps = MK.get(y).get(p.id) || [], st = M.st?.[p.id] || '', c = { y, ps: [...ps].sort((a, b) => rsKiem(a) - rsKiem(b)), st };
+      c.run = c.ps.map(q => run(p.id, q, y)); c.noi = c.ps.length && MK.get(ymAdd(y, -1))?.get(p.id)?.includes(c.ps[0]);
+      const chinh = c.ps.filter(q => !rsKiem(q) && q !== 'NHẬN THUỐC'); c.hai = chinh.length > 1 && !(chinh.length === 2 && chinh.includes('PHÒNG DSA'));
+      c.qua = c.ps.find((q, i) => { const r = ruleOf(q); return r?.rot && r.max && c.run[i] > r.max && !rsCD(p.id, q); }) || '';
+      c.trong = !c.ps.length && !st && (dau.has(p.id) && dau.get(p.id) < y) && !(p.start && +p.start.slice(0, 7).replace('-', '') > y); c.md = c.ps.length && ['Thai sản', 'Đi học'].includes(st) && p.dept !== 'BS';
+      return c;
+    });
+    const L = o[o.length - 1], g = [], d = du.get(p.id) || [];
+    if (o.some(c => c.trong)) { T.trong += o.filter(c => c.trong).length; g.push('trống ' + o.filter(c => c.trong).map(c => ymLabel(c.y).slice(0, 3)).join(', ')); }
+    if (L?.qua) { T.qua++; g.push(`${rsNgan(L.qua)} đã ${L.run[L.ps.indexOf(L.qua)]} tháng (tối đa ${ruleOf(L.qua).max})`); }
+    if (o.some(c => c.hai)) { T.hai++; g.push('hai vị trí ' + o.filter(c => c.hai).map(c => ymLabel(c.y).slice(0, 3)).join(', ')); }
+    const dn = d.map(q => { let l = 0; for (const y of all) if (y < nx && MK.get(y).get(p.id)?.includes(q)) l = y; const r = ruleOf(q), gap = l ? ymIdx(nx) - ymIdx(l) : 0; const x = gap === 1 ? run(p.id, q, l) + 1 : 1; return { q, l, x, xau: !!r?.rot && !rsCD(p.id, q) && ((gap === 1 && r.max && x > r.max) || (gap > 1 && r.rest && gap <= r.rest)) }; });
+    const dc = d.filter(q => !rsKiem(q)); if (dc.length > 1 && !(dc.length === 2 && dc.includes('PHÒNG DSA'))) { T.dd++; g.push('dự thảo trùng ' + dc.length + ' vị trí'); }
+    R.push({ p, o, dn, g });
+  }
+  return { Y, nx, R, T, last };
+}
+const RS_M = ['#dbeafe', '#dcfce7', '#fae8ff', '#ffedd5', '#cffafe', '#fef9c3', '#e0e7ff', '#fce7f3', '#ecfccb', '#ede9fe', '#ccfbf1', '#fee2e2'];
+const rsMau = p => p === 'PHÒNG CC' ? '#f1f5f9' : RS_M[Math.max(0, S.rules.findIndex(r => r.pos === p)) % RS_M.length];
+function vRaSoat() {
+  if (!S.months.size) return emptyState();
+  if (!S.rs) rsTai();
+  const B = rsBang(), X = S.rs || {}, n = S.sel.rsn || 6, d = S.sel.rsd || 'GM', loc = !!S.sel.rsl;
+  let h = `<style>.rs td,.rs th{text-align:center;font-size:13px;padding:4px 6px;white-space:nowrap}.rs td.rz-t{text-align:left;font-weight:700;position:sticky;left:0;background:var(--bg);z-index:1}.rs td.rz-c{display:table-cell;cursor:pointer;min-width:74px;border-left:1px solid var(--line)}.rs td.rz-noi{border-left-color:transparent}.rs .rz-k{font-size:11px;color:#475569;display:block;line-height:1.2}.rs .rz-tr{background:#fde047!important;font-weight:700}.rs .rz-q{box-shadow:inset 0 0 0 2px #dc2626}.rs .rz-h{box-shadow:inset 0 0 0 2px #f59e0b}.rs .rz-n{font-weight:700;color:#1d4ed8}.rs .rz-s{color:#7c3aed;font-style:italic}.rs td.rz-g{text-align:left;white-space:normal;min-width:180px;color:#b91c1c}.rs td.rz-d{background:#eef2ff;font-style:italic;border-left:2px solid #1e40af}.rs td.rz-xau{color:#b91c1c;font-weight:700}</style>`;
+  if (X.tai) h += `<section><h2>Chỗ app đọc sai so với lịch gốc</h2><p class="note">Đang đối chiếu lịch gốc ${RS_N} tháng gần nhất…</p></section>`;
+  else { const nap = `<button class="ghost" data-act="rs-nap" title="File .json bổ sung trạng thái, vị trí cho các tháng còn trống">📥 Nạp file bổ sung</button>`; const G = new Map(); for (const q of X.L || []) { if (!G.has(q.ym)) G.set(q.ym, []); G.get(q.ym).push(q); }
+    h += `<section><h2>Chỗ app đọc sai so với lịch gốc (${X.L?.length || 0})</h2>${X.L?.length ? `<div class="bar"><button class="pri" data-act="rs-sua">Sửa ${X.L.length} chỗ này</button><span class="small muted">App đọc lại mọi lịch gốc đã lưu trong ${RS_N} tháng gần nhất. Ô Anh đã sửa tay thì không đụng tới.</span><span class="sp"></span>${nap}</div><div class="tbl-wrap" style="max-height:300px"><table class="nofind"><thead><tr><th>Tháng</th><th>Nhân viên</th><th>Sửa thành</th></tr></thead><tbody>${[...G].sort((a, b) => b[0] - a[0]).map(([y, L]) => L.map((q, i) => `<tr>${i ? '' : `<td rowspan="${L.length}"><b>${ymLabel(y)}</b></td>`}<td>${esc(P(q.id).full)} <span class="small muted">${NHOM[P(q.id).dept]}</span></td><td>${esc(rsMoTa(q))}</td></tr>`).join('')).join('')}</tbody></table></div>` : `<div class="bar"><span class="note" style="margin:0">Số liệu khớp với lịch gốc.</span><span class="sp"></span>${nap}</div>`}${X.thieu?.length ? `<p class="small muted">Không có lịch gốc để đối chiếu: ${X.thieu.map(ymLabel).join(', ')}.</p>` : ''}</section>`; }
+  const R = B.R.filter(r => !loc || r.g.length);
+  h += `<section><h2>Bảng các tháng liền kề</h2>
+  <div class="bar"><label class="inline small">Nhóm <select data-rs="rsd">${[...DEPT_KEYS.filter(k => S.staff.some(p => p.dept === k && p.active !== false)), 'all'].map(k => `<option value="${k}" ${k === d ? 'selected' : ''}>${k === 'all' ? 'Tất cả' : NHOM[k]}</option>`).join('')}</select></label><label class="inline small">Số tháng <select data-rs="rsn">${[4, 6, 9, 12].map(k => `<option ${k === n ? 'selected' : ''}>${k}</option>`).join('')}</select></label><label class="inline small"><input type="checkbox" data-rs="rsl" ${loc ? 'checked' : ''}> Chỉ người cần xem lại</label><span class="sp"></span><button data-act="rs-xl">Xuất Excel</button></div>
+  <p class="small muted">Số cạnh tên vị trí là <b>tháng thứ mấy liền kề</b>. <span class="rs"><span class="rz-tr" style="padding:0 5px">?</span></span> trống, cần Anh cho biết (${B.T.trong} ô); viền đỏ: quá số tháng tối đa (${B.T.qua} người); viền cam: hai vị trí cùng tháng (${B.T.hai} người)${B.T.dd ? `; dự thảo trùng vị trí (${B.T.dd} người)` : ''}. <b>Bấm vào ô</b> để xem lịch gốc ghi gì và sửa.</p>
+  <div class="tbl-wrap"><table class="rs"><thead><tr><th>STT</th><th>Nhân viên</th>${B.Y.map(y => `<th>${ymLabel(y)}</th>`).join('')}<th>Dự thảo ${ymLabel(B.nx)}</th><th>Cần xem lại</th></tr></thead><tbody>
+  ${R.map((r, i) => `<tr><td>${i + 1}</td><td class="rz-t" title="${esc(r.p.full)}">${esc(r.p.full)}</td>${r.o.map(c => `<td class="rz-c${c.noi ? ' rz-noi' : ''}${c.trong ? ' rz-tr' : ''}${c.qua ? ' rz-q' : c.hai ? ' rz-h' : ''}" data-rsc="${esc(r.p.id)}~${c.y}" style="${c.ps.length ? 'background:' + rsMau(c.ps[0]) : ''}">${c.trong ? '?' : c.ps.map((q, j) => j ? `<span class="rz-k">+ ${esc(rsNgan(q))}</span>` : `${esc(rsNgan(q))}${c.run[0] > 1 ? ` <span class="rz-n">${c.run[0]}</span>` : ''}`).join('')}${c.st ? `<span class="rz-s${c.ps.length ? ' rz-k' : ''}">${esc(c.st)}</span>` : ''}</td>`).join('')}<td class="rz-d${r.dn.some(x => x.xau) ? ' rz-xau' : ''}">${r.dn.map(x => `${esc(rsNgan(x.q))}${x.x > 1 ? ' ' + x.x : ''}<span class="rz-k">${x.l ? 'gần nhất ' + ymLabel(x.l) : 'chưa làm'}</span>`).join('')}</td><td class="rz-g">${esc(r.g.join('; '))}</td></tr>`).join('')}</tbody></table></div></section>`;
+  return h;
+}
+function rsGoc(id, ym) { // lịch gốc ghi gì về người này
+  const R = S.rawC[ym]; if (!R || R === 'loading') return [];
+  const s = P(id).short.replace(/ [A-D]$/, ''), re = new RegExp(`(?<![A-ZĐÀ-Ỹ])${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-ZÀ-Ỹ])`), out = new Map();
+  for (const [k, t] of [['TRỰC 1', R.t1], ['TRỰC 2', R.t2]]) for (const [a, c, v] of t?.d || []) { const x = U(v && v.rt ? v.rt.map(z => z[0]).join('') : v); if (re.test(x)) { const m = `${k}: ${x.slice(0, 70)}`; out.set(m, (out.get(m) || 0) + 1); } }
+  return [...out].slice(0, 5).map(([m, n]) => m + (n > 1 ? ` (${n} lần)` : ''));
+}
+function rsO(td) {
+  if (!S.admin) return; const [id, y] = td.dataset.rsc.split('~'), ym = +y, M = S.months.get(ym); if (!M) return; cfClose();
+  let ps = M.a.filter(x => x[0] === id).map(x => x[1]), st = M.st?.[id] || ''; const goc = rsGoc(id, ym), all = sortPos([...new Set([...S.rules.map(r => r.pos), ...M.a.map(x => x[1])])]);
+  const pop = document.createElement('div'); pop.className = 'cf-pop'; pop.setAttribute('role', 'dialog'); pop.style.width = '320px'; document.body.appendChild(pop);
+  const ve = () => { pop.innerHTML = `<b>${esc(P(id).full)} · ${ymLabel(ym)}</b><span class="small muted">${goc.length ? 'Lịch gốc ghi:<br>' + goc.map(esc).join('<br>') : 'Không thấy tên trong lịch gốc.'}</span>
+   ${ps.map((p, i) => `<span class="inline">${esc(p)} <button class="ghost mini" data-x="${i}" aria-label="Bỏ">×</button></span>`).join('') || '<span class="small">Chưa có vị trí</span>'}
+   <select class="rs-p" aria-label="Thêm vị trí"><option value="">+ thêm vị trí</option>${all.filter(p => !ps.includes(p)).map(p => `<option>${esc(p)}</option>`).join('')}</select>
+   <label class="inline small">Trạng thái <select class="rs-s"><option value="">Đi làm</option>${[...new Set([...RS_STT, st].filter(Boolean))].map(x => `<option ${x === st ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select></label>
+   <div class="bar" style="margin:6px 0 0"><span class="sp"></span><button class="ghost mini" data-h>Hủy</button><button class="pri mini" data-ok>Lưu</button></div>`; };
+  ve(); const rc = td.getBoundingClientRect(); pop.style.top = Math.max(8, Math.min(rc.bottom + 4, innerHeight - pop.offsetHeight - 60)) + 'px'; pop.style.left = Math.max(8, Math.min(rc.left, innerWidth - 336)) + 'px';
+  pop.addEventListener('change', e => { if (e.target.matches('.rs-p') && e.target.value) { ps.push(e.target.value); ve(); } else if (e.target.matches('.rs-s')) st = e.target.value; });
+  pop.addEventListener('click', async e => {
+    e.stopPropagation(); const x = e.target.closest('[data-x]'); if (x) { ps.splice(+x.dataset.x, 1); ve(); return; }
+    if (e.target.closest('[data-h]')) return cfClose(); if (!e.target.closest('[data-ok]')) return;
+    const N = structuredClone(S.months.get(ym)); N.a = N.a.filter(z => z[0] !== id); for (const p of ps) N.a.push([id, p]); N.st = N.st || {}; if (st) N.st[id] = st; else delete N.st[id];
+    const by = N.sh?.[id]?.by; if (by) for (const p of ps) if (by[p] != null && by[p] < 5 && ps.length > 1) delete by[p]; // Anh xác nhận tay thì tính, không loại vì ít ca
+    (N.tay = N.tay || {})[id] = 1; cfClose(); if (await saveMonth(N)) toast(`Đã sửa ${P(id).short} ${ymLabel(ym)}.`); if (S.rs && !S.rs.tai) rsTinh(); render();
+  });
+}
+function xlRaSoat() {
+  if (typeof ExcelJS === 'undefined') { toast('Thư viện Excel chưa tải xong, Anh thử lại sau ít giây.'); return; }
+  const B = rsBang(), d = S.sel.rsd || 'GM', R = B.R.filter(r => !S.sel.rsl || r.g.length), wb = new ExcelJS.Workbook(), nc = B.Y.length + 4, F = (o = {}) => ({ name: 'Times New Roman', size: 11, ...o }), Bd = { style: 'thin', color: { argb: 'FF808080' } }, border = { top: Bd, left: Bd, bottom: Bd, right: Bd };
+  const ws = wb.addWorksheet('LIỀN KỀ', { views: [{ state: 'frozen', xSplit: 2, ySplit: 4 }], pageSetup: { paperSize: 9, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, printTitlesRow: '4:4' } });
+  ws.mergeCells(1, 1, 1, nc); ws.getCell(1, 1).value = `BẢNG RÀ SOÁT VỊ TRÍ CÁC THÁNG LIỀN KỀ${d === 'all' ? '' : ' · NHÓM ' + NHOM[d].toUpperCase()}`; ws.getCell(1, 1).font = F({ bold: true, size: 14 }); ws.getCell(1, 1).alignment = { horizontal: 'center' };
+  ws.mergeCells(2, 1, 2, nc); ws.getCell(2, 1).value = `Số trong ngoặc: tháng thứ mấy liền kề ở vị trí đó. Dấu ?: chưa rõ. Chữ đỏ: quá số tháng tối đa hoặc chưa nghỉ đủ. Xuất ngày ${new Date().toLocaleDateString('vi-VN')}.`; ws.getCell(2, 1).font = F({ italic: true, size: 10 }); ws.getCell(2, 1).alignment = { horizontal: 'center' };
+  const o = (r, c, v, x = {}) => { const z = ws.getCell(r, c); z.value = v; z.font = F(x.f); z.border = border; z.alignment = { horizontal: x.l ? 'left' : 'center', vertical: 'middle', wrapText: true }; if (x.m) z.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF' + x.m.slice(1).toUpperCase() } }; };
+  ['STT', 'Họ và tên', ...B.Y.map(ymLabel), 'Dự thảo ' + ymLabel(B.nx), 'Cần xem lại'].forEach((v, i) => o(4, i + 1, v, { f: { bold: true }, m: '#d9e1f2' }));
+  R.forEach((r, i) => { const k = 5 + i; o(k, 1, i + 1); o(k, 2, r.p.full, { l: 1 });
+    r.o.forEach((c, j) => o(k, 3 + j, c.trong ? '?' : [c.ps.map((q, t) => rsNgan(q) + (c.run[t] > 1 && !t ? ` (${c.run[t]})` : '')).join(' + '), c.st].filter(Boolean).join('\n'), { m: c.trong ? '#fde047' : c.ps.length ? rsMau(c.ps[0]) : '', f: c.qua ? { bold: true, color: { argb: 'FFFF0000' } } : {} }));
+    o(k, 3 + B.Y.length, r.dn.map(x => rsNgan(x.q) + (x.x > 1 ? ` (${x.x})` : '')).join(' + '), { f: { italic: true, ...(r.dn.some(x => x.xau) ? { color: { argb: 'FFFF0000' } } : {}) }, m: '#eef2ff' }); o(k, nc, r.g.join('; '), { l: 1 }); });
+  [6, 24, ...B.Y.map(() => 13), 16, 34].forEach((w, i) => ws.getColumn(i + 1).width = w);
+  pvOpen(wb, `Bảng rà soát vị trí các tháng liền kề khoa Gây mê Hồi sức${d === 'all' ? '' : ' nhóm ' + NHOM[d]} đến ${fname(B.last)}.xlsx`);
+}
+document.addEventListener('click', e => { const c = e.target.closest('[data-rsc]'); if (c) { rsO(c); return; } const b = e.target.closest('[data-act="rs-sua"],[data-act="rs-xl"],[data-act="rs-nap"]'); if (b) ({ 'rs-sua': rsSua, 'rs-xl': xlRaSoat, 'rs-nap': rsNap })[b.dataset.act](); });
+document.addEventListener('change', e => { const k = e.target.dataset?.rs; if (!k) return; S.sel[k] = k === 'rsn' ? +e.target.value : k === 'rsl' ? e.target.checked : e.target.value; render(); });
+
+/* File bổ sung {app:'gmhs-rasoat', ds:[{d,t,tu,den,st|pos}], codinh:[{d,t,pos}]}: điền các tháng còn trống, đánh dấu người làm cố định */
+function rsNap() {
+  const i = document.createElement('input'); i.type = 'file'; i.accept = '.json'; i.id = 'rsFile'; i.hidden = true; document.body.appendChild(i);
+  i.onchange = async () => { const f = i.files[0]; i.remove(); if (!f) return; let D; try { D = JSON.parse(await f.text()); } catch (e) { } if (D?.app !== 'gmhs-rasoat') return toast('Đây không phải file bổ sung của thẻ Rà soát liền kề.'); await rsNapDL(D); };
+  i.click();
+}
+async function rsNapDL(D) {
+  const tim = x => S.staff.find(p => p.dept === x.d && tight(p.short) === tight(x.t)), viec = [], bo = [], sai = [];
+  for (const x of D.ds || []) { const p = tim(x); if (!p) { sai.push(x.t); continue; } for (let y = x.tu; y <= x.den; y = ymAdd(y, 1)) { const M = S.months.get(y); if (!M) continue; if (M.a.some(z => z[0] === p.id) || (M.st?.[p.id] && M.st[p.id] !== x.st)) { bo.push(`${p.short} ${ymLabel(y)}`); continue; } if (!x.pos && M.st?.[p.id] === x.st) continue; viec.push({ y, p, x }); } }
+  const cd = (D.codinh || []).map(x => ({ p: tim(x), pos: x.pos })).filter(x => x.p && !(S.rot?._cd || []).some(z => z.id === x.p.id && z.pos === x.pos));
+  if (!viec.length && !cd.length) return toast('File này đã nạp rồi, không có gì mới.');
+  const G = new Map(); for (const v of viec) { const k = `${v.p.full}: ${v.x.pos || v.x.st}`; G.set(k, [...(G.get(k) || []), ymLabel(v.y)]); }
+  if (!(await ask(`Bổ sung ${[...G].map(([k, y]) => `${k} ${y.join(', ')}`).join('; ')}${cd.length ? `${viec.length ? '. ' : ''}Làm cố định, bỏ khỏi các vòng xoay khác: ${cd.map(x => `${x.p.full} (${x.pos})`).join('; ')}` : ''}.${bo.length ? ` Bỏ qua tháng đã có dữ liệu: ${bo.join(', ')}.` : ''}`))) return;
+  for (const y of [...new Set(viec.map(v => v.y))]) { const M = structuredClone(S.months.get(y)); M.st = M.st || {}; M.tay = M.tay || {}; for (const v of viec.filter(v => v.y === y)) { if (v.x.pos) M.a.push([v.p.id, v.x.pos]); else M.st[v.p.id] = v.x.st; M.tay[v.p.id] = 1; } if (!(await saveMonth(M))) return toast('Chưa lưu được, Anh thử lại.'); }
+  if (cd.length) { S.rot = S.rot || {}; S.rot._cd = S.rot._cd || []; for (const x of cd) { S.rot._cd.push({ id: x.p.id, pos: x.pos }); for (const k of Object.keys(S.rot)) if (k[0] !== '_' && S.rot[k]?.ds && rkSplit(k)[0] !== x.pos) S.rot[k].ds = S.rot[k].ds.filter(z => z.id !== x.p.id); } if (await saveRot()) S.rotSaved = structuredClone(S.rot); }
+  if (S.rs && !S.rs.tai) rsTinh(); toast(`Đã bổ sung ${viec.length} ô${sai.length ? '; không thấy trong danh sách: ' + sai.join(', ') : ''}.`); render();
+}
+
+/* ---------- Sửa tên chuẩn: sửa thẳng tên trong lịch đã tải lên rồi tính lại thống kê tháng đó ---------- */
+const TC_TEN = { 'BS|THANH A': 'THÀNH A', 'DC|PHƯỚC': 'NG.PHƯỚC' };
+const tcTen = p => TC_TEN[p.dept + '|' + p.short] || p.short;
+const tcCot = c => { let s = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26)) s = String.fromCharCode(65 + (c - 1) % 26) + s; return s; };
+const tcRe = g => new RegExp('(?<![A-ZĐÀ-Ỹ0-9.])' + g.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+') + '(?![A-ZĐÀ-Ỹ])(?! *[A-D](?![A-ZĐÀ-Ỹ]))', 'gi');
+const tcChu = v => v && v.rt ? v.rt.map(x => x[0]).join('') : String(v ?? '');
+const tcTrung = p => S.staff.some(q => q.active !== false && q.dept !== p.dept && tight(tcTen(q)) === tight(tcTen(p)));
+function tcDoc(ym) { // mọi chỗ ghi tên trong lịch gốc: ô nào, đang ghi gì, app hiểu là ai
+  const R = S.rawC[ym]; if (!R || R === 'loading') return null;
+  const a = rsRows(R.t1), b = rsRows(R.t2), t1 = a && isTruc1(a) ? parseTruc1(a) : null, t2 = b && isTruc2(b) ? parseTruc2(b) : null; if (!t1 && !t2) return null;
+  const kI = x => 'I' + [x.pos, x.dept || '', x.raw].join('|'), kS = x => 'S' + [x.status, x.dept || '', x.raw].join('|');
+  for (const x of [...(t1?.shifts || []), ...(t1?.notes || []), ...(t2?.items || []), ...(t2?.statuses || [])]) x.goc = x.raw;
+  const nhan = new Map(); for (const x of t2?.items || []) nhan.set(kI(x), x); for (const x of t2?.statuses || []) nhan.set(kS(x), x);
+  const stGoc = [...(t1?.notes || [])], shGoc = [...(t1?.shifts || [])]; bdDoc(t1, t2, a, b);
+  const D = assembleMonth({ t1, t2, staff: S.staff, alias: S.alias });
+  const pI = (pos, dept, raw) => D.rows.find(r => r.pos === pos && (r.dept || '') === (dept || '') && tight(r.raw) === tight(raw))?.pid || matchName(raw, dept, S.staff, S.alias).pid || null;
+  const pS = (st, dept, raw) => D.st.find(r => r.status === st && tight(r.raw) === tight(raw))?.pid || matchName(raw, dept, S.staff, S.alias).pid || null;
+  const G = new Map(), them = (sh, r, c, goc, dept, pid, noi, st) => { const k = [sh, noi, goc, pid || '', st || ''].join('~'); if (!G.has(k)) G.set(k, { k, sh, goc, dept, pid, noi, st, o: [] }); const g = G.get(k); if (!g.o.some(x => x[0] === r && x[1] === c)) g.o.push([r, c]); };
+  if (t1) {
+    const h = a.findIndex(r => r.slice(0, 3).some(c => U(c) === 'NGÀY')), dc = a[h].slice(0, 3).findIndex(c => U(c) === 'NGÀY'), cp = new Map(t1.cols.map(c => [c.c, c])), theo = new Map();
+    for (const s of shGoc) { const k = s.col + '|' + s.goc; if (!theo.has(k)) theo.set(k, s); }
+    for (let r = h + 2; r < a.length; r++) { const d0 = a[r][dc]; if (U(d0) && !/^\d{1,2}$/.test(String(d0).trim())) break;
+      for (const [, s] of theo) { const v = a[r][s.col]; if (!v || !splitNames(v).includes(s.goc)) continue; const c = cp.get(s.col); them('t1', r, s.col, s.goc, c.dept, pI(c.pos, c.dept, s.raw), 'TRỰC 1 · ' + (c.pos || c.label)); } }
+    a.forEach((row, r) => row.forEach((v, c) => { if (/HỌC\s*:|THAI SẢN\s*:/.test(U(v))) for (const n of stGoc) if (t1.notes.includes(n) && tcRe(n.goc).test(U(v))) them('t1', r, c, n.goc, n.dept, pS(n.status, n.dept, n.raw), 'TRỰC 1 · ' + n.status, n.status); }));
+    if (t1.notes.some(n => n.raw === 'C.BẢO' && n.goc !== 'C.BẢO')) a.forEach((row, r) => row.forEach((v, c) => { if (/BS HỌC\s*:/.test(U(v)) && /CHÍ BẢO/.test(U(v))) them('t1', r, c, 'CHÍ BẢO', 'BS', pS('Đi học', 'BS', 'C.BẢO'), 'TRỰC 1 · Đi học', 'Đi học'); }));
+  }
+  if (t2) { // từng ô của TRỰC 2: bỏ trống ô đó rồi so để biết ô ghi những ai
+    const dem = X => { const m = new Map(); for (const x of X.items) m.set(kI(x), (m.get(kI(x)) || 0) + 1); for (const x of X.statuses) m.set(kS(x), (m.get(kS(x)) || 0) + 1); return m; }, goc = dem(parseTruc2(b));
+    b.forEach((row, r) => row.forEach((v, c) => { if (typeof v !== 'string' || !v.trim() || !/[A-ZĐÀ-Ỹ]{2}/.test(v)) return; row[c] = null; let m; try { m = dem(parseTruc2(b)); } catch (e) { m = null; } row[c] = v; if (!m) return;
+      for (const [k, n] of goc) if ((m.get(k) || 0) < n) { const x = nhan.get(k); if (!x || !tcRe(x.goc).test(v)) continue; if (k[0] === 'S') them('t2', r, c, x.goc, x.dept, pS(x.status, x.dept, x.raw), 'TRỰC 2 · ' + x.status, x.status); else them('t2', r, c, x.goc, x.dept, pI(x.pos, x.dept, x.raw), 'TRỰC 2 · ' + x.pos); } })); }
+  const tieu = []; for (const [sh, X] of [['t1', a], ['t2', b]]) (X || []).slice(0, 3).forEach((row, r) => row.forEach((v, c) => { if (/BỆNH VIỆN.*BÌNH ĐỊ?I?NH/.test(U(v)) && ym >= 202508) tieu.push({ k: sh + '~tieu', sh, goc: String(v), tieu: 'BỆNH VIỆN ĐA KHOA TRUNG TÂM TỈNH GIA LAI', noi: (sh === 't1' ? 'TRỰC 1' : 'TRỰC 2') + ' · tên bệnh viện', o: [[r, c]] }); }));
+  return { L: [...G.values(), ...tieu], tong: G.size };
+}
+function tcCan(ym) { // những chỗ chưa chuẩn hoặc chưa rõ là ai
+  const D = tcDoc(ym); if (!D) return null;
+  const out = []; for (const g of D.L) {
+    if (g.tieu) { out.push({ ...g, moi: g.tieu }); continue; }
+    if (!g.pid && / /.test(g.goc.trim()) && g.goc.trim().split(/ +(?=[A-ZĐÀ-Ỹ]{2})/).every(w => matchName(w, g.dept, S.staff, S.alias).pid)) continue; // nhiều tên trong một ô, app đã tách được
+    if (!g.pid) { out.push({ ...g, moi: '' }); continue; }
+    const s = tcTen(P(g.pid)); if (tight(g.goc) === tight(s) || tight(g.goc) === tight(s + 'A') || tight(g.goc) === tight(P(g.pid).dept + s)) continue;
+    out.push({ ...g, moi: g.pid });
+  }
+  return { L: out.sort((x, y) => (!!x.moi - !!y.moi) || x.noi.localeCompare(y.noi, 'vi')), tong: D.tong };
+}
+const tcChon = (ym, g) => (S.tc?.[ym] || {})[g.k] ?? g.moi;
+const tcMoi = (g, v) => { if (g.tieu) return v === 'giu' ? '' : g.tieu; if (!v || v === 'giu') return ''; const p = P(v), s = tcTen(p); return g.st && !g.pid && tcTrung(p) ? p.dept + ' ' + s : s; };
+function vTenChuan() {
+  if (!S.months.size) return emptyState();
+  const Y = rsThang().reverse(), ym = Y.includes(S.sel.tcy) ? S.sel.tcy : Y[0]; S.sel.tcy = ym;
+  let h = `<section><h2>Sửa tên trong lịch theo tên chuẩn</h2><div class="bar"><label class="inline small">Tháng <select data-tc="ym">${Y.map(y => `<option value="${y}" ${y === ym ? 'selected' : ''}>${ymLabel(y)}</option>`).join('')}</select></label>`;
+  const R = S.rawC[ym]; if (R === undefined) rawLoad(ym).then(async () => { for (let i = 0; i < 80 && S.rawC[ym] === 'loading'; i++) await new Promise(r => setTimeout(r, 100)); if (S.view === 'ten-chuan') render(); });
+  if (R === undefined || R === 'loading') return h + '</div><p class="note">Đang mở lịch gốc…</p></section>';
+  const X = tcCan(ym); if (!X) return h + `</div><p class="note">${ymLabel(ym)} chưa lưu lịch gốc. Anh bấm "Tải lịch tháng lên" và chọn file của tháng này.</p></section>`;
+  const M = S.months.get(ym), sua = X.L.filter(g => tcMoi(g, tcChon(ym, g))), chua = X.L.filter(g => !g.tieu && !tcChon(ym, g)), K = S.tcKq?.ym === ym ? S.tcKq : null, ct = R.ct || [];
+  h += `<span class="sp"></span>${sua.length ? `<button class="pri" data-act="tc-sua">Sửa ${sua.length} tên và tính lại thống kê</button>` : ''}<button data-act="tc-xl">Xuất Excel lịch này</button>${ct.length ? '<button class="ghost" data-act="tc-hoan">Hoàn lại tên cũ</button>' : ''}</div>
+  <p class="small muted">App lấy lịch ${ymLabel(ym)} đã tải lên, chỉ ra tên ghi chưa đúng danh mục. Bấm sửa thì tên trong lịch (bản xem và bản xuất Excel) đổi theo, thống kê tháng này tính lại ngay, không phải tải lại file.</p>`;
+  if (K) h += `<p class="note">Đã sửa ${K.o} ô. ${K.L.length ? `Thống kê đổi ${K.L.length} chỗ: ${K.L.map(esc).join('; ')}.` : 'Thống kê không đổi, vì app đã hiểu đúng những người này.'}</p>`;
+  if (!X.L.length) h += `<p class="note">Mọi tên trong lịch ${ymLabel(ym)} đã đúng tên chuẩn.</p>`;
+  else h += `<div class="tbl-wrap"><table class="nofind"><thead><tr><th>Chỗ ghi</th><th>Ô trong Excel</th><th>Đang ghi</th><th>App hiểu là</th><th>Sửa thành</th></tr></thead><tbody>${X.L.map(g => { const v = tcChon(ym, g), o = g.o.map(x => tcCot(x[1]) + (x[0] + 1)), ds = S.staff.filter(p => p.active !== false || p.id === g.pid).sort((x, y) => ((y.dept === g.dept) - (x.dept === g.dept)) || byDeptName(x, y));
+    return `<tr${!g.tieu && !v ? ' style="background:#fef9c3"' : ''}><td>${esc(g.noi)}</td><td class="small" title="${esc(o.join(', '))}">${esc(o.slice(0, 4).join(', '))}${o.length > 4 ? ` và ${o.length - 4} ô nữa` : ''}</td><td><b style="color:#b91c1c">${esc(g.goc)}</b></td><td>${g.tieu ? '' : g.pid ? esc(P(g.pid).full) : '<b>Chưa rõ, Anh chọn</b>'}</td><td>${g.tieu ? `<label class="inline"><input type="checkbox" data-tc="tieu" data-k="${esc(g.k)}" ${v === 'giu' ? '' : 'checked'}> ${esc(g.tieu)}</label>` : `<select data-tc="ten" data-k="${esc(g.k)}" aria-label="Sửa ${esc(g.goc)} thành"><option value="">— chọn người —</option><option value="giu" ${v === 'giu' ? 'selected' : ''}>Giữ nguyên</option>${ds.map(p => `<option value="${esc(p.id)}" ${v === p.id ? 'selected' : ''}>${esc(tcTen(p))} · ${esc(p.full)} (${NHOM[p.dept]})</option>`).join('')}</select>`}</td></tr>`; }).join('')}</tbody></table></div>${chua.length ? `<p class="small" style="color:#92400e"><b>${chua.length} tên chưa rõ là ai</b> (dòng vàng): Anh chọn người, app mới tính được.</p>` : ''}`;
+  h += '</section>';
+  const co = new Set(M.a.map(x => x[0])), thieu = S.staff.filter(p => p.active !== false && !co.has(p.id) && !M.st?.[p.id]).sort(byDeptName);
+  h += `<section><h2>Người không có tên trong lịch ${ymLabel(ym)} (${thieu.length})</h2>${thieu.length ? `<p class="small muted">Bấm vào tên để ghi vị trí hoặc lý do nghỉ.</p><div class="chips">${thieu.map(p => `<button class="ghost mini" data-rsc="${esc(p.id)}~${ym}">${esc(p.full)} (${NHOM[p.dept]})</button>`).join(' ')}</div>` : '<p class="note">Đủ, không thiếu ai.</p>'}</section>`;
+  h += `<section><h2>Danh mục tên chuẩn</h2><div class="tbl-wrap" style="max-height:420px"><table><thead><tr><th>Nhóm</th><th>Họ và tên</th><th>Tên ghi trên lịch</th><th>Dễ nhầm với</th></tr></thead><tbody>${S.staff.filter(p => p.active !== false).sort(byDeptName).map(p => { const g = tight(tcTen(p)).replace(/[AB]$/, ''), n = S.staff.filter(q => q !== p && q.active !== false && q.dept === p.dept && (tight(tcTen(q)).replace(/[AB]$/, '') === g && / [AB]$/.test(tcTen(p)) || (p.dept === 'BS' && /BẢO$/.test(p.short) && /BẢO$/.test(q.short)) || (/PHƯỚC$/.test(p.short) && /PHƯỚC$/.test(q.short)))); return `<tr${n.length ? ' style="background:#fef9c3"' : ''}><td>${NHOM[p.dept]}</td><td>${esc(p.full)}</td><td><b>${esc(tcTen(p))}</b></td><td>${n.map(q => `${esc(tcTen(q))} (${esc(q.full)})`).join(', ')}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+  return h;
+}
+function tcGhi(M, ct, sh) { // áp danh sách sửa [trang, dòng, cột, cũ, mới] vào bản lịch
+  let n = 0; for (const x of ct) if (x[0] === sh) { const o = M.d.find(z => z[0] === x[1] && z[1] === x[2]); if (o && tcChu(o[2]).trim() === tcChu(x[3]).trim()) { o[2] = structuredClone(x[4]); n++; } } return n;
+}
+async function tcLuu(ym, raw, ct) { // lưu lịch rồi tính lại số liệu tháng, giữ ô đã sửa tay
+  const M0 = S.months.get(ym), cu = S.rawC[ym]; raw.ct = ct; S.rawC[ym] = raw; const N = rsDoc(ym, 1); if (!N) { S.rawC[ym] = cu; toast('Không đọc lại được lịch này.'); return null; }
+  const M = structuredClone(M0), tay = M0.tay || {}, k = x => x.join('|'), nk = new Set(N.a.map(k));
+  M.a = N.a.filter(x => !tay[x[0]]); M.st = { ...N.st }; M.sh = { ...N.sh }; M.u = [...N.u]; if (N.coc) M.coc = N.coc;
+  for (const id of Object.keys(tay)) { M.a.push(...M0.a.filter(x => x[0] === id)); if (M0.st?.[id]) M.st[id] = M0.st[id]; else delete M.st[id]; if (M0.sh?.[id]) M.sh[id] = M0.sh[id]; }
+  for (const x of M0.a) if (!nk.has(k(x)) && !tay[x[0]]) { const i = M.u.findIndex(u => u.pos === x[1] && (u.cands || []).includes(x[0])); if (i >= 0) { M.u.splice(i, 1); M.a.push(x); } } // tên Anh đã chọn người trước đây
+  for (const [id, s] of Object.entries(M0.st || {})) if (!M.st[id]) { const i = M.u.findIndex(u => u.status === s && (u.cands || []).includes(id)); if (i >= 0) { M.u.splice(i, 1); M.st[id] = s; } }
+  if (!(await rawSave(ym, raw, cu.file))) { S.rawC[ym] = cu; toast('Chưa lưu được, Anh thử lại.'); return null; }
+  if (!(await saveMonth(M))) { toast('Đã sửa lịch nhưng chưa lưu được thống kê, Anh bấm sửa lại lần nữa.'); return null; }
+  const ds = (X, Y) => { const s = new Set(Y.a.map(k)); return X.a.filter(x => !s.has(k(x))); }, L = [];
+  for (const id of new Set([...ds(M0, M), ...ds(M, M0)].map(x => x[0]))) { const b = ds(M0, M).filter(x => x[0] === id).map(x => x[1]), t = ds(M, M0).filter(x => x[0] === id).map(x => x[1]); L.push(`${P(id).full}: ${b.length ? 'bỏ ' + rsVt(b) : ''}${b.length && t.length ? ', ' : ''}${t.length ? 'thêm ' + rsVt(t) : ''}`); }
+  for (const id of new Set([...Object.keys(M0.st || {}), ...Object.keys(M.st)])) if ((M0.st?.[id] || '') !== (M.st[id] || '')) L.push(`${P(id).full}: ${M.st[id] ? 'ghi ' + M.st[id] : 'bỏ ' + M0.st[id]}`);
+  S.rs = null; S._dup = null; return L;
+}
+async function tcSua() {
+  const ym = S.sel.tcy, X = tcCan(ym); if (!X) return; const L = X.L.map(g => [g, tcMoi(g, tcChon(ym, g))]).filter(x => x[1]); if (!L.length) return;
+  const nO = new Set(L.flatMap(([g]) => g.o.map(o => g.sh + o.join()))).size;
+  if (!(await ask(`Sửa ${L.length} tên ở ${nO} ô trong lịch ${ymLabel(ym)}, rồi tính lại thống kê tháng này? Có nút "Hoàn lại tên cũ" nếu cần.`))) return;
+  const R = S.rawC[ym], raw = { t1: structuredClone(R.t1), t2: structuredClone(R.t2), file: R.file }, ct = structuredClone(R.ct || []);
+  for (const [g, moi] of L) for (const [r, c] of g.o) {
+    const o = raw[g.sh].d.find(z => z[0] === r + 1 && z[1] === c + 1); if (!o) continue; const cu = structuredClone(o[2]), thay = s => g.tieu ? moi : s.replace(tcRe(g.goc), moi);
+    if (o[2] && o[2].rt) { if (g.tieu) o[2] = moi; else { o[2].rt = o[2].rt.map(x => [thay(x[0]), x[1]]); if (tcChu(o[2]) === tcChu(cu)) o[2] = thay(tcChu(cu)); } } else o[2] = thay(String(o[2]));
+    if (tcChu(o[2]) === tcChu(cu)) continue; const x = ct.find(z => z[0] === g.sh && z[1] === r + 1 && z[2] === c + 1); if (x) x[4] = structuredClone(o[2]); else ct.push([g.sh, r + 1, c + 1, cu, structuredClone(o[2])]);
+  }
+  const kq = await tcLuu(ym, raw, ct); if (kq) { S.tcKq = { ym, o: nO, L: kq }; if (S.tc) delete S.tc[ym]; toast(`Đã sửa tên trong lịch ${ymLabel(ym)}.`); } render(); scrollTo(0, 0);
+}
+async function tcHoan() {
+  const ym = S.sel.tcy, R = S.rawC[ym]; if (!R?.ct?.length || !(await ask(`Trả ${R.ct.length} ô của lịch ${ymLabel(ym)} về tên ghi ban đầu và tính lại thống kê?`))) return;
+  const raw = { t1: structuredClone(R.t1), t2: structuredClone(R.t2), file: R.file }; for (const sh of ['t1', 't2']) if (raw[sh]?.d) tcGhi(raw[sh], R.ct.map(x => [x[0], x[1], x[2], x[4], x[3]]), sh);
+  const kq = await tcLuu(ym, raw, []); if (kq) { S.tcKq = null; toast('Đã hoàn lại tên cũ.'); } render();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="tc-sua"],[data-act="tc-xl"],[data-act="tc-hoan"]'); if (!b) return; if (b.dataset.act === 'tc-sua') tcSua(); else if (b.dataset.act === 'tc-hoan') tcHoan(); else { S.sel.lctM = S.sel.tcy; xlLichCT(); } });
+document.addEventListener('change', e => { const t = e.target, k = t.dataset?.tc; if (!k) return; if (k === 'ym') S.sel.tcy = +t.value; else { S.tc = S.tc || {}; const m = S.tc[S.sel.tcy] = S.tc[S.sel.tcy] || {}; m[t.dataset.k] = k === 'tieu' ? (t.checked ? 'sua' : 'giu') : t.value; } render(); });
+
 /* ---------- Cấu hình xoay vòng một vị trí (mặc định KIỂM SOÁT DỤNG CỤ) ---------- */
 /* S.rot[pos] = { ds:[{id,n}], ovr:[{ym,id,n,ly}], h } · ds: thứ tự vòng, n tháng mỗi lượt · ovr: đột xuất (kỷ luật, tăng cường) chiếm tháng, người sau tự lùi */
 const saveRot = () => save('cfg/rot', { map: S.rot, at: new Date().toISOString() });
@@ -85386,7 +85717,7 @@ function rotPlan(key) {
   const from = past.length ? past[Math.max(0, past.length - 6)] : now;
   for (let y = from; y < now; y = ymAdd(y, 1)) { const x = H.get(y); out.push({ ym: y, ids: x ? x.ids : [], st: x ? 'ct' : 'trong', note: x ? '' : 'Chưa có lịch' }); }
   const runAt = (id, y) => { let c = 0; for (let z = y; H.get(z)?.ids.includes(id); z = ymAdd(z, -1)) c++; return c; };
-  let hold = [], ptr = -1; // hold: [{id,left}]
+  let hold = [], ptr = -1, vuot = []; // hold: [{id,left}]
   const lp = past[past.length - 1];
   if (lp && lp === ymAdd(now, -1)) {
     hold = H.get(lp).ids.map(id => ({ id, left: nOf(id) - runAt(id, lp) }));
@@ -85395,8 +85726,16 @@ function rotPlan(key) {
   } else if (lp) {
     const j = H.get(lp).ids.map(id => act.findIndex(a => a.id === id)).filter(x => x >= 0); ptr = j.length ? Math.max(...j) : -1;
   }
+  // Bị vượt lượt: đứng TRƯỚC người vừa làm trong thứ tự vòng mà lần làm gần nhất lại cũ hơn (hoặc chưa làm) → gọi trước, không chờ hết vòng
+  const noLuot = new Set(), daBu = new Map(); let soLuot = 0; const truoc = (id, y) => { let l = 0; for (const z of hy) if (z < y && z > l && H.get(z).ids.includes(id)) l = z; return l; };
+  const ghiNo = (j, prev) => { if (prev && k === 1) for (let i = 0; i < j; i++) if ((lastOf.get(act[i].id) || 0) < prev) noLuot.add(act[i].id); };
+  if (ptr >= 0 && lp) { const id = act[ptr].id; ghiNo(ptr, truoc(id, ymAdd(lp, 1 - Math.max(1, runAt(id, lp))))); }
   const skipAt = (id, y) => (C.skip || []).some(z => z.id === id && z.ym === y);
-  const nextFree = (taken, y) => { for (let s = 1; s <= act.length; s++) { const j = (ptr + s) % act.length; if (!taken.has(act[j].id) && !rotAway(act[j].id, y) && !skipAt(act[j].id, y)) { ptr = j; return act[j].id; } } return null; };
+  const nextFree = (taken, y) => {
+    for (const a of act) if (noLuot.has(a.id) && !taken.has(a.id) && !rotAway(a.id, y) && !skipAt(a.id, y) && !(rest && lastOf.get(a.id) && ymIdx(y) - ymIdx(lastOf.get(a.id)) < rest)) { noLuot.delete(a.id); vuot.push(a.id); daBu.set(a.id, ++soLuot); return a.id; }
+    for (let s = 1; daBu.size && s <= act.length; s++) { const id = act[(ptr + s) % act.length].id; if (!daBu.has(id)) break; if (soLuot - daBu.get(id) < act.length / 2) ptr = (ptr + 1) % act.length, s--; daBu.delete(id); } // vừa làm bù xong thì vòng đi qua, không xếp liền lượt nữa
+    soLuot++;
+    for (let s = 1; s <= act.length; s++) { const j = (ptr + s) % act.length; if (!taken.has(act[j].id) && !rotAway(act[j].id, y) && !skipAt(act[j].id, y)) { ptr = j; return act[j].id; } } return null; };
   const end = ymAdd(now, (C.h || 12) - 1);
   for (let y = now; y <= end; y = ymAdd(y, 1)) {
     const pin = !H.get(y) && C.pin?.[y]?.length ? C.pin[y] : null, x = H.get(y) || (pin ? { ids: pin } : null), ovs = C.ovr.filter(o => o.ym <= y && y < ymAdd(o.ym, o.n || 1));
@@ -85405,7 +85744,8 @@ function rotPlan(key) {
     if (x) {
       ids = x.ids; st = pin ? 'pin' : 'lich'; note = pin ? 'Dự thảo đã chốt' : 'Theo lịch tháng đã nạp/lập';
       hold = ids.map(id => hold.find(h => h.id === id) || { id, left: nOf(id), nw: 1 });
-      for (const h of hold) if (h.nw) { const j = act.findIndex(a => a.id === h.id); if (j >= 0) ptr = j; delete h.nw; }
+      for (const h of hold) if (h.nw) { const j = act.findIndex(a => a.id === h.id); if (j >= 0) { ptr = j; ghiNo(j, lastOf.get(h.id) || 0); } delete h.nw; }
+      for (const id of ids) noLuot.delete(id);
     } else {
       const gone = hold.filter(h => !ovs.some(o => o.id === h.id) && (rotAway(h.id, y) || skipAt(h.id, y))); hold = hold.filter(h => !gone.includes(h));
       if (gone.length) note = gone.map(h => `${P(h.id).short} ${(rotAway(h.id, y) || 'được bỏ ra').toLowerCase()}`).join('; ') + ', người kế tiếp thay. ';
@@ -85415,6 +85755,7 @@ function rotPlan(key) {
       const taken = new Set(hold.map(h => h.id));
       while (hold.length < k && act.length > taken.size) { const id = nextFree(taken, y); if (!id) break; taken.add(id); hold.push({ id, left: nOf(id) }); }
       ids = hold.map(h => h.id); st = ovs.length ? 'ovr' : 'du';
+      if (vuot.length) { note += vuot.map(id => P(id).short).join(', ') + ' đứng trước trong vòng nhưng chưa tới lượt, được xếp trước. '; vuot = []; }
       if (ovs.length) note += 'Đột xuất: ' + ovs.map(o => P(o.id).short + (o.ly ? ' (' + o.ly + ')' : '')).join('; ') + '. Người kế tiếp lùi lại.';
       else if (!act.length) note += 'Chưa chọn người tham gia vòng';
       const warn = ids.filter(id => { const l = lastOf.get(id); return l && rest && ymIdx(y) - ymIdx(l) > 1 && ymIdx(y) - ymIdx(l) < rest; });
@@ -86006,13 +86347,13 @@ function rawTrim(rows) {
 S.rawC = S.rawC || {};
 async function rawSave(ym, raw, file) {
   S.rawC[ym] = raw;
-  return save('raw/' + ym, { ym, t1: JSON.stringify(raw.t1 || []), t2: JSON.stringify(raw.t2 || []), file: file || '', at: new Date().toISOString() });
+  return save('raw/' + ym, { ym, t1: JSON.stringify(raw.t1 || []), t2: JSON.stringify(raw.t2 || []), ct: JSON.stringify(raw.ct || []), file: file || '', at: new Date().toISOString() });
 }
 async function rawLoad(ym) {
   if (S.rawC[ym] !== undefined) return;
   S.rawC[ym] = 'loading';
   let v = null;
-  try { if (S.db) { const d = await S.db.doc('raw/' + ym).get(); if (d.exists) { const x = d.data(); v = { t1: JSON.parse(x.t1 || '[]'), t2: JSON.parse(x.t2 || '[]'), file: x.file } ; } } } catch (e) { }
+  try { if (S.db) { const d = await S.db.doc('raw/' + ym).get(); if (d.exists) { const x = d.data(); v = { t1: JSON.parse(x.t1 || '[]'), t2: JSON.parse(x.t2 || '[]'), ct: JSON.parse(x.ct || '[]'), file: x.file } ; } } } catch (e) { }
   if (!v) { // bản lịch gốc đóng gói sẵn trong app (các tháng đã nạp trước đây)
     try { const B = window.__RAW || await (rawLoad.b || (rawLoad.b = fetch('raw.json').then(r => r.ok ? r.json() : {}).catch(() => ({})))); if (B[ym]) v = B[ym]; } catch (e) { }
   }
@@ -86049,7 +86390,8 @@ function vLichCT() {
   if (R === 'loading' || R === undefined) return h + '<p class="small muted">Đang tải lịch…</p></section>';
   const rows = R ? (tab === 't1' ? R.t1 : R.t2) : null;
   const Z = S.sel.lctZ || 100, zb = `<div class="bar lct-zoom" role="toolbar" aria-label="Phóng to, thu nhỏ"><span class="small">Phóng to</span><button class="ghost mini" data-act="py-lctz" data-k="-" aria-label="Thu nhỏ">−</button><input type="range" min="40" max="250" step="10" value="${Z}" data-ch="pylctz" aria-label="Mức phóng" style="width:160px"><button class="ghost mini" data-act="py-lctz" data-k="+" aria-label="Phóng to">+</button><b class="lct-zn" style="min-width:48px;text-align:center">${Z}%</b><button class="ghost mini" data-act="py-lctz" data-k="100">100%</button><button class="ghost mini" data-act="py-lctz" data-k="fit" title="Thu vừa chiều ngang khung xem">Vừa khung</button><button class="mini" data-act="py-lctfs" title="Xem toàn màn hình, bấm Esc để thoát">⛶ Toàn màn hình</button></div>`;
-  if (rows && rows.v === 2) return h + zb + `<div class="tbl-wrap scroll fmt-wrap" id="lctBox" style="max-height:74vh"><div class="lct-z" style="zoom:${Z / 100}">${fmtHtml(rows)}</div></div>${rows.part ? '<p class="small muted">Tháng này nạp từ file .xls nên app chỉ giữ được gộp ô, độ rộng cột, màu nền; font và viền theo mặc định.</p>' : ''}</section>`;
+  if (rows?.part) h += `<p class="note warn" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span>Lịch ${ymLabel(ym)} lưu từ file .xls bằng bản app cũ nên <b>thiếu phông chữ, chữ đậm, đường viền</b>.${S.admin ? ' Anh chọn lại đúng file đó, app chỉ bổ sung định dạng, không đổi số liệu thống kê.' : ''}</span>${S.admin ? `<label class="tet-up">📎 Lấy định dạng từ file gốc<input type="file" id="lctDD" data-k="${ym}" accept=".xls,.xlsx" class="hide"></label>` : ''}</p>` + TET_CSS;
+  if (rows && rows.v === 2) return h + zb + `<div class="tbl-wrap scroll fmt-wrap" id="lctBox" style="max-height:74vh"><div class="lct-z" style="zoom:${Z / 100}">${fmtHtml(rows)}</div></div></section>`;
   if (rows && rows.length) {
     const W = Math.max(...rows.map(r => r.length));
     const CL = c => { let x = ''; for (c++; c > 0; c = Math.floor((c - 1) / 26)) x = String.fromCharCode(65 + (c - 1) % 26) + x; return x; };
@@ -86116,9 +86458,113 @@ function fmtFromExcelJS(ws) {
   const w = [], hc = [], h = {}, hr = [];
   for (let c = 1; c <= C; c++) { const k = ws.getColumn(c); w.push(+(k.width || 9).toFixed(2)); if (k.hidden) hc.push(c); }
   for (let r = 1; r <= R; r++) { const x = ws.getRow(r); if (x.height) h[r] = +x.height.toFixed(2); if (x.hidden) hr.push(r); }
-  const ps = ws.pageSetup || {}, pg = {}; for (const k of ['orientation', 'paperSize', 'fitToPage', 'fitToWidth', 'fitToHeight', 'scale', 'margins', 'printArea']) if (ps[k] != null) pg[k] = ps[k];
+  const ps = ws.pageSetup || {}, pg = {}; for (const k of ['orientation', 'paperSize', 'fitToPage', 'fitToWidth', 'fitToHeight', 'scale', 'margins', 'printArea', 'printTitlesRow']) if (ps[k] != null) pg[k] = ps[k];
   return { v: 2, n: R, c: C, w, hc, h, hr, m: merges.filter(m => m[0] <= R), s: S2, f: F2, d, pg };
 }
+/* ---------- Đọc định dạng file .xls (BIFF8): font, đậm, nghiêng, màu chữ, viền, nền, căn lề, chữ nhiều màu trong ô, độ rộng, chiều cao, khổ in ---------- */
+const BIFF_PAL = ('000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 000000 FFFFFF FF0000 00FF00 0000FF FFFF00 FF00FF 00FFFF 800000 008000 000080 808000 800080 008080 C0C0C0 808080 9999FF 993366 FFFFCC CCFFFF 660066 FF8080 0066CC CCCCFF 000080 FF00FF FFFF00 00FFFF 800080 800000 008080 0000FF 00CCFF CCFFFF CCFFCC FFFF99 99CCFF FF99CC CC99FF FFCC99 3366FF 33CCCC 99CC00 FFCC00 FF9900 FF6600 666699 969696 003366 339966 003300 333300 993300 993366 333399 333333').split(' ');
+const BIFF_BD = [, 'thin', 'medium', 'dashed', 'dotted', 'thick', 'double', 'hair', 'mediumDashed', 'dashDot', 'mediumDashDot', 'dashDotDot', 'mediumDashDotDot', 'slantDashDot'];
+const BIFF_NF = { 1: '0', 2: '0.00', 3: '#,##0', 4: '#,##0.00', 9: '0%', 10: '0.00%' };
+function biffBook(buf) { // trả {sheets:{tên: {o,xf...}}} hoặc null nếu không phải .xls BIFF8
+  const cfb = XLSX.CFB.read(new Uint8Array(buf), { type: 'array' }), en = XLSX.CFB.find(cfb, 'Workbook'); if (!en) return null;
+  const s = en.content instanceof Uint8Array ? en.content : new Uint8Array(en.content), dv = new DataView(s.buffer, s.byteOffset, s.byteLength), u2 = o => dv.getUint16(o, true), u4 = o => dv.getUint32(o, true);
+  if (u2(0) !== 0x809 || u2(4) !== 0x600) return null;
+  const G = { fonts: [], xf: [], fmt: {}, pal: BIFF_PAL.slice(), sst: [], ds: [], area: {}, tit: {}, ext: {} };
+  const chu = (o, n, wide) => { let t = ''; for (let i = 0; i < n; i++) t += String.fromCharCode(wide ? u2(o + 2 * i) : s[o + i]); return t; };
+  let o = 0;
+  while (o + 4 <= s.length) {
+    const t = u2(o), l = u2(o + 2), p = o + 4;
+    if (t === 0x2f) return null; // có mật khẩu
+    if (t === 0x31) G.fonts.push({ n: chu(p + 16, s[p + 14], s[p + 15] & 1), s: u2(p) / 20, b: u2(p + 6) >= 600, i: !!(u2(p + 2) & 2), st: !!(u2(p + 2) & 8), u: !!s[p + 10], c: u2(p + 4) });
+    else if (t === 0x92) { const n = u2(p); for (let i = 0; i < n; i++) G.pal[8 + i] = [0, 1, 2].map(k => s[p + 2 + 4 * i + k].toString(16).padStart(2, '0')).join('').toUpperCase(); }
+    else if (t === 0x41e) G.fmt[u2(p)] = chu(p + 5, u2(p + 2), s[p + 4] & 1);
+    else if (t === 0xe0) { const a = s[p + 6], bs = u2(p + 10), c1 = u2(p + 12), c2 = u4(p + 14), c3 = u2(p + 18);
+      G.xf.push({ f: u2(p), nf: u2(p + 2), h: a & 7, w: a >> 3 & 1, v: a >> 4 & 7, r: s[p + 7], i: s[p + 8] & 15, b: [[bs & 15, c1 & 127], [bs >> 4 & 15, c1 >> 7 & 127], [bs >> 8 & 15, c2 & 127], [bs >> 12 & 15, c2 >> 7 & 127]], pat: c2 >>> 26, fg: c3 & 127, bg: c3 >> 7 & 127 }); }
+    else if (t === 0x87d) { const x = u2(p + 14), n = u2(p + 18), e = G.ext[x] = {}; let q = p + 20; for (let i = 0; i < n && q < p + l; i++) { const et = u2(q), cb = u2(q + 2); if (cb >= 20 && u2(q + 4) === 2) e[et] = [0, 1, 2].map(k => s[q + 8 + k].toString(16).padStart(2, '0')).join('').toUpperCase(); if (!cb) break; q += cb; } } // màu RGB đúng (Excel 2007 trở lên)
+    else if (t === 0x85) G.ds.push({ o: u4(p), n: chu(p + 8, s[p + 6], s[p + 7] & 1) });
+    else if (t === 0x18 && u2(p) & 0x20 && s[p + 3] === 1 && s[p + 15] === 6) { const q = p + 16, cce = u2(p + 4), idx = u2(p + 8); if (cce >= 11 && s[q] === 0x3b) G.area[idx - 1] = [u2(q + 3) + 1, u2(q + 5) + 1, (u2(q + 7) & 255) + 1, (u2(q + 9) & 255) + 1]; }
+    else if (t === 0x18 && u2(p) & 0x20 && s[p + 3] === 1 && s[p + 15] === 7) { const idx = u2(p + 8); for (let q = p + 16, e = q + u2(p + 4); q + 11 <= e;) { if (s[q] === 0x3b) { if ((u2(q + 7) & 255) === 0 && (u2(q + 9) & 255) === 255) G.tit[idx - 1] = [u2(q + 3) + 1, u2(q + 5) + 1]; q += 11; } else if (s[q] === 0x29) q += 3; else break; } } // dòng tiêu đề lặp lại khi in
+    else if (t === 0xfc) { // bảng chữ dùng chung, có thể nối tiếp ở bản ghi 0x3C
+      const seg = [[p, p + l]]; let e = p + l; while (u2(e) === 0x3c) { seg.push([e + 4, e + 4 + u2(e + 2)]); e += 4 + u2(e + 2); }
+      let k = 0, q = p + 8; const n = u4(p + 4), nx = () => { while (q >= seg[k][1] && k < seg.length - 1) { const d = q - seg[k][1]; k++; q = seg[k][0] + d; } }, b1 = () => { nx(); return s[q++]; }, b2 = () => b1() | b1() << 8, b4 = () => b2() + b2() * 65536;
+      for (let i = 0; i < n; i++) { const cc = b2(); let fl = b1(); const nr = fl & 8 ? b2() : 0, ne = fl & 4 ? b4() : 0; let tx = '';
+        for (let j = 0; j < cc; j++) { if (q >= seg[k][1] && k < seg.length - 1) { k++; q = seg[k][0]; fl = fl & ~1 | s[q++] & 1; } tx += String.fromCharCode(fl & 1 ? b2() : b1()); }
+        const ru = []; for (let j = 0; j < nr; j++) ru.push([b2(), b2()]); for (let j = 0; j < ne; j++) b1(); G.sst.push({ t: tx, ru }); }
+    }
+    o = p + l; if (t === 0x0a) break;
+  }
+  return { G, s, u2, u4, dv };
+}
+function fmtFromXls(B, name, sh) { // sh: sheet SheetJS (lấy giá trị đã tính)
+  const { G, s, u2, dv } = B, ix = G.ds.findIndex(d => d.n === name); if (ix < 0 || !sh) return null;
+  const F2 = [], FK = new Map(), S2 = [], SK = new Map(), d = [], X = new Map(), sstAt = new Map(), h = {}, hr = [], W = {}, hcS = new Set(), pg = {}, mar = {}, br = []; let dw = 8, sw = null, fit = false, defH = 0;
+  const mau = i => i >= 8 && i < 64 ? G.pal[i] : i < 8 ? BIFF_PAL[i] : '';
+  const font = (i, ext) => { const f = G.fonts[i > 4 ? i - 1 : i] || G.fonts[0], o = { n: f.n, s: f.s }; if (f.b) o.b = 1; if (f.i) o.i = 1; if (f.u) o.u = 1; if (f.st) o.st = 1; const c = ext || mau(f.c); if (c && c !== '000000') o.c = c; const k = JSON.stringify(o); if (!FK.has(k)) { FK.set(k, F2.length); F2.push(o); } return FK.get(k); };
+  const sty = (xi, bR, bB, tho) => { const x = G.xf[xi], e = G.ext[xi] || {}, o = { f: font(x.f, e[13]) }, al = {};
+    if (x.pat) { const c = x.pat === 1 ? e[4] || mau(x.fg) : e[4] || mau(x.fg) || mau(x.bg); if (c && c !== 'FFFFFF') o.fl = c; }
+    const H = [, 'left', 'center', 'right', 'fill', 'justify', 'centerContinuous', 'distributed'][x.h], V = ['top', 'middle', , 'justify', 'distributed'][x.v]; if (H) al.h = H; if (V) al.v = V; if (x.w) al.w = 1; if (x.r) al.r = x.r === 255 ? 'vertical' : x.r > 90 ? 90 - x.r : x.r; if (x.i) al.i = x.i; if (Object.keys(al).length) o.a = al;
+    const b = {}, bd = [x.b[0], bR || x.b[1], x.b[2], bB || x.b[3]]; ['l', 'r', 't', 'b'].forEach((k, i) => { if (BIFF_BD[bd[i][0]]) b[k] = [BIFF_BD[bd[i][0]], mau(bd[i][1])]; }); if (Object.keys(b).length) o.b = b;
+    const nf = G.fmt[x.nf] || BIFF_NF[x.nf]; if (tho && nf && nf !== 'General') o.nf = nf;
+    const k = JSON.stringify(o); if (!SK.has(k)) { SK.set(k, S2.length); S2.push(o); } return SK.get(k); };
+  let o = G.ds[ix].o, sau = 0;
+  while (o + 4 <= s.length) {
+    const t = u2(o), l = u2(o + 2), p = o + 4; o = p + l;
+    if (t === 0x809) { sau++; continue; } if (t === 0x0a) { if (--sau <= 0) break; continue; } if (sau > 1) continue; // bỏ biểu đồ lồng bên trong
+    if (t === 0xfd) { X.set(u2(p) * 1000 + u2(p + 2), u2(p + 4)); sstAt.set(u2(p) * 1000 + u2(p + 2), dv.getUint32(p + 6, true)); }
+    else if ([0x201, 0x203, 0x27e, 0x06, 0x205, 0x204].includes(t)) X.set(u2(p) * 1000 + u2(p + 2), u2(p + 4));
+    else if (t === 0xbe) { const r = u2(p), c = u2(p + 2); for (let i = 0; i < (l - 6) / 2; i++) X.set(r * 1000 + c + i, u2(p + 4 + 2 * i)); }
+    else if (t === 0xbd) { const r = u2(p), c = u2(p + 2); for (let i = 0; i < (l - 6) / 6; i++) X.set(r * 1000 + c + i, u2(p + 4 + 6 * i)); }
+    else if (t === 0x208) { const r = u2(p) + 1, y = u2(p + 6), g = u2(p + 12); if (!(y & 0x8000)) h[r] = +((y & 0x7fff) / 20).toFixed(2); if (g & 0x20) hr.push(r); }
+    else if (t === 0x7d) { for (let c = u2(p); c <= Math.min(u2(p + 2), 255); c++) { W[c + 1] = u2(p + 4) / 256; if (u2(p + 8) & 1) hcS.add(c + 1); } }
+    else if (t === 0x55) dw = u2(p); else if (t === 0x99) sw = u2(p) / 256; else if (t === 0x225) defH = u2(p + 2) / 20;
+    else if (t === 0x1b) { for (let i = 0, n = u2(p); i < n; i++) br.push(u2(p + 2 + 6 * i)); }
+    else if (t === 0x81) fit = !!(u2(p) & 0x100);
+    else if (t >= 0x26 && t <= 0x29) mar[['left', 'right', 'top', 'bottom'][t - 0x26]] = +dv.getFloat64(p, true).toFixed(3);
+    else if (t === 0x83 && u2(p)) pg.horizontalCentered = true; else if (t === 0x84 && u2(p)) pg.verticalCentered = true;
+    else if (t === 0xa1) { const g = u2(p + 10); if (!(g & 4)) { pg.paperSize = u2(p); pg.orientation = g & 2 ? 'portrait' : 'landscape'; if (u2(p + 2)) pg.scale = u2(p + 2); } pg.fitToWidth = u2(p + 6); pg.fitToHeight = u2(p + 8); mar.header = +dv.getFloat64(p + 16, true).toFixed(3); mar.footer = +dv.getFloat64(p + 24, true).toFixed(3); }
+  }
+  const MG = (sh['!merges'] || []).map(z => [z.s.r + 1, z.s.c + 1, z.e.r + 1, z.e.c + 1]), MM = new Map(MG.map(m => [m[0] * 1000 + m[1], m])), che = new Set();
+  for (const [r1, c1, r2, c2] of MG) for (let r = r1; r <= Math.min(r2, 400); r++) for (let c = c1; c <= Math.min(c2, 80); c++) if (r !== r1 || c !== c1) che.add(r * 1000 + c);
+  let R = 0, C = 0; const A = G.area[ix], maxR = 400;
+  for (const [k0, xi] of [...X].sort((a, b) => a[0] - b[0])) {
+    const r = Math.floor(k0 / 1000) + 1, c = k0 % 1000 + 1, k = r * 1000 + c; if (r > maxR || c > 80 || che.has(k) || !G.xf[xi]) continue;
+    const x = sh[XLSX.utils.encode_cell({ r: r - 1, c: c - 1 })], mg = MM.get(k); let v = x ? x.v instanceof Date ? x.w || '' : x.t === 'e' ? '' : x.v ?? '' : '', bR, bB;
+    if (mg) { const e1 = G.xf[X.get((mg[0] - 1) * 1000 + mg[3] - 1)], e2 = G.xf[X.get((mg[2] - 1) * 1000 + mg[1] - 1)]; if (e1?.b[1][0]) bR = e1.b[1]; if (e2?.b[3][0]) bB = e2.b[3]; }
+    const st = G.sst[sstAt.get(k0)]; if (st?.ru.length && typeof v === 'string' && v) { const L = [[0, null], ...st.ru].filter((z, i, q) => i === q.length - 1 || q[i + 1][0] > z[0]); const rt = L.map(([a, fi], i) => [st.t.slice(a, L[i + 1]?.[0]), font(fi == null ? G.xf[xi].f : fi, fi == null ? G.ext[xi]?.[13] : '')]).filter(z => z[0]); if (rt.length > 1) v = { rt }; }
+    const si = sty(xi, bR, bB, typeof v === 'number'), so = S2[si]; if (v === '' && !so.b && !so.fl) continue;
+    d.push([r, c, v, si]); R = Math.max(R, r); C = Math.max(C, c);
+  }
+  for (const m of MG) if (m[0] <= R) C = Math.max(C, Math.min(m[3], 80));
+  if (!d.length) return null;
+  // độ rộng cột tính theo chữ số của font mặc định trong file; đổi về font mặc định của file xuất (Calibri 11, 7 điểm ảnh)
+  const f0 = G.fonts[0], tl = Math.round(f0.s * 4 / 3 * (/arial|tahoma|segoe|verdana/i.test(f0.n) ? .556 : .5)) / 7;
+  const w = []; for (let c = 1; c <= C; c++) w.push(+((W[c] ?? sw ?? dw + .71) * tl).toFixed(2));
+  for (let r = 1; r <= R; r++) if (h[r] == null && defH) h[r] = defH; for (const r in h) if (+r > R) delete h[r];
+  const cl = c => c > 26 ? String.fromCharCode(64 + Math.floor((c - 1) / 26)) + String.fromCharCode(65 + (c - 1) % 26) : String.fromCharCode(64 + c);
+  if (fit) { pg.fitToPage = true; delete pg.scale; } else { delete pg.fitToWidth; delete pg.fitToHeight; }
+  pg.margins = { left: .7, right: .7, top: .75, bottom: .75, header: .3, footer: .3, ...mar }; if (A) pg.printArea = `${cl(A[2])}${A[0]}:${cl(A[3])}${A[1]}`;
+  if (G.tit[ix]) pg.printTitlesRow = G.tit[ix].join(':');
+  return { v: 2, br: br.filter(r => r < R), n: R, c: C, w, hc: [...hcS].filter(c => c <= C), h, hr: hr.filter(r => r <= R), m: MG.filter(m => m[0] <= R), s: S2, f: F2, d, pg };
+}
+function rawXls(buf, wb, t1n, t2n) { // {t1,t2} đủ định dạng, hoặc null để dùng cách đọc cũ
+  try { const B = biffBook(buf); if (!B) return null; const g = n => n ? fmtFromXls(B, n, wb.Sheets[n]) || fmtFromSheetJS(wb.Sheets[n]) : null; return { t1: g(t1n), t2: g(t2n) }; } catch (e) { console.warn('Đọc định dạng .xls:', e); return null; }
+}
+/* Tháng đã lưu từ .xls trước đây chỉ có màu nền: nạp lại định dạng, không đổi số liệu thống kê */
+async function lctDinhDang(f, ym) {
+  if (typeof XLSX === 'undefined') return toast('Thư viện đọc Excel chưa tải xong, Anh thử lại sau ít giây.');
+  let raw = null, wb; const buf = await f.arrayBuffer(), dau = new Uint8Array(buf)[0];
+  try { wb = XLSX.read(buf, { cellDates: true, cellStyles: true }); } catch (e) { return toast('Không đọc được file này.'); }
+  const sheets = {}; for (const n of wb.SheetNames) sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: null, raw: true });
+  const t1n = wb.SheetNames.find(n => isTruc1(sheets[n])), t2n = wb.SheetNames.find(n => isTruc2(sheets[n])); if (!t1n && !t2n) return toast('File không có trang TRỰC 1, TRỰC 2.');
+  if (dau === 0x50) { const ew = new ExcelJS.Workbook(); await ew.xlsx.load(buf); raw = { t1: t1n ? fmtFromExcelJS(ew.getWorksheet(t1n)) : null, t2: t2n ? fmtFromExcelJS(ew.getWorksheet(t2n)) : null }; } else raw = rawXls(buf, wb, t1n, t2n);
+  if (!raw || raw.t1?.part || raw.t2?.part) return toast('Không đọc được định dạng của file này.');
+  const cu = S.rawC[ym] || {}, chu = M => new Map((M?.d || []).filter(x => x[2] !== '').map(x => [x[0] * 1000 + x[1], (typeof x[2] === 'object' ? x[2].rt.map(z => z[0]).join('') : String(x[2])).trim()]));
+  if (cu.ct?.length) { raw.ct = cu.ct; for (const k of ['t1', 't2']) if (raw[k]?.d) tcGhi(raw[k], cu.ct, k); } // giữ các tên đã sửa chuẩn
+  let n = 0, khac = 0; for (const k of ['t1', 't2']) { if (!raw[k]) raw[k] = cu[k] || null; const a = chu(cu[k]), b = chu(raw[k]); for (const q of new Set([...a.keys(), ...b.keys()])) { n++; if (a.get(q) !== b.get(q)) khac++; } }
+  if (khac && !(await ask(khac > n * .3 ? `File này khác nhiều so với lịch ${ymLabel(ym)} đang lưu (${khac}/${n} ô). Có thể Anh chọn nhầm tháng. Vẫn thay bản xem và bản in của ${ymLabel(ym)}?` : `File này có ${khac} ô khác với lịch ${ymLabel(ym)} đang lưu. Chỉ thay bản xem và bản in, số liệu thống kê giữ nguyên. Nếu lịch đã đổi người, Anh dùng nút Tải lịch tháng lên. Tiếp tục?`))) return;
+  if (await rawSave(ym, raw, f.name)) toast('Đã cập nhật định dạng lịch ' + ymLabel(ym) + ' giống file gốc.'); render();
+}
+document.addEventListener('change', e => { if (e.target.id !== 'lctDD' || !e.target.files.length) return; const f = e.target.files[0], ym = +e.target.dataset.k; e.target.value = ''; lctDinhDang(f, ym); });
 function fmtFromSheetJS(sh) { // file .xls đọc bằng SheetJS: có giá trị, gộp ô, độ rộng, chiều cao, màu nền (không có font, viền)
   if (!sh || !sh['!ref'] || typeof XLSX === 'undefined') return null;
   const rg = XLSX.utils.decode_range(sh['!ref']), S2 = [{}], SK = new Map([['{}', 0]]), d = [];
@@ -86170,7 +86616,8 @@ function fmtHtml(M) {
         let have = px(M.w[c - 1] || 9);
         while (have < need && i + cs < cols.length) { const k2 = r * 1000 + cols[i + cs]; if (cell.has(k2) || cov.has(k2) || span.has(k2)) break; have += px(M.w[cols[i + cs] - 1] || 9); cs++; }
       }
-      t += `<td${cs > 1 ? ` colspan="${cs}"` : ''}${rs > 1 ? ` rowspan="${rs}"` : ''} style="${x ? fmtCss(M, x[3]) : ''}">${x ? txt(x[2], so) : ''}</td>`;
+      const k3 = r * 1000 + cols[i + cs], ke = cell.get(k3), tran = x && !sp && typeof x[2] === 'string' && x[2] && !so.a?.w && (!so.a?.h || so.a.h === 'left') && ke && ke[2] === '' && !span.has(k3); // ô kế bên trống nhưng có viền: chữ vẫn tràn như Excel
+      t += `<td${cs > 1 ? ` colspan="${cs}"` : ''}${rs > 1 ? ` rowspan="${rs}"` : ''} style="${x ? fmtCss(M, x[3]) : ''}${tran ? 'overflow:visible;' : ''}">${tran ? `<span style="position:relative;z-index:1">${txt(x[2], so)}</span>` : x ? txt(x[2], so) : ''}</td>`;
       if (!sp) i += cs - 1;
     }
     t += '</tr>';
@@ -86182,6 +86629,7 @@ function fmtWs(wb, name, M) {
   M.w.forEach((w, i) => { const k = ws.getColumn(i + 1); k.width = w; if (M.hc.includes(i + 1)) k.hidden = true; });
   for (const [r, h] of Object.entries(M.h)) ws.getRow(+r).height = h;
   for (const r of M.hr) ws.getRow(r).hidden = true;
+  for (const r of M.br || []) ws.getRow(r).addPageBreak();
   const st = M.s.map(o => {
     const f = M.f[o.f ?? (M.part ? 0 : -1)] || (M.part ? M.f[0] : null), a = o.a || {}, x = {};
     if (f) x.font = { name: f.n, size: f.s, bold: !!f.b, italic: !!f.i, underline: !!f.u, strike: !!f.st, ...(f.c ? { color: { argb: 'FF' + f.c } } : {}) };
@@ -86697,10 +87145,11 @@ async function readFiles(files) {
     const staffIn = parseStaffBook(sheets);
     if (t1n || t2n) {
       const t1 = t1n ? parseTruc1(sheets[t1n]) : null, t2 = t2n ? parseTruc2(sheets[t2n]) : null;
-      const d = assembleMonth({ t1, t2, staff: S.staff, alias: S.alias });
+      bdDoc(t1, t2, sheets[t1n], sheets[t2n]); const d = assembleMonth({ t1, t2, staff: S.staff, alias: S.alias });
       const ym = d.ym || ymAdd(ymsSorted()[0] || 202612, 1);
       S.draft = { kind: 'sched', ...d, ym, t1, sheets: [f.name + ': ' + [t1n, t2n].filter(Boolean).join(' + ')], hol: holidays(ym), file: f.name, raw: { t1: t1n ? fmtFromSheetJS(wb.Sheets[t1n]) : null, t2: t2n ? fmtFromSheetJS(wb.Sheets[t2n]) : null } };
-      const D0 = S.draft; if (new Uint8Array(buf)[0] === 0x50 && typeof ExcelJS !== 'undefined') { try { const ew = new ExcelJS.Workbook(); await ew.xlsx.load(buf); D0.raw = { t1: t1n ? fmtFromExcelJS(ew.getWorksheet(t1n)) : null, t2: t2n ? fmtFromExcelJS(ew.getWorksheet(t2n)) : null }; } catch (e) { } } // .xlsx: giữ đủ font, viền
+      const D0 = S.draft; if (new Uint8Array(buf)[0] === 0xD0) { const x = rawXls(buf, wb, t1n, t2n); if (x) D0.raw = x; }
+      if (new Uint8Array(buf)[0] === 0x50 && typeof ExcelJS !== 'undefined') { try { const ew = new ExcelJS.Workbook(); await ew.xlsx.load(buf); D0.raw = { t1: t1n ? fmtFromExcelJS(ew.getWorksheet(t1n)) : null, t2: t2n ? fmtFromExcelJS(ew.getWorksheet(t2n)) : null }; } catch (e) { } } // .xlsx: giữ đủ font, viền
       if (!S.staff.length) toast('Chưa có danh sách nhân viên: Anh nạp file danh sách trước để app khớp tên.');
     } else if (ledN) {
       const rows = parseLedger(sheets[ledN]) || [];
@@ -86730,7 +87179,7 @@ async function saveDraftSched() {
   const M = finalizeMonth({ ...D, ym }, D.t1, S.staff, S.alias, hol);
   Object.assign(M, { status: $('#dSt').value, src: D.file + ' (' + D.sheets.join('; ') + ')', at: new Date().toISOString() });
   const ok = await saveMonth(M);
-  if (ok) { toast('Đã lưu ' + ymLabel(ym) + (M.status === 'chinh_thuc' ? ' là lịch chính thức' : ' dạng dự kiến') + ': ' + M.a.length + ' lượt phân công'); if (D.raw) await rawSave(ym, D.raw, D.file); }
+  if (ok) { toast('Đã lưu ' + ymLabel(ym) + (M.status === 'chinh_thuc' ? ' là lịch chính thức' : ' dạng dự kiến') + ': ' + M.a.length + ' lượt phân công'); if (D.raw) await rawSave(ym, D.raw, D.file); S.rs = null; }
   S.draft = null; S.ym = ym;
   if (ok && D.fromApp && M.status === 'chinh_thuc') { S.sel.lctM = ym; S.view = 'lich-ct'; window.scrollTo(0, 0); }
   else if (ok && M.status === 'chinh_thuc') { S._dup = null; S.sel.dtF = 0; S.upRes = { ym, n: M.a.length, u: (M.u || []).length, next: effNow() }; S.view = 'du-thao'; window.scrollTo(0, 0); }
