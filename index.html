@@ -70475,9 +70475,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-23j';
+var LD_VER='2026-12-23k';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-23', nd:'Thống kê luân chuyển, thẻ Tổng quan tháng: người mới vào vị trí ghi kèm mấy tháng quay lại hoặc lần đầu; Excel tháng thêm cột Mới vào vị trí. Sổ theo dõi đã triển khai: thêm ô Đang ẩn và nút Hiện lại.'},
   {d:'2026-12-23', nd:'Thống kê luân chuyển: đặt lại tên gọi Nguyễn Thanh Bảo = BẢO, Nguyễn Chí Bảo = BẢO B bằng một nút ở thẻ Sửa tên chuẩn.'},
   {d:'2026-12-23', nd:'Đổi trực: xem và thống kê Từ tháng – Đến tháng; gửi phiếu xong app chuyển sang danh sách, báo rõ đã gửi và tô sáng phiếu; nút Thêm ca trả lại ngay ở danh sách. Giấy đề nghị: bỏ khoảng trống thừa quanh bảng khi In ngay, PDF.'},
   {d:'2026-12-23', nd:'Thẻ mới "Sổ theo dõi việc đã triển khai" (Quản lý): ghi việc đã thông báo, nhắc nhở, lấy từ Kanban hoặc thông báo đã gửi, hẹn ngày kiểm tra định kỳ, tick để in hoặc ẩn.'},
@@ -73532,7 +73533,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-23 20:52'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-23 21:50'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
@@ -81921,7 +81922,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function p13(t){ return ('0000000000000'+(t||0)).slice(-13); }
   /* 'Cần kiểm tra' và 'Đã tick' tính MỌI năm để không sót việc cũ */
   var LOC={tat:['Tất cả',function(x){ return !x.an; }], han:['Cần kiểm tra',function(x){ var h=han(x); return h!==null&&h<=0; },1], sap:['Trong 7 ngày tới',function(x){ var h=han(x); return h!==null&&h>0&&h<=7; },1],
-    dk:['Đang theo dõi định kỳ',function(x){ return !x.dong&&!x.an&&!!x.hen; }], tick:['☑ Đã tick',function(x){ return !!x.tick; },1], dong:['Đã kết thúc',function(x){ return !!x.dong&&!x.an; }], an:['Đang ẩn',function(x){ return !!x.an; }]};
+    dk:['Đang theo dõi định kỳ',function(x){ return !x.dong&&!x.an&&!!x.hen; }], tick:['☑ Đã tick',function(x){ return !!x.tick; },1], dong:['Đã kết thúc',function(x){ return !!x.dong&&!x.an; }], an:['🙈 Đang ẩn',function(x){ return !!x.an; },1]};
   function dem(k){ var L=LOC[k]; return het().filter(function(x){ return !x.xoa && (L[2]||S.nam==='all'||x.ngay.slice(0,4)===S.nam) && L[1](x); }).length; }
   function xem(){ var L=LOC[S.loc], q=bd(S.tim).split(/\s+/).filter(Boolean);
     return sapXep(het().filter(function(x){ if(S.loc==='xoa') { if(!x.xoa) return false; } else { if(x.xoa||!L[1](x)) return false; if(!L[2]&&S.nam!=='all'&&x.ngay.slice(0,4)!==S.nam) return false; }
@@ -81934,13 +81935,14 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function khung(){ $i('stkScreen').innerHTML='<div class="stk-top"><button class="stk-b" data-a="ve">🏠 Trang chủ</button><div style="flex:1 1 240px"><div style="font-weight:800;font-size:17px">📒 Sổ theo dõi việc đã triển khai</div><div style="font-size:12.5px;opacity:.85">Việc đã thông báo, nhắc nhở – hẹn ngày kiểm tra, giám sát lại</div></div>'
       +'<button class="stk-b chinh" style="border-color:#fff" data-a="moi">＋ Nhập mới</button><button class="stk-b" data-a="lay">📥 Lấy từ Kanban, thông báo</button><button class="stk-b" data-a="in">🖨 In, xuất</button><label style="display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer" title="Bật ở máy riêng của Anh để thẻ và số nhắc luôn hiện ở Trang chủ. Không bật ở máy dùng chung."><input type="checkbox" id="stkGhim"'+(ghim()?' checked':'')+'> Luôn hiện thẻ trên máy này</label></div>'
       +'<div class="stk-wrap"><div class="stk-so" id="stkSo"></div><div class="stk-hang"><select id="stkNam" aria-label="Năm"></select><input type="text" id="stkTim" placeholder="🔎 Tìm nội dung, tên, ghi chú…" style="flex:1 1 220px"><select id="stkLoc" aria-label="Lọc"></select><select id="stkSx" aria-label="Sắp xếp"><option value="moi">Mới nhất trước</option><option value="cu">Cũ nhất trước</option><option value="han">Đến hạn trước</option></select></div>'
-      +'<div id="stkGoi"></div><div id="stkChon"></div><div id="stkBang" class="stk-cuon"></div><div id="stkThem" style="text-align:center;margin-top:10px"></div></div>';
+      +'<div id="stkGoi"></div><div id="stkAn"></div><div id="stkChon"></div><div id="stkBang" class="stk-cuon"></div><div id="stkThem" style="text-align:center;margin-top:10px"></div></div>';
     var h=0; $i('stkTim').oninput=function(){ var v=this.value; clearTimeout(h); h=setTimeout(function(){ S.tim=v; S.gh=TRANG; veBang(); }, 220); };
     $i('stkNam').onchange=function(){ S.nam=this.value; S.gh=TRANG; veBang(); }; $i('stkLoc').onchange=function(){ S.loc=this.value; S.gh=TRANG; veBang(); }; $i('stkSx').onchange=function(){ S.sx=this.value; veBang(); }; $i('stkSx').value=S.sx; $i('stkTim').value=S.tim; }
   function veBang(){ var nams={}; nams[homNay().slice(0,4)]=1; het().forEach(function(x){ nams[x.ngay.slice(0,4)]=1; });
     $i('stkNam').innerHTML=Object.keys(nams).sort().reverse().map(function(n){ return '<option value="'+n+'">Năm '+n+'</option>'; }).join('')+'<option value="all">Tất cả các năm</option>'; $i('stkNam').value=S.nam;
     $i('stkLoc').innerHTML=Object.keys(LOC).map(function(k){ return '<option value="'+k+'">'+LOC[k][0]+' ('+dem(k)+')</option>'; }).join('')+'<option value="xoa">🗑 Đã xóa</option>'; $i('stkLoc').value=S.loc;
-    $i('stkSo').innerHTML=[['tat','#00695c'],['han','#c62828'],['sap','#ef6c00'],['dk','#1565c0'],['dong','#607d8b']].map(function(a){ return '<button data-a="loc" data-k="'+a[0]+'" class="'+(S.loc===a[0]?'on':'')+'"><b style="color:'+a[1]+'">'+dem(a[0])+'</b><span>'+LOC[a[0]][0]+'</span></button>'; }).join('');
+    $i('stkSo').innerHTML=[['tat','#00695c'],['han','#c62828'],['sap','#ef6c00'],['dk','#1565c0'],['dong','#607d8b'],['an','#8d6e63']].map(function(a){ return '<button data-a="loc" data-k="'+a[0]+'" class="'+(S.loc===a[0]?'on':'')+'"><b style="color:'+a[1]+'">'+dem(a[0])+'</b><span>'+LOC[a[0]][0]+'</span></button>'; }).join('');
+    var nAn=dem('an'); $i('stkAn').innerHTML=!nAn?'':'<div class="stk-hang" style="background:#efebe9;border:1.5px solid #bcaaa4;border-radius:10px;padding:8px 10px"><span style="flex:1 1 220px">🙈 '+(S.loc==='an'?'Đang xem <b>'+nAn+' mục đã ẩn</b>. Bấm <b>👁 Hiện lại</b> ở dòng cần đưa về bảng.':'Có <b>'+nAn+' mục đang ẩn</b>, không nằm trong bảng.')+'</span>'+(S.loc==='an'?'<button class="stk-b nho" data-a="loc" data-k="tat">← Về bảng chính</button>':'<button class="stk-b nho" data-a="loc" data-k="an">Xem mục đang ẩn</button>')+'<button class="stk-b nho chinh" data-a="hienhet">👁 Hiện lại tất cả</button></div>';
     veGoi(); var a=xem(), hien=a.slice(0,S.gh), tk=daTick(), ngoai=tk.filter(function(x){ return !a.some(function(y){ return y.id===x.id; }); }).length;
     $i('stkChon').innerHTML=!tk.length?'':'<div class="stk-hang stk-chon"><b>☑ Đã tick '+tk.length+' mục</b>'+(ngoai?'<span class="stk-phu">('+ngoai+' mục không nằm trong bảng đang xem)</span>':'')
       +'<button class="stk-b nho chinh" data-a="intick">🖨 In nhóm đã tick</button><button class="stk-b nho" data-a="dktick">🔁 Đặt lịch kiểm tra</button><button class="stk-b nho" data-a="kttick">✓ Ghi đã kiểm tra</button><button class="stk-b nho" data-a="antick">🙈 Ẩn</button><button class="stk-b nho" data-a="hientick">👁 Hiện lại</button><button class="stk-b nho" data-a="botick">☐ Bỏ tick hết</button></div>';
@@ -81956,7 +81958,7 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
           +'<td><div class="stk-anh" data-anh="'+(x.soAnh?id:'')+'"></div></td>'
           +'<td>'+(x.dong?'<span class="stk-c">⏹ Đã kết thúc '+f(x.dong)+'</span>':'<div>'+e(tenDk(x))+'</div>'+chuHan(x))+(k?'<div class="stk-phu">Gần nhất '+f(k.ngay)+': <b style="color:'+(KQ[k.kq]||KQ.dat)[1]+'">'+(KQ[k.kq]||KQ.dat)[0]+'</b>'+(k.gc?' – '+e(k.gc):'')+'</div>':x.dong?'':'<div class="stk-phu">Chưa kiểm tra lần nào</div>')+'</td>'
           +'<td><div class="stk-nd">'+e(x.gc||'')+'</div></td>'
-          +'<td>'+(x.xoa?'<button class="stk-b nho" data-a="khoi" data-id="'+id+'">↩ Khôi phục</button>':'<button class="stk-b nho chinh" style="width:100%;margin-bottom:4px" data-a="kt" data-id="'+id+'">✓ Kiểm tra</button><button class="stk-b nho" data-a="sua" data-id="'+id+'" title="Sửa">✏️</button> <button class="stk-b nho" data-a="an" data-id="'+id+'" title="'+(x.an?'Hiện lại':'Ẩn khỏi bảng')+'">'+(x.an?'👁':'🙈')+'</button>')+'</td></tr>'; }).join('')+'</tbody></table>';
+          +'<td>'+(x.xoa?'<button class="stk-b nho" data-a="khoi" data-id="'+id+'">↩ Khôi phục</button>':'<button class="stk-b nho chinh" style="width:100%;margin-bottom:4px" data-a="kt" data-id="'+id+'">✓ Kiểm tra</button><button class="stk-b nho" data-a="sua" data-id="'+id+'" title="Sửa">✏️</button> <button class="stk-b nho" data-a="an" data-id="'+id+'" title="'+(x.an?'Đưa lại vào bảng':'Ẩn khỏi bảng')+'"'+(x.an?' style="width:100%;margin-top:4px"':'')+'>'+(x.an?'👁 Hiện lại':'🙈')+'</button>')+'</td></tr>'; }).join('')+'</tbody></table>';
     $i('stkThem').innerHTML=a.length>S.gh?'<button class="stk-b" data-a="them">Xem thêm ('+(a.length-S.gh)+' mục)</button>':'';
     [].forEach.call(b.querySelectorAll('[data-anh]'), function(o){ var id=o.getAttribute('data-anh'); if(id) layNho(id).then(function(l){ o.innerHTML=l.map(function(s,i){ return '<img src="'+e(s)+'" alt="Ảnh minh họa '+(i+1)+'" data-lon="'+e(id)+'" data-i="'+i+'">'; }).join(''); }); }); }
   /* gợi ý: ghi chú, thông báo của Quản lý trên Kanban trong 30 ngày chưa đưa vào sổ */
@@ -82102,8 +82104,9 @@ html.dd-z1 #ddTenBox .dd-hop{zoom:1.2} html.dd-z2 #ddTenBox .dd-hop{zoom:1.4}
   function ids(){ return daTick().map(function(x){ return x.id; }); }
   $i('stkScreen').addEventListener('click',function(ev){ if(laQL()){ try{ adminSessionReset(); }catch(x){} } var im3=ev.target.closest('[data-lon]'); if(im3){ xemAnh(im3.getAttribute('data-lon'),+im3.getAttribute('data-i')); return; } var b=ev.target.closest('[data-a]'); if(!b) return; var id=b.getAttribute('data-id'), a=b.getAttribute('data-a');
     if(a==='ve') dong(); else if(a==='moi') form(); else if(a==='lay') lay(); else if(a==='boqua'){ var g={}, gy=goiY(); if(!confirm('Không gợi ý '+gy.length+' mục này nữa?\nAnh vẫn lấy được ở nút "📥 Lấy từ Kanban, thông báo".')) return; gy.forEach(function(c){ g['boQua/'+c.id]=1; }); ghi(g).then(function(){ gy.forEach(function(c){ S.boQua[c.id]=1; }); veBang(); }).catch(im); } else if(a==='in') hopIn(); else if(a==='intick') hopIn('tick'); else if(a==='sua') form(id); else if(a==='kt') kiemTra([id]); else if(a==='them'){ S.gh+=TRANG; veBang(); }
-    else if(a==='loc'){ S.loc=b.getAttribute('data-k'); S.gh=TRANG; veBang(); } else if(a==='an'){ var x=S.ds[id]; doiCo([id],'an',x.an?null:true,x.an?'👁 Đã hiện lại':'🙈 Đã ẩn. Xem lại ở bộ lọc "Đang ẩn"'); }
+    else if(a==='loc'){ S.loc=b.getAttribute('data-k'); S.gh=TRANG; veBang(); } else if(a==='an'){ var x=S.ds[id]; doiCo([id],'an',x.an?null:true,x.an?'👁 Đã hiện lại':'🙈 Đã ẩn. Bấm "👁 Hiện lại" ở dòng phía trên bảng để đưa về'); }
     else if(a==='khoi'){ var up={}; up['ds/'+id+'/xoa']=null; up['hen/'+id]=S.ds[id].dong?null:(S.ds[id].hen||null); ghi(up,'↩ Đã khôi phục').catch(im); }
+    else if(a==='hienhet'){ var ds=het().filter(function(x){ return x.an&&!x.xoa; }).map(function(x){ return x.id; }); doiCo(ds,'an',null,'👁 Đã hiện lại '+ds.length+' mục').then(function(){ if(S.loc==='an'){ S.loc='tat'; veBang(); } }); }
     else if(a==='kttick') kiemTra(ids()); else if(a==='dktick') datLich(ids()); else if(a==='antick') doiCo(ids(),'an',true,'🙈 Đã ẩn các mục đã tick'); else if(a==='hientick') doiCo(ids(),'an',null,'👁 Đã hiện lại các mục đã tick'); else if(a==='botick') doiCo(ids(),'tick',null); });
   $i('stkScreen').addEventListener('change',function(ev){ var t=ev.target, id=t.getAttribute('data-tick'); if(t.id==='stkGhim'){ try{ if(t.checked) localStorage.setItem('stkQL','1'); else localStorage.removeItem('stkQL'); }catch(x){} return; } if(id) doiCo([id],'tick',t.checked?true:null); else if(t.id==='stkHetTick') doiCo(xem().slice(0,S.gh).filter(function(x){ return !x.xoa; }).map(function(x){ return x.id; }),'tick',t.checked?true:null); });
 
@@ -82339,7 +82342,7 @@ dialog::backdrop{background:rgba(0,0,0,.45)}
 .tdp .st0{left:0;min-width:38px}.tdp .st1{left:38px;min-width:150px}.tdp .st2{left:188px;min-width:72px}
 .ov td{vertical-align:middle;line-height:1.7}.ov td:first-child,.ov th:first-child,.ov th.num{white-space:nowrap;width:1%}.tbl-wrap.full{max-height:none}
 @media(max-width:600px){.ov tr.gh td{padding-inline-start:8px}.ov tr.gh td::before{content:none}}.ov tr.gh td{background:var(--co);color:#fff;font-weight:600;font-family:"Space Grotesk",Inter,sans-serif}
-.ov .nm{white-space:nowrap;padding:0 3px;border-radius:3px}.ov .nm small{color:var(--mute)}.ov .nw{color:var(--acc);font-size:11px}
+.ov .nm{white-space:nowrap;padding:0 3px;border-radius:3px}.ov .nm small{color:var(--mute)}.ov .nw{color:var(--acc);font-size:11px}.ql{font-size:11px;font-weight:500;font-style:normal;color:var(--mute);white-space:nowrap}
 .ov .dd{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 .coc{width:auto;font-size:14px}.coc th,.coc td{border:1px solid var(--line);text-align:center;padding:5px 8px;white-space:nowrap}
 .coc .b0{background:color-mix(in srgb,#5b9bd5 16%,var(--bg))}.coc .b1{background:color-mix(in srgb,#ffc000 16%,var(--bg))}.coc .b2{background:color-mix(in srgb,#70ad47 16%,var(--bg))}.coc .b3{background:color-mix(in srgb,#ed7d31 16%,var(--bg))}
@@ -84753,6 +84756,13 @@ function render() {
 /* ---------------- Tổng quan tháng ---------------- */
 function monthPairs(M) { const m = new Map(); for (const [pid, pos] of M?.a || []) { if (!m.has(pos)) m.set(pos, []); m.get(pos).push(pid); } return m; }
 function sortPos(arr) { const order = new Map(S.rules.map((r, i) => [r.pos, i])); return arr.sort((a, b) => (GROUPS.indexOf(groupOf(a)) - GROUPS.indexOf(groupOf(b))) || ((order.get(a) ?? 999) - (order.get(b) ?? 999)) || a.localeCompare(b)); }
+/* tháng gần nhất trước ym (lịch chính thức) người này làm vị trí pos; khoảng cách tính như quy tắc nghỉ luân chuyển: T08 → T01 là 5 tháng */
+function qlLan(ym) {
+  const m = new Map(); for (const y of ymsSorted().filter(y => y < ym && S.months.get(y).status !== 'du_kien').sort((a, b) => a - b)) for (const [id, pos] of S.months.get(y).a) m.set(id + '|' + pos, y);
+  return (id, pos) => { const l = m.get(id + '|' + pos); return l ? { n: ymIdx(ym) - ymIdx(l), l } : null; };
+}
+const qlChu = q => q ? q.n + ' tháng quay lại' : 'lần đầu', qlGiai = q => q ? 'Lần gần nhất làm vị trí này: ' + ymLabel(q.l) : 'Chưa thấy làm vị trí này trong các lịch đã lưu';
+const qlNhan = q => ` <i class="ql" title="${qlGiai(q)}">${qlChu(q)}</i>`;
 function vOverview() {
   const M = S.months.get(S.ym);
   if (!M) return emptyState();
@@ -84769,21 +84779,21 @@ function vOverview() {
    <div class="fig acc"><b>${prev ? moved : '–'}</b><span>lượt vào vị trí mới so với ${ymLabel(ymAdd(S.ym, -1))}</span></div>
    <div class="fig"><b>${off.length}</b><span>người nghỉ, đi học, thai sản</span></div>
    <div class="fig"><b>${shifts || '–'}</b><span>lượt ca trực (TRỰC 1)</span></div></div>`;
-  h += `<div class="bar"><div class="legend">${DEPT_KEYS.map(d => `<span><i style="background:var(--${d})"></i>${DEPTS[d]}</span>`).join('')}<span><b style="color:var(--acc)">mới</b> = vừa vào vị trí tháng này</span></div><span class="sp"></span><button class="pri" data-act="xl-month">Xuất Excel tháng</button></div>`;
+  h += `<div class="bar"><div class="legend">${DEPT_KEYS.map(d => `<span><i style="background:var(--${d})"></i>${DEPTS[d]}</span>`).join('')}<span><b style="color:var(--acc)">mới</b> = vừa vào vị trí tháng này, kèm mấy tháng quay lại</span></div><span class="sp"></span><button class="pri" data-act="xl-month">Xuất Excel tháng</button></div>`;
   if (M.status === 'du_kien') h += `<p class="note warn"><b>Dự thảo:</b> phân công tháng này chưa phải lịch chính thức nên không được tính vào thống kê, đề xuất các tháng sau và thống kê quản trị. Khi Anh chia lịch chính thức, nạp file lịch đó (hoặc chuyển trạng thái ở thẻ Dữ liệu và danh mục → Các tháng).</p>`;
   if (M.src) h += `<p class="small muted">Nguồn dữ liệu: ${esc(M.src)}</p>`;
   if (M.u?.length) h += `<p class="note warn">Tháng này còn <b>${M.u.length}</b> tên chưa xác định được người (${esc([...new Set(M.u.map(x => x.raw))].slice(0, 8).join(', '))}${M.u.length > 8 ? '…' : ''}), chưa được tính vào thống kê.${S.admin ? ' Xử lý ở thẻ Dữ liệu và danh mục → Tên chưa rõ.' : ''}</p>`;
   const lay = S.sel.ovl || 'bang';
   h += `<div class="bar"><button data-act="ovl" data-k="bang" class="${lay === 'bang' ? 'pri' : ''}">Dạng bảng</button><button data-act="ovl" data-k="the" class="${lay === 'the' ? 'pri' : ''}">Dạng thẻ</button></div>`;
   if (lay === 'bang') return h + ovTable(M, byPos, prev, prevPos) + (off.length ? `<section><h2>Nghỉ, đi học, thai sản</h2>${ovOff(off)}</section>` : '');
-  h += '<div class="board">';
+  h += '<div class="board">'; const ql = qlLan(M.ym);
   let g0 = '';
   for (const pos of sortPos([...byPos.keys()])) {
     const g = groupOf(pos);
     if (g !== g0) { const n = [...byPos].filter(([p]) => groupOf(p) === g).reduce((s, [, v]) => s + v.length, 0); h += `<h2 class="grp">${esc(g)} <small>${n} lượt</small></h2>`; g0 = g; }
     const ids = byPos.get(pos).sort((a, b) => DEPT_KEYS.indexOf(P(a).dept) - DEPT_KEYS.indexOf(P(b).dept));
     const r = ruleOf(pos);
-    h += `<div class="pos"><h3>${esc(pos)} <small>${ids.length} người${r && !r.rot ? ' · cố định' : ''}${r?.kiem ? ' · kiêm' : ''}</small></h3><div class="chips">${ids.map(id => chip(id, prev && r?.rot && !(prevPos.get(pos) || []).includes(id) ? ' <span class="n">mới</span>' : '')).join('')}</div></div>`;
+    h += `<div class="pos"><h3>${esc(pos)} <small>${ids.length} người${r && !r.rot ? ' · cố định' : ''}${r?.kiem ? ' · kiêm' : ''}</small></h3><div class="chips">${ids.map(id => chip(id, prev && r?.rot && !(prevPos.get(pos) || []).includes(id) ? ' <span class="n">mới</span>' + qlNhan(ql(id, pos)) : '')).join('')}</div></div>`;
   }
   h += '</div>';
   if (off.length) h += `<section><h2>Nghỉ, đi học, thai sản</h2><div class="chips">${off.map(([id, s]) => chip(id, ' · ' + esc(s))).join('')}</div></section>`;
@@ -84792,9 +84802,9 @@ function vOverview() {
 /* Dạng bảng: mỗi dòng một vị trí, mỗi cột một bộ phận; số trong ngoặc = số tháng làm liên tục ở vị trí */
 function ovTable(M, byPos, prev, prevPos) {
   const SD = M.status !== 'du_kien' ? streakData(M.ym, '') : null;
-  const stk = (pos, id) => SD?.by.get(pos)?.find(x => x.id === id);
+  const stk = (pos, id) => SD?.by.get(pos)?.find(x => x.id === id), ql = qlLan(M.ym);
   const depts = DEPT_KEYS.filter(d => [...byPos.values()].some(ids => ids.some(id => P(id).dept === d)));
-  let t = `<p class="small muted">Số trong ngoặc là số tháng làm <b>liên tục</b> ở vị trí đó tính đến ${ymLabel(M.ym)}${SD ? '' : ' (tháng dự thảo: không tính)'}; <b style="color:var(--acc)">mới</b> là vừa vào vị trí tháng này.</p>
+  let t = `<p class="small muted">Số trong ngoặc là số tháng làm <b>liên tục</b> ở vị trí đó tính đến ${ymLabel(M.ym)}${SD ? '' : ' (tháng dự thảo: không tính)'}; <b style="color:var(--acc)">mới</b> là vừa vào vị trí tháng này, chữ nhỏ bên cạnh là <b>mấy tháng quay lại</b> kể từ tháng gần nhất đã làm (VD: làm T08, nay T01 là 5 tháng); <b>lần đầu</b> là chưa thấy trong lịch đã lưu.</p>
   <div class="tbl-wrap full"><table class="ov stack"><thead><tr><th>Vị trí</th><th class="num">Số người</th>${depts.map(d => `<th><i class="dd" style="background:var(--${d})"></i>${DEPTS[d]}</th>`).join('')}</tr></thead><tbody>`;
   let g0 = '';
   for (const pos of sortPos([...byPos.keys()])) {
@@ -84802,7 +84812,7 @@ function ovTable(M, byPos, prev, prevPos) {
     if (g !== g0) { const n = [...byPos].filter(([p]) => groupOf(p) === g).reduce((s, [, v]) => s + v.length, 0); t += `<tr class="gh"><td colspan="${depts.length + 2}">${esc(g)} · ${n} lượt</td></tr>`; g0 = g; }
     const mx = r?.rot ? r.max : 0;
     const name = id => { const s = stk(pos, id), isNew = prev && r?.rot && !(prevPos.get(pos) || []).includes(id); const cls = mx > 1 && s && s.n > mx ? 'bad' : mx > 1 && s && s.n === mx ? 'mid' : '';
-      return `<span class="nm ${cls}" title="${esc(P(id).full)}">${esc(P(id).short)}${s ? ` <small>(${s.n}${s.gap ? '+' : ''})</small>` : ''}${isNew ? ' <b class="nw">mới</b>' : ''}</span>`; };
+      return `<span class="nm ${cls}" title="${esc(P(id).full)}">${esc(P(id).short)}${s ? ` <small>(${s.n}${s.gap ? '+' : ''})</small>` : ''}${isNew ? ' <b class="nw">mới</b>' + qlNhan(ql(id, pos)) : ''}</span>`; };
     t += `<tr><td><b>${esc(pos)}</b>${r && !r.rot ? ' <small class="muted">cố định</small>' : ''}${r?.kiem ? ' <small class="muted">kiêm</small>' : ''}</td><td class="num"><b>${ids.length}</b></td>${depts.map(d => `<td>${ids.filter(id => P(id).dept === d).sort((a, b) => P(a).short.localeCompare(P(b).short, 'vi')).map(name).join(', ')}</td>`).join('')}</tr>`;
   }
   return t + '</tbody></table></div>';
@@ -84831,11 +84841,11 @@ function xlMonth() { const T = monthSheets(S.ym); if (T) xl(`Thống kê phân c
 function monthSheets(ym) {
   const M = S.months.get(ym); if (!M) return null;
   const byPos = monthPairs(M);
-  const rows1 = [], rows2 = [], rows3 = [];
+  const rows1 = [], rows2 = [], rows3 = [], ql = qlLan(ym), pv = S.months.get(ymAdd(ym, -1)), pp = monthPairs(pv);
   let i = 0;
   for (const pos of sortPos([...byPos.keys()])) for (const d of DEPT_KEYS) {
     const ids = byPos.get(pos).filter(id => P(id).dept === d); if (!ids.length) continue;
-    rows1.push([++i, groupOf(pos), pos, DEPTS[d], ids.length, ids.map(id => P(id).short).join(', '), ids.map(id => P(id).full).join('; ')]);
+    rows1.push([++i, groupOf(pos), pos, DEPTS[d], ids.length, ids.map(id => P(id).short).join(', '), ids.map(id => P(id).full).join('; '), pv && ruleOf(pos)?.rot ? ids.filter(id => !(pp.get(pos) || []).includes(id)).map(id => `${P(id).short} (${qlChu(ql(id, pos))})`).join(', ') : '']);
   }
   const per = new Map(); for (const [id, pos] of M.a) { if (!per.has(id)) per.set(id, []); per.get(id).push(pos); }
   i = 0;
@@ -84844,7 +84854,7 @@ function monthSheets(ym) {
   for (const [id, o] of shE(M).sort((a, b) => byDeptName(P(a[0]), P(b[0])))) rows3.push([++i, P(id).full, DEPTS[P(id).dept], o.n, o.d, o.n + o.d, o.we, o.hol, Object.entries(o.by).map(([k, v]) => k + ': ' + v).join('; ')]);
   const sub = `${ymLabel(ym)} · ${ST_LABEL[M.status] || ''}`;
   return {
-    pos: { name: 'Theo vị trí', title: 'BẢNG PHÂN CÔNG VỊ TRÍ ' + fname(ym).toUpperCase(), sub, head: ['TT', 'Nhóm', 'Vị trí', 'Bộ phận', 'Số người', 'Tên gọi', 'Họ và tên'], rows: rows1, widths: [5, 20, 20, 12, 8, 34, 50] },
+    pos: { name: 'Theo vị trí', title: 'BẢNG PHÂN CÔNG VỊ TRÍ ' + fname(ym).toUpperCase(), sub, head: ['TT', 'Nhóm', 'Vị trí', 'Bộ phận', 'Số người', 'Tên gọi', 'Họ và tên', 'Mới vào vị trí'], rows: rows1, widths: [5, 20, 20, 12, 8, 34, 50, 40] },
     per: { name: 'Theo nhân viên', title: 'PHÂN CÔNG THEO NHÂN VIÊN ' + fname(ym).toUpperCase(), sub, head: ['TT', 'Họ và tên', 'Tên gọi', 'Bộ phận', 'Vị trí trong tháng', 'Trạng thái'], rows: rows2, widths: [5, 26, 12, 13, 40, 14] },
     shift: rows3.length ? { name: 'Số ca trực', title: 'SỐ CA TRỰC ' + fname(ym).toUpperCase(), sub: sub + (M.hol?.length ? ' · Ngày lễ: ' + M.hol.join(', ') : ''), head: ['TT', 'Họ và tên', 'Bộ phận', 'Ca ngày', 'Ca đêm', 'Tổng ca', 'Thứ 7, CN', 'Ngày lễ', 'Theo cột trực'], rows: rows3, widths: [5, 26, 13, 8, 8, 8, 9, 8, 44] } : null,
   };
