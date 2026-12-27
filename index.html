@@ -14274,6 +14274,10 @@ function showAl(msg,t='ok'){
   b.className='al al-'+(t==='warn'?'warn':t==='err'?'err':'ok');
   ic.className='ti '+(t==='warn'?'ti-alert-triangle':t==='err'?'ti-circle-x':'ti-circle-check');
   b.style.display='flex';clearTimeout(b._t);b._t=setTimeout(()=>b.style.display='none',3500);
+  /* 27/12/2026: đang mở hộp (Sửa thẻ, Ghi lý do…) thì dòng báo ở đầu trang bị che → hiện thêm dòng nổi trên cùng */
+  if(document.querySelector('.modal-bg.on')){ let n=document.getElementById('alNoi'); if(!n){ n=document.createElement('div'); n.id='alNoi'; n.setAttribute('role','alert'); document.body.appendChild(n); }
+    n.textContent=(t==='warn'?'⚠ ':t==='err'?'✖ ':'✔ ')+msg; n.style.cssText='position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:2147483100;max-width:92vw;box-sizing:border-box;padding:12px 20px;border-radius:12px;font:700 15px/1.4 inherit;font-family:inherit;color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.4);background:'+(t==='warn'?'#e65100':t==='err'?'#c62828':'#2e7d32');
+    clearTimeout(n._t); n._t=setTimeout(()=>n.remove(),4500); }
 }
 function setSyncStatus(status){
   const dot=document.getElementById('syncDot');
@@ -15975,6 +15979,8 @@ function editTickDoingDone(idx){
   editRenderDoingTickList();
   editCheckAutoComplete(doneTa);
 }
+// 27/12/2026: thẻ tự tạo từ Sổ đi buồng trước đây không có ngày → lấy ngày tạo thẻ, nếu không thì không lưu chỉnh sửa được
+function kbNgayThe(c){ if(/^\d{4}-\d{2}-\d{2}$/.test(c.date||'')) return c.date; const d=new Date(+c.id); return isNaN(d)||d.getFullYear()<2020?today():d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function openEditModal(id){
   try{ kbEnsureFullCards(); }catch(e){}
   const c=cards.find(x=>x.id===id);if(!c)return;
@@ -15984,7 +15990,7 @@ function openEditModal(id){
   const editable=canEdit(c);
   const hrs=Math.floor((Date.now()-c.id)/3600000);
   const mins=Math.floor((Date.now()-c.id)/60000);
-  document.getElementById('editDate').value=c.date||'';
+  document.getElementById('editDate').value=kbNgayThe(c);
   document.getElementById('editPri').value=c.pri||'m';
   if(document.getElementById('editDept')) document.getElementById('editDept').value=c.dept||'';
   document.getElementById('editContent').value=c.content||'';
@@ -16088,10 +16094,10 @@ function closeEditModal(){
   }
 }
 function saveEdit(){
-  const c=cards.find(x=>x.id===editTargetId);if(!c)return;
+  const c=cards.find(x=>x.id===editTargetId);if(!c){showAl('Không tìm thấy thẻ này (có thể đã bị xóa ở máy khác). Anh/chị chép lại nội dung rồi bấm Hủy.','err');return;}
   if(!canEdit(c)){showAl('Báo cáo đã khóa!','warn');return;}
   const dv=document.getElementById('editDate').value;
-  if(!dv){showAl('Vui lòng chọn ngày!','warn');return;}
+  if(!dv){showAl('Chưa có Ngày báo cáo – vui lòng chọn ngày!','warn');flagFieldInvalid('editDate','Vui lòng chọn ngày');const o=document.getElementById('editDate');o.scrollIntoView({block:'center'});o.focus();return;}
   const newAssignee=document.getElementById('editAssignInput').value.trim();
   const newAssignNote=document.getElementById('editAssignNote').value.trim();
   const oldAssignee=c.assignee||'';
@@ -16119,9 +16125,15 @@ function saveEdit(){
     updates.history=hist;
   }
   setSyncStatus('sync');
-  cardsRef.child(String(editTargetId)).update(updates)
-    .then(()=>{showAl('Đã lưu chỉnh sửa!');setSyncStatus('ok');closeEditModal();})
-    .catch(err=>{showAl('Lỗi: '+err.message,'err');setSyncStatus('err');});
+  // Mở thẻ khi ảnh đầy đủ chưa tải xong (bản tóm tắt chỉ có dấu giữ chỗ) → không ghi đè ảnh gốc
+  if(updates.imgs.some(b=>typeof b!=='string'||liteIsBin(b))) delete updates.imgs;
+  const nut=document.getElementById('editSaveBtn'), chu=nut.innerHTML, idL=editTargetId;
+  nut.disabled=true; nut.innerHTML='<i class="ti ti-loader-2"></i> Đang lưu…';
+  const xong=()=>{ clearTimeout(cham); nut.disabled=false; nut.innerHTML=chu; };
+  const cham=setTimeout(()=>{ showAl('Mạng chậm, thẻ vẫn đang được lưu. Đừng đóng trang.','warn'); }, 8000);
+  cardsRef.child(String(idL)).update(updates)
+    .then(()=>{ xong(); if(editTargetId===idL) closeEditModal(); showAl('Đã lưu chỉnh sửa!'); setSyncStatus('ok'); })
+    .catch(err=>{ xong(); showAl('Chưa lưu được: '+err.message,'err');setSyncStatus('err');});
 }
 
 /* ── NOTE ── */
@@ -59425,7 +59437,7 @@ table.svtt-dt td{padding:6px 8px;border:1px solid #eef1f6;vertical-align:middle}
       cardsRef.child(String(payload.kanbanCardId)).update({ todo: summaryText, dept: 'Sổ đi buồng' }).catch(function(){});
     } else {
       var id = Date.now();
-      var newCard = { id, person: personName, dept: 'Sổ đi buồng', content:'', todo: summaryText, doing:'', done:'',
+      var newCard = { id, date: payload.ngay||today(), person: personName, dept: 'Sổ đi buồng', content:'', todo: summaryText, doing:'', done:'',
         pri:'m', status:'todo', imgs:[], assignee:null, quickNote:false,
         byAdmin: !!(typeof cu!=='undefined' && cu && cu.role==='admin'),
         history:[{action:'Tự động tạo từ Sổ đi buồng ('+(payload.phong||'')+' — '+sdbFmtD(payload.ngay)+')', actor:personName, at:new Date().toISOString()}] };
@@ -70551,9 +70563,10 @@ window.bcvsLuuCfg=function(){
 </style>
 <script>
 (function(){
-var LD_VER='2026-12-27g';
+var LD_VER='2026-12-27h';
 /* Nhật ký cập nhật lưu đồ — mỗi lần sửa app, thêm 1 dòng ở ĐẦU mảng */
 var LD_NK=[
+  {d:'2026-12-27', nd:'Kanban, hộp Sửa thẻ: thẻ tạo từ Sổ đi buồng lưu được chỉnh sửa (tự có ngày báo cáo); nút Lưu báo "Đang lưu…", thông báo lỗi hiện nổi lên trên hộp.'},
   {d:'2026-12-27', nd:'Thống kê luân chuyển, Danh sách tick tạm: bấm thẳng vào tên nhân viên để sửa vị trí, thai sản, đi học của tháng đó và khai báo nghỉ dài ngày.'},
   {d:'2026-12-27', nd:'Nút nổi "📊 Thống kê, Excel, In" ở các thẻ thu nhỏ còn biểu tượng 📊 để không che bảng; bấm "+" phóng to, "–" thu nhỏ, máy nhớ lựa chọn.'},
   {d:'2026-12-27', nd:'Sổ theo dõi đã triển khai: việc đến hạn kiểm tra hiện ngay trong hộp "🔔 Thông báo" của Quản lý; ghi Đạt, Cần nhắc lại, Chưa đạt tại chỗ hoặc bấm "Mở sổ".'},
@@ -73632,7 +73645,7 @@ html.bhs-z1 #bhsModal input[type=checkbox],html.bhs-z2 #bhsModal input[type=chec
 </style>
 <script>
 (function(){
-  var APP_BAN='2026-12-27 22:40'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
+  var APP_BAN='2026-12-27 23:09'; window.__APP_BAN=APP_BAN;   /* yyyy-mm-dd hh:mm — patch tự điền khi dựng */
   function coDb(){ return typeof db!=='undefined' && db && typeof db.ref==='function'; }
   function hienBan(b){ var m=String(b||'').match(/^(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2})/); return m? m[3]+'/'+m[2]+' '+m[4]+':'+m[5] : String(b||''); }
   function laTrangThat(){ return /github\.io$/i.test(location.hostname||''); }
